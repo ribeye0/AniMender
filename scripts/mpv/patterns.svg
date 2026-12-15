@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>AniMender 1080p test chart / instrument, railway, sunrise</title>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#191633"/><stop offset="1" stop-color="#77619e"/></linearGradient>
+  <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#8b78cd"/><stop offset=".66" stop-color="#ffa896"/><stop offset="1" stop-color="#ffdbad"/></linearGradient>
+  <pattern id="windows" width="14" height="20" patternUnits="userSpaceOnUse">
+    <rect width="14" height="20" fill="#292342"/><path d="M2 2h7v8H2Z" fill="#3a3159"/>
+  </pattern>
+  <path id="tick" d="M0 -104v9 M5.39 -102.8l-.24 4 M10.8 -102.5l-.48 4 M16.1 -101.7l-.7 4 M21.4 -100.75l-.9 4"/>
+  <g id="sector"><use href="#tick"/><use href="#tick" transform="rotate(15)"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(45)"/><use href="#tick" transform="rotate(60)"/><use href="#tick" transform="rotate(75)"/></g>
+  <g id="star"><path d="M0 -15Q1 -1 10 0Q1 1 0 15Q-1 1 -10 0Q-1 -1 0 -15" fill="#fff9ec"/></g>
+</defs>
+<rect width="1920" height="1080" fill="#eeeafa"/>
+<g transform="translate(320 540)" stroke="#443468" fill="none">
+  <circle r="146" fill="#9982cc" stroke-width="2"/><circle r="133" fill="#d8d0f3" stroke-width="5"/>
+  <circle r="114" fill="#fff6e7" stroke-width="2.25"/><circle r="109" stroke-width=".75"/>
+  <g transform="rotate(7)" stroke-width="1.1"><use href="#sector"/><use href="#sector" transform="rotate(90)"/><use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(270)"/></g>
+  <circle r="87" stroke-width=".5"/><circle r="58" stroke-width="1"/>
+  <path d="M-86 0H86M0 -86V86M-60 -60L60 60M60 -60L-60 60" stroke="#c4aac3" stroke-width=".9"/>
+  <path d="M-22 -37A43 43 0 1 0 41 10A47 47 0 0 1 -22 -37" fill="#ffd476" stroke-width="1.4"/>
+  <g transform="rotate(58)"><path d="M0 -94L9 0L0 94L-9 0Z" fill="#423062" stroke-width="1.75"/><path d="M0 -94L9 0H-9Z" fill="#ff886d" stroke-width="1.6"/><path d="M0 -87V-10" stroke="#ffe8c2" stroke-width="1.25"/></g>
+  <circle r="8" fill="#fff7eb" stroke-width="2.2"/><circle r="3" fill="#3b2f5e"/>
+  <path d="M-235 -90L-126 -32M-235 -83L-128 -26M128 26L235 83M126 32L235 90" stroke-width="1.2"/>
+</g>
+<g transform="translate(768 432)">
+  <rect x="-110" y="-100" width="620" height="440" fill="url(#sky)"/>
+  <circle cx="266" cy="74" r="35" fill="#b5acce"/><circle cx="279" cy="67" r="32" fill="#463d69"/>
+  <path d="M-40 275V66H34V118H95V88H112V78H161V141H207V116H247V150H307V81H380V59H439V275Z" fill="url(#windows)"/>
+  <path d="M4 84h5v4H4zm128 17h5v6h-5zm14 0h5v6h-5zm70 24h5v5h-5zm126 -38h5v6h-5z" fill="#e7ab87"/>
+  <g stroke="#211937" fill="none">
+    <path d="M94 280L89 -34M65 33L116 31M71 47L114 46" stroke-width="5"/>
+    <path d="M66 32v-7m15 7v-7m21 7v-7m11 7v-7" stroke-width="3"/>
+    <path d="M-50 0Q32 30 66 25Q190 118 444 5M-51 9Q40 34 81 25Q212 115 431 20M-43 13Q49 39 113 25Q230 112 440 32" stroke-width="1.1"/>
+    <path d="M-37 61Q190 12 450 -14" stroke-width=".6"/>
+    <path d="M-48 157L460 207M-40 167L456 216M32 166v91M184 180v91M320 191v91" stroke-width="3"/>
+  </g>
+  <path d="M-40 171L465 222V280H-40Z" fill="#211f39"/>
+</g>
+<g transform="translate(1408 432)">
+  <rect x="-114" y="-100" width="620" height="440" fill="url(#dawn)"/>
+  <circle cx="219" cy="111" r="84" fill="#fff7df"/>
+  <path d="M-40 71H44L59 66H91L105 71H181L94 74H-40ZM228 103H326L349 97H420V106H267Z" fill="#ffd5b4"/>
+  <path d="M-59 221L57 123L112 149L167 92L194 114L216 105L278 163L339 141L437 169V300H-59Z" fill="#7664ad"/>
+  <path d="M123 138L167 92L194 114L216 105L250 137L215 117L195 132L181 116L163 121L172 104Z" fill="#fff0d8"/>
+  <path d="M-45 178L71 143L103 171L160 152L229 192L321 122L387 157L424 130V290H-45Z" fill="#443a72"/>
+  <path d="M-50 243L153 188L180 201L344 161L447 201V300H-50Z" fill="#302852"/>
+  <use href="#star" x="85" y="42"/><use href="#star" x="326" y="68"/>
+  <path d="M278 83L365 -10L284 81L258 91Z" fill="#fff4d8"/>
+</g>
+</svg>

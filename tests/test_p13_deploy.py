@@ -1,0 +1,180 @@
+"""Portable checks for the limited timing window and opt-in mpv controller."""
+
+import hashlib
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+from animender.experiments.p13_speed import FPS, SHADERS, measure
+from animender.export import SR_WHEN
+
+
+class SpeedTest(unittest.TestCase):
+    def rows(self, ms=20, drops=0):
+        labels = re.findall(
+            r"^//!DESC (.*)$", SHADERS["edge"].read_text(), re.MULTILINE
+        )
+        return [
+            {
+                "kind": "begin" if j == 0 else "end" if j == 30 else "poll",
+                "seconds": 5 + j / 2,
+                "position": 905 + j / 2,
+                "context": "waylandvk",
+                "fps": FPS,
+                "speed": 1,
+                "dimensions": {
+                    "w": 3840,
+                    "h": 2160,
+                    "ml": 0,
+                    "mr": 0,
+                    "mt": 0,
+                    "mb": 0,
+                },
+                "dropped": 1 + (drops if j == 30 else 0),
+                "decoder_dropped": 0,
+                "passes": [
+                    {
+                        "desc": n,
+                        "samples": [
+                            int(ms * 1e6 / 8) + t for t in range(12 * j, 12 * j + 24)
+                        ],
+                    }
+                    for n in labels
+                ],
+            }
+            for j in range(31)
+        ]
+
+    def test_time_gates(self):
+        result, samples = measure(self.rows(), SHADERS["edge"])
+        self.assertTrue(result["passed"])
+        self.assertEqual(len(samples), 360)
+        self.assertFalse(measure(self.rows(drops=1), SHADERS["edge"])[0]["passed"])
+        self.assertFalse(measure(self.rows(ms=34), SHADERS["edge"])[0]["passed"])
+
+    def test_paths(self):
+        rows = self.rows()
+        rows[2]["dimensions"]["ml"] = 1
+        with self.assertRaises(ValueError):
+            measure(rows, SHADERS["edge"])
+        with self.assertRaises(ValueError):
+            measure(self.rows()[:-1], SHADERS["edge"])
+        with self.assertRaises(ValueError):
+            measure(self.rows(), SHADERS["fast"])
+
+    def test_bilinear_profile(self):
+        rows = self.rows()
+        for row in rows:
+            row.update(scale="bilinear", cscale="ewa_lanczos", shaders=0)
+            row["passes"] = [dict(row["passes"][0], desc="color decoding")]
+        self.assertTrue(measure(rows, None)[0]["passed"])
+        for field, value in (("scale", "lanczos"), ("shaders", 1), ("cscale", "bilinear")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                measure([dict(row, **{field: value}) for row in rows], None)
+
+    def test_package(self):
+        script = Path("examples/mpv/animender.lua").read_text()
+        for path in SHADERS.values():
+            self.assertIn(hashlib.sha256(path.read_bytes()).hexdigest(), script)
+        for name in ("Fast", "Quality"):
+            code = Path(f"GLSL/AniMender-{name}-x2.glsl").read_text()
+            self.assertEqual(re.findall(r"^//!WHEN (.*)$", code, re.M), [SR_WHEN] * 8)
+
+    def test_upscale_gate(self):
+        # Evaluate the exported mpv condition, including the exact 1.3x boundary.
+        def enabled(w, h, src_w=1920, src_h=1080):
+            values = {"HOOKED.w": src_w, "HOOKED.h": src_h, "OUTPUT.w": w, "OUTPUT.h": h}
+            stack = []
+            for token in SR_WHEN.split():
+                if token == "!":
+                    stack.append(not stack.pop())
+                elif token in ("=", "<", "*"):
+                    b, a = stack.pop(), stack.pop()
+                    stack.append({"=": a == b, "<": a < b, "*": a * b}[token])
+                else:
+                    stack.append(values[token] if token in values else int(token))
+            self.assertEqual(len(stack), 1)
+            return bool(stack[0])
+
+        for w, h in [(2496, 1404), (2560, 1440), (3840, 2160), (5120, 2880)]:
+            self.assertTrue(enabled(w, h))
+        for w, h in [(1920, 1080), (2495, 1404), (2496, 1403), (3440, 1390), (2400, 2160)]:
+            self.assertFalse(enabled(w, h))
+        for w, h in [(1280, 720), (1920, 1079), (1919, 1080), (3840, 2160)]:
+            self.assertFalse(enabled(3840, 2160, w, h))
+
+    @unittest.skipUnless(shutil.which("lua"), "Lua not installed")
+    def test_controller(self):
+        subprocess.run(
+            ["lua", "-"],
+            text=True,
+            check=True,
+            input="""
+local events,keys,props={},{},{}
+local meta={width=1920,height=1080,pix_fmt="yuv420p"}
+local v={w=1920,h=1080}
+local dim={w=3840,h=2160,ml=0,mr=0,mt=0,mb=0}
+local live
+local ids={["Fast-x1"]="fast",["Fast-x2"]="fast2",["Quality-x2"]="sr"}
+local hashes={}
+for key,id in pairs(ids) do
+ local f=assert(io.popen("sha256sum GLSL/AniMender-"..key..".glsl"))
+ hashes[id]=f:read("*l")
+ f:close()
+end
+package.preload["mp.utils"]=function() return {file_info=function()return {} end,parse_json=function() return {streams={meta}} end} end
+mp={
+ find_config_file=function(path) return ids[path:match("AniMender%-(.-)%.glsl")] end,
+ add_key_binding=function(k,_,cb) keys[k]=cb end,
+ register_event=function(e,cb) events[e]=cb end,
+ observe_property=function(k,_,cb) props[k]=cb end,
+ get_property=function() return "local.mkv" end,
+ get_property_number=function() return 1 end,
+ get_property_native=function(k) if k=="osd-dimensions" then return dim elseif k=="video-out-params" then return v elseif k=="glsl-shaders" then return {live} end end,
+ set_property_native=function(k,val) assert(k=="glsl-shaders" and #val<=1);live=val[1];return true end,
+ msg={info=function()end},osd_message=function()end,add_timeout=function()end,
+ command_native=function(c) return {status=0,stdout=hashes[c.args[3]] or "mock"} end
+}
+dofile("examples/mpv/animender.lua")
+local function load() events["start-file"]();events["file-loaded"]() end
+load();assert(not live)
+keys.F6();assert(not live)
+keys.F7();assert(live=="sr")
+keys.F6();assert(live=="fast2")
+keys.F8();assert(live=="fast")
+keys.F8();assert(live=="fast2")
+keys.F9();assert(not live)
+keys.F9();assert(live=="fast2")
+dim.w=1920;props["osd-dimensions"]();assert(live=="fast")
+dim.w=3840;props["osd-dimensions"]();assert(live=="fast2")
+keys.F6();assert(live=="sr")
+local function resize(w,h,ml,mr,mt,mb)
+ dim={w=w,h=h,ml=ml or 0,mr=mr or 0,mt=mt or 0,mb=mb or 0}
+ props["osd-dimensions"]()
+end
+-- Account for pillarboxing and letterboxing independently on a 4K surface.
+resize(3840,2160,672,672,378,378);assert(live=="sr")
+resize(3840,2160,673,672,378,378);assert(live=="fast")
+resize(3840,2160,672,672,378,379);assert(live=="fast")
+resize(2560,1440);assert(live=="sr")
+resize(2495,1404);assert(live=="fast")
+resize(2496,1404);assert(live=="sr")
+keys.F6();assert(live=="fast2")
+resize(2496,1403);assert(live=="fast")
+resize(5120,2880);assert(live=="fast2")
+keys.F8();resize(2560,1440);assert(live=="fast")
+keys.F8();assert(live=="fast2")
+keys.F9();resize(2496,1404);assert(not live)
+keys.F9();assert(live=="fast2")
+load();assert(not live)
+meta.color_transfer="smpte2084";load();keys.F7();keys.F6();assert(not live)
+meta.color_transfer="bt709";meta.color_space="bt709";meta.color_primaries="bt709"
+load();assert(live=="fast2")
+live="external";keys.F6();assert(live=="external")
+events["end-file"]();assert(live=="external")
+live=nil;load();assert(live=="fast2")
+v.gamma="hlg";props["video-out-params"]();assert(not live)
+""",
+        )

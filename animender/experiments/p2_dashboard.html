@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AniMender · P2 架構對照</title>
+<style>
+:root{color-scheme:dark;--ink:#e6eaf3;--dim:#adbad1;--mint:#79dfcb}
+*{box-sizing:border-box}body{background:#10151e;color:var(--ink);font:15px/1.6 system-ui,sans-serif;max-width:1150px;margin:auto;padding:32px 4vw 60px;font-variant-numeric:tabular-nums}
+header,article,footer{border-top:1px solid #364456;padding:24px 0}
+header{border-top:3px solid var(--mint)}h1,h2{line-height:1.3;margin:.35em 0}h1{font-size:clamp(28px,4vw,44px)}h2{font-size:21px}
+p,small{color:var(--dim)}a{color:var(--mint);margin-right:16px}b{color:var(--mint);letter-spacing:.06em}select{color:var(--ink);background:#1a2535;border:1px solid #47556a;border-radius:6px;font:inherit;padding:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #2a3545;padding:9px 10px}th{font-weight:500;color:var(--dim)}td:first-child,th:first-child{text-align:left}
+canvas{display:block;width:100%;margin:auto;image-rendering:pixelated}input{width:100%;accent-color:var(--mint)}#line{width:100%;min-width:560px}#leg span{margin-right:18px}.winner{background:#183136}
+#view{max-width:800px;margin:22px auto 0}.muted{color:var(--dim)}
+</style>
+<header><b>ANIMENDER V1　/　P2</b><h1>四種還原架構的畫質與播放成本</h1>
+<div class="row"><span class="muted">D1 驗證集　24 集　·　768 筆雙幀　·　兩部作品等權</span><b id="winner"></b></div></header>
+<article><div class="row"><h2>相對動畫瘋原片的 PSNR 增益</h2><select id="metric" aria-label="驗證作品"><option>兩部等權平均</option><option>直至魔女消逝</option><option>曾經、魔法少女和邪惡相互為敵。</option></select></div>
+<p>單位為 dB。0 代表原片。圖中各點為 seed 42 的完整驗證，將游標移至資料點查看數值。</p>
+<div id="leg"></div><div class="scroll"><svg viewBox="0 0 860 285" id="line" role="img" aria-label="完整驗證節點 PSNR 曲線"></svg></div></article>
+<article><h2>各架構的候選權重</h2>
+<div class="scroll"><table><thead><tr><th>架構</th><th>步數</th><th>平均 PSNR</th><th>兩部均改善</th><th>GPU P95</th><th>掉幀</th><th>複驗 PSNR</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p>以 seed 42 的 EMA 在 RX 9070 XT 測試原生 1080p、23.976 fps。P95 為同幀各渲染階段總耗時的第 95 百分位。複驗欄為 seed 43，未重跑者留空。</p></article>
+<article><div class="row"><h2>固定場景局部比對</h2><select id="scene" aria-label="場景"></select><select id="model" aria-label="模型"></select></div>
+<div id="view"><div class="row"><span>左側　動畫瘋</span><span id="right"></span></div><canvas id="preview" width="640" height="384"></canvas>
+<input id="slider" type="range" aria-label="原片與還原結果分界" min="0" max="640" value="320">
+<small id="caption"></small></div></article>
+<footer><a href="seed-42/review/index.html">差值與相鄰幀</a><a href="seed-42/comparison.csv">完整曲線 CSV</a><a href="native/results.json">mpv 測試</a><a href="selected.json">選型紀錄</a></footer>
+<script>
+const data=__DATA__;
+const names=Object.keys(data.curves),labels=['Baseline','Rep','Fast','Quality'],colors=['#acb7cf','#ffc479','#79dfcb','#ce9cfb'];
+const el=id=>document.getElementById(id),fmt=n=>n.toFixed(4);
+el('winner').textContent=data.selected?'入選　'+labels[names.indexOf(data.selected)]:'待複核';
+names.forEach((n,i)=>{
+ const [ms,drops,step,score]=data.gpu[n], v=data.curves[n].find(e=>e.step===step).values;
+ el('stats').insertAdjacentHTML('beforeend','<tr class="'+(n===data.selected?'winner':'')+'">'+['E'+i+'　'+labels[i],step,fmt(score),Math.min(v[1],v[2])>0?'是':'否',ms.toFixed(2)+' ms',drops,data.repeat[n]?fmt(data.repeat[n]):'—'].map(s=>'<td>'+s+'</td>').join('')+'</tr>');
+ el('leg').insertAdjacentHTML('beforeend','<span style="color:'+colors[i]+'">● '+labels[i]+'</span>');
+ el('model').add(new Option(labels[i],n));
+});
+function draw(){
+ const k=el('metric').selectedIndex,V=Object.values(data.curves).flat().map(e=>e.values[k]);
+ const low=Math.min(-1,Math.floor(Math.min(...V)*10)),high=Math.max(1,Math.ceil(Math.max(...V)*10)),X=i=>72+i*187,Y=v=>18+(high-10*v)*222/(high-low);
+ let svg='';
+ for(let j=low;j<=high;j++)svg+='<path stroke="'+(j===0?'#8494ab':'#2c3746')+'" d="M60 '+Y(j/10)+'h775"/><text x="6" y="'+(Y(j/10)+5)+'" fill="#adbad1">'+(j/10).toFixed(1)+'</text>';
+ for(let i=0;i<5;i++)svg+='<text text-anchor="middle" fill="#adbad1" x="'+X(i)+'" y="271">'+(i+1)*1000+' 步</text>';
+ names.forEach((n,j)=>{let points=data.curves[n].map((e,i)=>[X(i),Y(e.values[k]),e.values[k]]);
+ svg+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2.5" points="'+points.map(p=>p.slice(0,2).join(',')).join(' ')+'"/>';
+ points.forEach(([x,y,v])=>{svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[j]+'"><title>'+labels[j]+' '+fmt(v)+' dB</title></circle>'})});
+ el('line').innerHTML=svg;
+}
+const categories=['細線','靜止','快動作','平移','暗部','字幕'];
+data.clips.forEach(([id],i)=>el('scene').add(new Option((i<6?'直至魔女消逝':'魔法少女')+'　'+categories[i%6],i)));
+el('model').value=data.selected||'fast';
+const image=new Image(),ctx=el('preview').getContext('2d');
+function show(){const x=+el('slider').value;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,320,0,320,192,0,0,640,384);if(x>0)ctx.drawImage(image,0,0,x/2,192,0,0,x,384);ctx.fillStyle='#79dfcb';ctx.fillRect(x,0,2,384)}
+function load(){const i=+el('scene').value,n=el('model').value,[id,frame]=data.clips[i];el('caption').textContent=id+'　#'+frame+'　·　320×192 裁片，拖動滑桿比較';el('right').textContent='右側　'+labels[names.indexOf(n)];image.src='seed-42/review/'+n+'/'+(i+1)+'/'+frame+'.png'}
+image.onload=show;el('slider').oninput=show;el('scene').onchange=el('model').onchange=load;el('metric').onchange=draw;draw();load();
+</script></html>

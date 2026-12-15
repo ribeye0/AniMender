@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AniMender V1 · P3 損失函數實驗</title>
+<style>
+:root{color-scheme:dark;--text:#f1f5fe;--muted:#b0bfd6;--mint:#79dfcb;--line:#354457}
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4vw 64px;background:#10151e;color:var(--text);max-width:1180px;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+section,footer,header{border-top:1px solid var(--line);padding:22px 0}header{border-top:3px solid var(--mint)}
+h1,h2{line-height:1.3;margin:.25em 0}h1{font-size:clamp(25px,4vw,38px)}h2{font-size:21px}
+a,b,.up{color:var(--mint)}a{margin-right:18px}p,th,small,label{color:var(--muted)}p{margin:.6em 0}.down{color:#ffa99d}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}select{font:inherit;color:var(--text);padding:6px 9px;background:#1a2535;border:1px solid #495b72;border-radius:5px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:8px;text-align:right;border-bottom:1px solid #283447}th{font-weight:500}td:first-child,th:first-child{text-align:left}tr.active{background:#1d3240}
+#scores tbody tr{cursor:pointer}#scores tbody tr:hover{background:#273c4c}
+#bar{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap;margin:16px 0}
+#bar span{padding:10px 14px;background:#1b2635;border-radius:5px;flex:auto}
+#bar b{font-size:18px;display:block}#view{max-width:780px;margin:20px auto 0}canvas,input{width:100%;display:block;accent-color:var(--mint)}canvas{image-rendering:pixelated;margin:8px 0}
+</style>
+<header><b>ANIMENDER V1　/　P3</b>
+<h1>附加損失對畫質的影響</h1>
+<div id="choice"></div><p>Fast ×1　·　D1 驗證 24 集　·　768 筆雙幀　·　759 筆同鏡頭幀差</p></header>
+<section><div class="row"><h2>等步數比較</h2><div>
+<label>訓練 seed <select id="seed"><option>42</option><option>43</option></select></label>
+<label>步數 <select id="step"><option>500</option><option>1000</option><option>1500</option><option selected>2000</option></select></label></div></div>
+<p>PSNR 取兩部作品等權平均，單位為 dB。四欄 MAE 均已乘以 10⁶，越低越好。末欄為各組平均 PSNR 最高的步數。</p>
+<div class="scroll"><table id="scores"><thead><tr><th>損失組合</th><th>PSNR</th><th>Δ 對照</th><th>SSIM</th><th>邊緣</th><th>色度</th><th>幀差</th><th>平移</th><th>最佳步</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>P2 為微調前的第 4,000 步 EMA。F 為 FDL，C 為色度，T 為時序。點選表格列可切換下方場景。</small></section>
+<section><div class="row"><h2>第 2,000 步的逐集差異</h2><select id="pair" aria-label="比較組合"></select></div>
+<p>前者減後者。誤差下降以綠色標示，括號為改善集數。區間用兩部作品各自逐集配對重抽 5,000 次，反映這兩部作品內的抽樣差異。</p>
+<div id="bar"></div><div class="scroll"><table><thead><tr><th>誤差 × 10⁶</th><th>直至魔女消逝</th><th>曾經、魔法少女…</th><th>逐集均值的 95% 區間</th></tr></thead><tbody id="bounds"></tbody></table></div></section>
+<section><h2>第 2,000 步的畫面診斷</h2>
+<p>平坦區多餘梯度與局部色偏乘以 10⁶。靜區變動取自 12 段影片，單位為 8 位元色階。殘影投影反映誤差偏向前一幀的程度，運動邊緣強度以 HQ 為 100%。這些指標只能協助找出可疑畫面。</p>
+<div class="scroll"><table><thead><tr><th>損失組合</th><th>平坦區</th><th>局部色偏</th><th>靜區變動</th><th>殘影投影</th><th>運動邊緣強度</th></tr></thead><tbody id="diagnostics"></tbody></table></div></section>
+<section><div class="row"><h2>固定場景局部比對</h2><select id="scene" aria-label="場景"></select></div>
+<p>各組固定使用第 2,000 步，P2 保留原始起點。拖動滑桿看同一幀的差異。下方連結提供變化最大處及 8 倍差值圖。</p>
+<div id="view"><div class="row"><select id="left" aria-label="左側畫面"></select><select id="right" aria-label="右側畫面"></select></div>
+<canvas id="image" width="640" height="384"></canvas>
+<input type="range" min="0" max="640" value="320" id="slider" aria-label="比較分界">
+<p id="caption"></p></div></section>
+<footer><a href="seed-42/comparison.csv">首輪 CSV</a><a href="seed-43/comparison.csv">複驗 CSV</a><a href="seed-42/review/index.html">首輪逐幀抽查</a><a href="seed-43/review/index.html">複驗逐幀抽查</a><a href="selected.json">決策紀錄</a></footer>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id), val=id=>el(id).value;
+const names={P2:"P2 起點",control:"基礎對照",E4:"E4 · F",E5:"E5 · F+C",E6:"E6 · F+C+T",T:"T · 時序",C:"C · 色度",CT:"C+T",FT:"F+T",LQ:"動畫瘋"};
+const labels={edge_mae:"邊緣",chroma_mae:"色度",delta_mae:"同鏡頭幀差",shift_mae:"平移"};
+const state=()=>data.results[val("seed")], units=x=>(x*1e6).toFixed(2);
+const select=(id,opts,def)=>{el(id).replaceChildren(...opts.map(([v,s])=>new Option(s,v)));el(id).value=def};
+el("choice").textContent=data.choice;
+function table(){
+ const runs=state().runs, step=Number(val("step")), at=r=>r.steps.find(p=>p.step===step)||r.steps[0];
+ const base=at(runs.control).psnr;
+ el("rows").innerHTML=Object.entries(runs).map(([id,r])=>{
+   const p=at(r), d=p.psnr-base;
+   return `<tr data-id="${id}" class="${id===val("right")?"active":""}"><td>${names[id]}</td><td>${p.psnr.toFixed(5)}</td><td>${d>0?"+":""}${d.toFixed(5)}</td><td>${p.ssim.toFixed(7)}</td>${Object.keys(labels).map(k=>"<td>"+units(p[k])+"</td>").join("")}<td>${r.best}</td></tr>`
+ }).join("")
+}
+function pair(){
+ const r=state().contrasts[val("pair")];
+ el("bar").innerHTML=Object.entries(labels).map(([k,n])=>`<span>${n} （${r[k].episode_wins}/24）<b class="${r[k].difference<0?"up":"down"}">${units(r[k].difference)}</b></span>`).join("");
+ el("bounds").innerHTML=Object.entries(labels).map(([k,n])=>`<tr><td>${n}</td><td>${units(r[k].titles[0])}</td><td>${units(r[k].titles[1])}</td><td>${r[k].episode_mean_ci95.map(units).join(" 至 ")}</td></tr>`).join("");
+}
+const ctx=el("image").getContext("2d");
+let version=0, frames;
+function draw(){
+ if(!frames)return;
+ const split=Number(val("slider"));
+ ctx.imageSmoothingEnabled=false;
+ frames.forEach((img,i)=>{
+  ctx.save();ctx.beginPath();ctx.rect(i?split:0,0,i?640-split:split,384);ctx.clip();
+  ctx.drawImage(img,val(i?"right":"left")==="LQ"?0:320,0,320,192,0,0,640,384);ctx.restore();
+ });
+ ctx.fillStyle="#79dfcb";if(split>0)ctx.fillRect(split,0,1,384)
+}
+async function load(){
+ const token=++version,i=Number(val("scene")), [id,cat,frame]=data.scenes[i];
+ frames=null;ctx.clearRect(0,0,640,384);el("caption").textContent="載入中…";
+ try{
+  const imgs=await Promise.all(["left","right"].map(async k=>{
+    const pic=new Image(), model=val(k)==="LQ"?"control":val(k);
+    await new Promise((resolve,reject)=>{
+      pic.onload=resolve;pic.onerror=reject;
+      pic.src=`seed-${val("seed")}/review/${model}/${i+1}/${frame}.png`;
+    });
+    return pic;
+  }));
+  if(token!==version)return;
+  frames=imgs;draw();el("caption").textContent=`${id} · ${cat} · 第 ${frame+1} 幀`;
+ }catch(e){if(token===version)el("caption").textContent="讀取失敗，請檢查本機 review 資料夾。"}
+}
+function reset(){
+ const options=["LQ",...Object.keys(state().runs)].map(k=>[k,names[k]]);
+ select("left",options,"control");select("right",options,"T");
+ select("pair",Object.keys(state().contrasts).map(k=>[k,k.split("-").map(x=>names[x]).join(" − ")]),"T-control");
+ el("diagnostics").innerHTML=Object.entries(state().runs).map(([k,r])=>{
+  const d=r.diagnostics;
+  return `<tr><td>${names[k]}</td><td>${units(d.flat_excess)}</td><td>${units(d.patch_bias)}</td><td>${d.static_change.toFixed(6)}</td><td>${(100*d.lag_projection).toFixed(4)}%</td><td>${(100*d.moving_edge_ratio).toFixed(3)}%</td></tr>`
+ }).join("");
+ table();pair();return load()
+}
+select("scene",data.scenes.map(([id,c],i)=>[i,`${i+1} · ${i<6?"直至魔女消逝":"曾經、魔法少女…"} · ${c}`]),0);
+el("rows").onclick=e=>{el("right").value=e.target.closest("tr").dataset.id;table();load()};
+el("seed").onchange=reset;el("step").onchange=table;el("pair").onchange=pair;
+el("scene").onchange=el("left").onchange=el("right").onchange=()=>{table();load()};
+el("slider").oninput=draw;reset()
+</script></html>

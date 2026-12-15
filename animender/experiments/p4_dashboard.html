@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AniMender V1 ｜ P4 驗收</title>
+<style>
+*{box-sizing:border-box}body{max-width:1140px;margin:0 auto;padding:32px 4vw 80px;background:#f6f7f4;color:#172e35;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:5px solid #16695e;padding-top:20px}section{border-top:1px solid #b6c6c5;margin-top:36px;padding-top:20px}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.03em;line-height:1.3;margin:14px 0}h2{margin:0;font-size:23px}p{margin:8px 0 15px;color:#456064}
+a,.good,b{color:#066254}a{text-underline-offset:4px}.bad{color:#ac441f}nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}.row{justify-content:space-between}
+select{font:inherit;border:1px solid #93aca7;border-radius:5px;background:white;padding:5px 12px;color:inherit}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:2px;margin-top:24px}
+#stats div{background:#e0ede8;padding:14px 18px}strong{display:block;font-size:28px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #d6dedc;padding:8px 11px}th{font-size:14px;color:#456064}td:first-child,th:first-child{text-align:left}
+tr.pick{background:#e0ede8}svg,img{display:block;width:100%;background:white;margin-top:10px}
+svg text{fill:#456064;font-size:14px}#axis{overflow:auto}svg{min-width:560px}
+#legend{display:flex;gap:16px;flex-wrap:wrap}#legend span{border-left:14px solid;padding-left:8px}small{color:#526d72}details{margin-top:20px}summary{cursor:pointer;color:#066254}
+</style>
+<header><div class="row"><b>ANIMENDER V1　／　P4</b><small>2026.12.14　·　驗證集</small></div>
+<h1>Fast ×1　畫質與播放驗收</h1>
+<p id="summary"></p>
+<nav><a href="review/index.html">逐幀比較</a><a href="blind/index.html">4K 三組盲評</a><a href="decision.json">決策與雜湊</a><a href="AniMender-Fast.glsl">候選 Shader</a></nav>
+<div id="stats"></div></header>
+<section><div class="row"><h2>原生 1080p 畫質</h2><a href="native/results.json">逐段數據</a></div>
+<p>每作 6 段，每段 240 幀。以同一安全區對齊 HQ，先平均 MSE 再換算 PSNR。圖中向右表示改善，向左表示退步。</p>
+<div id="titles"></div>
+<div id="axis"><svg id="gain" viewBox="0 0 920 270" role="img" aria-label="12 段影片的 PSNR 變化量"></svg></div>
+<details open><summary id="weak"></summary>
+<p>上排依序為原片、FP32、GLSL 和 HQ。下排前三欄是各自相對 HQ 的差，第四欄是 GLSL 相對 FP32 的差。差值均以灰色為零，放大 8 倍。</p>
+<a href="weakest/detail.png"><img src="weakest/detail.png" alt="退步片段的局部與八倍差值"></a></details></section>
+<section><div class="row"><h2>實機播放</h2><select id="mode" aria-label="輸出條件"><option value="native24">1080p　23.976 fps</option><option value="native30">1080p　等效 30 fps</option><option value="uhd24">4K　23.976 fps</option></select></div>
+<p id="device"></p><div class="scroll"><table><thead><tr><th>處理方式</th><th>輪次</th><th>幀數</th><th>P50 ms</th><th>P95 ms</th><th>暖機掉幀</th><th>播放掉幀</th><th>解碼掉幀</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row" style="margin-top:20px"><b>分段 P95 ／ 毫秒</b><select aria-label="輪次" id="round"><option value="1">第 1 輪</option><option value="2">第 2 輪</option><option value="3">第 3 輪</option></select></div>
+<div class="scroll"><svg id="chart" viewBox="0 0 920 236" role="img" aria-label="分段 P95 渲染時間"></svg></div>
+<div id="legend"></div><p>折線將各輪渲染紀錄依幀序等分 60 份，每份約 5 秒。暖機掉幀合計播放與解碼，其他欄位只計正式量測。虛線標示原生驗收門檻。4K 單獨報告，畫質偏好需另做盲評。</p>
+<a href="clock/results.csv">下載 21 輪完整測速表</a></section>
+<section><div class="row"><h2>訓練與選擇</h2><select id="group" aria-label="訓練分支"><option value="base">基礎</option><option value="control">微調對照</option><option value="T">時序微調</option></select></div>
+<p>固定 24 集、768 筆驗證裁片，兩作 PSNR 等權。幀差 MAE 只計 759 筆同鏡頭樣本。綠底顯示最終候選。</p>
+<div class="scroll"><table><thead><tr><th>步數</th><th>平均 dB</th><th>直至魔女消逝</th><th>曾經、魔法少女…</th><th>SSIM</th><th>幀差 MAE</th></tr></thead><tbody id="steps"></tbody></table></div>
+<p id="decision"></p><nav><a href="comparison.csv">12 個驗證節點</a><a href="../../data/qa/v1-d2/samples.html">資料抽查</a><a href="check.json">獨立重算</a></nav></section>
+<script>
+const D=__DATA__,el=id=>document.getElementById(id),f=(x,n=3)=>x.toFixed(n),delta=x=>(x>0?"+":"")+f(x);
+const names={fast:"Fast ×1",off:"關閉 Shader",artcnn:"ArtCNN C4F32"},colors={fast:"#086e61",off:"#927244",artcnn:"#5966ae"};
+const selected=D.native.candidate,run=D.training.runs,clips=D.native.clips,ready=D.decision.status==="ready_for_p5";
+const native=D.rows.filter(r=>r.mode!="uhd24"&&r.shader=="fast");
+el("summary").textContent=(ready?"通過 P4，可進入 P5 獨立測試。":"尚未通過 P4，暫緩進入 P5。")+"本頁只使用兩部驗證作品，未動用測試集。";
+el("stats").innerHTML=[["裁片平均 PSNR",f(selected.macro_psnr)+" dB"],["影片安全區改善",clips.filter(c=>c.gain_db>0).length+" / 12 段"],["原生 Fast 最高 P95",f(Math.max(...native.map(r=>r.p95_ms)),2)+" ms"],["原生 Fast 掉幀合計",native.reduce((s,r)=>s+r.dropped+r.decoder_dropped,0)+" 幀"]].map(([s,v])=>'<div>'+s+'<strong>'+v+'</strong></div>').join("");
+el("titles").innerHTML=Object.values(D.native.titles).map((t,i)=>'<div class="row"><b>'+(i?"曾經、魔法少女和邪惡相互為敵。":"直至魔女消逝")+'</b><span>'+f(t.raw)+' → '+f(t.output)+' dB　'+delta(t.output-t.raw)+' dB</span></div>').join("");
+const labels=["細節","靜止","動態","運鏡","暗部","字幕"];
+const line=(x,y,x2,y2,c,extra="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" '+extra+'/>';
+const txt=(x,y,s)=>'<text x="'+x+'" y="'+y+'">'+s+'</text>';
+const scale=214/Math.max(...clips.map(r=>Math.abs(r.gain_db)));
+el("gain").innerHTML=clips.map((r,i)=>{
+ const x=180+460*Math.floor(i/6),y=26+i%6*42,w=r.gain_db*scale;
+ return txt(x-161,y+5,(i+1)+"　"+labels[i%6])+line(x,y-19,x,y+19,"#79918e")+line(x,y,x+w,y,w>0?colors.fast:"#ac441f",'stroke-width="13"')+txt(x+226,y+5,delta(r.gain_db))
+}).join("");
+el("weak").textContent="第 "+D.weakest+" 段　"+delta(clips[D.weakest-1].gain_db)+" dB　查看局部差異";
+function performanceTable(){
+ const mode=el("mode").value,all=D.rows.filter(r=>r.mode==mode),data=all.filter(r=>r.round==+el("round").value);
+ el("device").textContent=D.decision.gpu+"　·　Vulkan　·　每輪暖機至少 30 秒後量測 300 秒。"+(mode==="native30"?"以原片加速至 30 fps，未插幀。":"");
+ el("rows").innerHTML=all.map(r=>'<tr class="'+(r.ok?"":"bad")+'"><td>'+[names[r.shader],r.round,r.samples,f(r.p50_ms),f(r.p95_ms),r.warm_dropped+r.warm_decoder_dropped,r.dropped,r.decoder_dropped].join("</td><td>")+'</td></tr>').join("");
+ const up=mode==="uhd24",cap=Math.max(up?0:data[0].budget,...data.flatMap(r=>r.curve)),max=5*Math.ceil(cap/5),Y=v=>196-174*v/max,X=i=>58+830*i/59;
+ let html="";
+ for(let i=0;i<=4;i++){let n=i*max/4;html+=txt(8,Y(n)+4,f(n,1))+line(54,Y(n),894,Y(n),"#d1dfda")}
+ for(let i=0;i<=5;i++)html+=txt(45+i*166,220,i*60+"s");
+ if(!up)html+=line(54,Y(data[0].budget),894,Y(data[0].budget),"#ac441f",'stroke-dasharray="6 5"')+txt(780,Y(data[0].budget)-5,data[0].budget+" ms");
+ for(let r of data)html+='<polyline fill="none" stroke-width="2.7" stroke="'+colors[r.shader]+'" points="'+r.curve.map((v,i)=>X(i)+","+Y(v)).join(" ")+'"/>';
+ el("chart").innerHTML=html;
+ el("legend").innerHTML=data.map(r=>'<span style="border-color:'+colors[r.shader]+'">'+names[r.shader]+'</span>').join("");
+}
+function steps(){
+ el("steps").innerHTML=run[el("group").value].checkpoints.map(r=>'<tr class="'+(r.sha256===selected.sha256?"pick":"")+'"><td>'+[r.step,f(r.macro_psnr),...r.scores.map(x=>f(x)),f(r.overall.ssim,6),f(r.overall.delta_mae,9)].join("</td><td>")+'</td></tr>').join("");
+}
+el("decision").textContent="時序微調末步相對控制組的平均 PSNR 差為 "+f(run.T.benchmark.macro_psnr-run.control.benchmark.macro_psnr,5)+" dB。控制組只用於判讀微調收益。最終採用"+(selected.variant==="base"?"基礎":"時序")+"第 "+selected.step+" 步 EMA。";
+el("mode").onchange=el("round").onchange=performanceTable;el("group").onchange=steps;steps();performanceTable();
+</script></html>

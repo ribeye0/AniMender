@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AniMender V1 · P5 獨立測試</title>
+<style>
+:root{--ink:#152f36;--teal:#006656;--dim:#435e6a;--line:#c8d6d5;--pale:#e0eee9;--bad:#a6381c}
+*{box-sizing:border-box}body{margin:0 auto;padding:34px 4vw 70px;max-width:1120px;font:16px/1.65 system-ui,sans-serif;color:var(--ink);background:#f6f7f4;font-variant-numeric:tabular-nums}
+header{border-top:5px solid var(--teal);padding-top:15px}nav,.row{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}.row{justify-content:space-between}
+a,b{color:var(--teal)}a{text-underline-offset:4px}.bad{color:var(--bad)}h1{font-size:clamp(26px,4vw,42px);margin:12px 0;line-height:1.25}h2{font-size:23px;margin:0}p,small{color:var(--dim)}p{margin:7px 0 16px}
+section{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}#stats{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px}
+#stats div{background:var(--pale);padding:12px 16px}strong{font-size:27px;display:block}.cta{background:var(--teal);color:white;text-decoration:none;padding:9px 18px;border-radius:5px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{border-bottom:1px solid var(--line);text-align:right;padding:8px 11px}th{color:var(--dim);font-size:14px}td:first-child,th:first-child{text-align:left}
+button,select{cursor:pointer;background:white;color:var(--ink);border:1px solid #95afa9;font:inherit;padding:5px 13px;border-radius:5px;max-width:100%}
+#bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:6px 10px;margin:16px 0}
+#bars button{border:0;border-radius:2px;display:flex;justify-content:space-between;font-size:15px;position:relative;padding:7px 10px}
+#bars button::after{content:"";position:absolute;bottom:0;left:0;width:var(--pct);height:3px;background:var(--color)}
+#bars button[aria-pressed=true]{background:var(--ink);color:white}#ep{background:white;border-left:3px solid var(--teal);padding:10px 15px}
+#frames{display:grid;grid-template-columns:repeat(3,1fr);min-width:630px;text-align:center;color:#cef1e9;background:#142c33;font-size:14px;padding-top:6px}
+#view{grid-column:1/4;width:100%;margin-top:5px}#meta{padding-top:8px}
+#timing{margin-top:12px}#scene{flex:1 1 290px}#type{flex:0 1 235px}
+</style>
+<header><div class="row"><b>ANIMENDER V1　/　P5</b><small>2026.12.14　·　獨立測試集</small></div>
+<h1>Fast ×1　獨立畫質驗收</h1>
+<p id="status"></p><nav id="links"><a href="blind/index.html">4K 同步盲評</a><a href="score/0-ema-step-020000.csv">逐集 CSV</a><a href="decision.json">決策與雜湊</a></nav><div id="stats"></div></header>
+<section><h2>兩作實測</h2>
+<p>裁片採相同 96 × 96 中心，成片採 1080p 共同安全區。表內分別比較模型推論與實際 mpv 播放結果，單位為 dB。</p>
+<div class="scroll"><table><thead><tr><th>作品</th><th>裁片數</th><th>裁片 LQ → Fast</th><th>提升</th><th>成片 LQ → GLSL</th><th>提升</th></tr></thead><tbody id="titles"></tbody></table></div>
+</section>
+<section><div class="row"><h2>逐集裁片表現</h2><select id="title" aria-label="選擇作品"></select></div>
+<p>每集 64 筆雙幀。色條代表 PSNR 變化量，兩部作品使用同一刻度。點選集數可查看詳細指標。</p>
+<div id="bars"></div><div id="ep" aria-live="polite"></div></section>
+<section><div class="row"><h2>播放器輸出</h2><a href="native/results.json">逐段數據</a></div>
+<p>每段 240 幀，以相同位置讀回原片與著色器輸出。差值圖以灰色為零，顯示被修改的地方。明暗不能直接判斷優劣。</p>
+<div class="row"><select id="scene" aria-label="選擇片段"></select><select aria-label="選擇影格" id="type"><option>固定參考幀</option><option>平均改動最大幀</option><option>穩定區變化前一幀</option><option>穩定區變化最大幀</option></select></div>
+<p id="meta"></p><div class="scroll"><div id="frames"><span>關閉 Shader</span><span>Fast ×1</span><span>8 倍差值</span><img id="view" alt="原始影片、實際 GLSL 畫面與差值"></div></div>
+<p id="metrics"></p><small>穩定區按相鄰幀的同位置 RGB 變化篩選，未做運動補償。切鏡也可能引起峰值，僅供定位複核。</small></section>
+<section><h2>使用範圍</h2><p id="timing">原生 1080p SDR，RX 9070 XT。沿用相同權重與 Shader 的 P4 長測，23.976 fps 及等效 30 fps 的最高 P95 分別為 18.31 與 18.13 ms，正式量測都沒有掉幀。</p>
+<details id="review" hidden><summary>4K 首輪真人盲評結果（含揭曉）</summary>
+<p>一位評審，兩作各 6 段。只統計每段首選，結果限於本次 4K 渲染局部。</p>
+<div class="scroll"><table><thead><tr><th>作品</th><th>Fast ＋ ewa_lanczos</th><th>ArtCNN C4F32</th><th>單用 ewa_lanczos</th><th>平手</th><th>無法判斷</th></tr></thead><tbody id="votes"></tbody></table></div>
+</details>
+<nav><a href="../p4/clock/results.csv">21 輪測速表</a><a href="../../data/qa/v1-test/review/index.html">裁片抽查</a></nav></section>
+<script>
+const D=__DATA__,el=id=>document.getElementById(id),f=(x,n=3)=>x.toFixed(n),gain=x=>(x>0?"+":"")+f(x);
+const S=D.score,N=D.native,eps=Object.entries(S.episodes),keys=Object.keys(D.titles),worst=Math.max(...eps.map(([,r])=>Math.abs(r.gain_db)));
+el("status").textContent=(D.released?"原生 1080p 驗收通過。":"原生驗收暫緩。")+"沿用 P4 第 20,000 步 EMA，測試後未調參。";
+if(D.released){const a=document.createElement("a");a.className="cta";a.textContent="下載 Fast ×1 完整包";a.href="AniMender-V1-Fast.zip";el("links").prepend(a)}
+const stats=[["兩作等權 PSNR",f(S.macro_psnr)+" dB"],["相對原始裁片",gain(keys.reduce((a,k)=>a+S.series[k].gain_db/2,0))+" dB"],["裁片平均改善",eps.filter(([,r])=>r.gain_db>0).length+" / 25 集"],["成片安全區改善",N.clips.filter(r=>r.gain_db>0).length+" / 12 段"]];
+el("stats").innerHTML=stats.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join("");
+for(let k of keys){
+ const t=D.titles[k],a=S.series[k],b=N.titles[k];
+ el("title").add(new Option(t,k));el("titles").innerHTML+="<tr><td>"+[t,a.n,f(a.lq_psnr)+" → "+f(a.psnr),gain(a.gain_db),f(b.raw)+" → "+f(b.output),gain(b.output-b.raw)].join("</td><td>")+"</td></tr>";
+}
+if(D.review){
+ el("review").hidden=false;
+ for(const k of keys){
+  const v=D.review[k];
+  el("votes").innerHTML+="<tr><td>"+[D.titles[k],v.fast,v.artcnn,v.off,v["平手"],v["無法判斷"]].join("</td><td>")+"</td></tr>";
+ }
+}
+function list(){
+ el("bars").replaceChildren();
+ for(const [key,r] of eps.filter(([key])=>key.startsWith(el("title").value+"_"))){
+  const b=document.createElement("button"),e="E"+key.slice(-2);
+  b.innerHTML="<span>"+e+"</span><span>"+gain(r.gain_db)+" dB</span>";
+  b.style.setProperty("--pct",Math.abs(r.gain_db)/worst*100+"%");b.style.setProperty("--color",r.gain_db>0?"#238576":"#ac441f");
+  b.onclick=()=>{for(const btn of el("bars").children)btn.setAttribute("aria-pressed",String(b===btn));el("ep").textContent=e+"　PSNR "+f(r.lq_psnr)+" → "+f(r.psnr)+" dB　·　SSIM "+f(r.lq_ssim,5)+" → "+f(r.ssim,5)+"　·　幀差 MAE "+f(r.lq_delta_mae,6)+" → "+f(r.delta_mae,6)};
+  el("bars").append(b);
+ }
+ el("bars").firstChild.click()
+}
+D.clips.forEach((c,i)=>el("scene").add(new Option((i+1)+"　"+D.titles[keys[Math.floor(i/6)]]+" E"+c.id.slice(-2)+"　"+c.description,i)));
+function frame(){
+ const i=el("scene").selectedIndex,r=N.clips[i],j=r.review.images[el("type").selectedIndex];
+ el("view").src="native/"+(i+1)+"/"+j+".png";
+ el("meta").textContent="第 "+(j+1)+" 幀 ／ 240　·　全段安全區 PSNR "+gain(r.gain_db)+" dB";
+ el("meta").className=r.gain_db<0?"bad":"";
+ el("metrics").textContent="GLSL 相對融合模型　MAE "+f(r.errors.mae,6)+"　P99 上界 "+f(r.errors.p99_upper,6)+(r.subtitle_errors?"　字幕區 MAE "+f(r.subtitle_errors.mae,6):"");
+}
+el("title").onchange=list;el("scene").onchange=el("type").onchange=frame;list();frame()
+</script></html>

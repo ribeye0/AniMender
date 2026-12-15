@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AniMender · P13 畫質盲評</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#252235;background:#f9f8fc;font:16px/1.55 system-ui,sans-serif}main{max-width:1344px;margin:auto;padding:22px clamp(12px,2vw,32px) 50px}
+h1{font-size:clamp(20px,2vw,26px);margin:0;letter-spacing:-.025em}header,.row,.buttons,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{justify-content:space-between}
+p{margin:8px 0;color:#625d72;font-size:14px}button,textarea,select{font:inherit;background:white;color:#362657;border:1px solid #d7d2e3;border-radius:7px;padding:7px 14px;cursor:pointer}button{font-weight:550}button:hover:not(:disabled),select:hover{border-color:#7850c4;background:#f2edfd}button[aria-pressed=true],button.primary,button[aria-current=true]{background:#6436af!important;color:white;border-color:#6436af}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9c7ade;outline-offset:2px}#done{color:#6136a4;font-variant-numeric:tabular-nums;font-weight:650}
+nav{display:grid;grid-template-columns:repeat(12,1fr);margin:15px 0}nav button{font-size:14px;padding:6px 2px}nav button.complete{background:#e7f5ef;color:#135b48;border-color:#a1d8c6}
+#screen{background:#16131e;border-radius:10px;overflow:hidden;color:white;position:relative}#screen:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#111016;border-radius:0}#screen:fullscreen #mount{max-height:100vh}
+#tools{background:#262133;padding:9px 12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#tools button,#tools select{font-size:14px;padding:6px 12px;background:#373046;color:#fff;border:1px solid #524763}#tools button:hover{background:#54466e}#tools button[aria-pressed=true]{background:#8251d2!important}#tools button[aria-pressed=true]:hover{background:#784ac4!important}
+#screen:fullscreen #tools{position:absolute;bottom:0;z-index:2;opacity:.17;width:100%;transition:opacity .15s}#screen:fullscreen #tools:focus-within,#screen:fullscreen #tools:hover{opacity:1}
+#mount{position:relative;overflow:auto;max-height:70vh;text-align:center;line-height:0}#surface{position:relative;width:100%;margin:auto}
+video,img{width:100%;height:auto;display:block}#photo{aspect-ratio:16/9;max-height:65vh;object-fit:contain}#screen:fullscreen #photo{max-height:100vh}
+#surface.exact #photo{max-height:none}#surface.exact{max-width:none}#surface:not(.still)::after{position:absolute;pointer-events:none;content:"";top:0;left:50%;height:100%;width:1px;background:#777087}
+#labels{font-weight:650;font-size:14px;line-height:27px;display:flex;justify-content:space-around;background:#262133}#screen:fullscreen .still #labels{position:absolute;top:0;left:0;background:#241e35bb;width:3em;border-radius:0 0 6px 0}
+#scrub{flex:1;min-width:80px;width:120px;accent-color:#b692fa}#clock{font-size:14px;font-variant-numeric:tabular-nums}#error{color:#ad204e;font-weight:650}
+[hidden]{display:none!important}fieldset{min-width:0;border:none;margin:0;padding:0}legend{padding:0 0 7px;font-weight:650}.questions{display:grid;grid-template-columns:1fr 1.3fr;gap:18px;margin:17px 0 12px}textarea{width:100%;display:block;cursor:text;resize:vertical;font-size:15px}footer{margin-top:16px}#feedback{color:#573299}small{color:#696278}details{margin:14px 0;font-size:14px}summary{cursor:pointer;color:#623699}span.grow{flex:1}
+@media(max-width:880px){.questions{grid-template-columns:1fr}nav{grid-template-columns:repeat(6,1fr)}button,#tools button{font-size:14px;padding:6px 9px}#tools{padding:6px}footer{gap:12px}main{padding-top:12px}}
+</style>
+<main>
+<header><h1>AniMender　<span style="color:#6843a6">P13 畫質盲評</span></h1><span id="done" aria-live="polite"></span></header>
+<p>每段的 A、B 順序獨立於上一段。先看動態，再切換同幀全圖。比較細線、字幕、暗部漸層和移動時的穩定度。無法分辨時可以直接選「看不出」。</p>
+<nav id="steps" aria-label="選擇片段"></nav>
+<section id="screen">
+<div id="mount"><div id="surface">
+<div id="labels"><span>A</span><span>B</span></div>
+<video muted playsinline loop preload="auto" id="movie"></video><img id="photo" hidden alt="同幀 4K 全圖">
+</div></div>
+<div id="tools">
+<button id="motion" aria-pressed="true">同步裁片</button>
+<button id="sideA">全圖 A</button><button id="sideB">全圖 B</button>
+<select id="sample" aria-label="全圖時間點" hidden><option value="24">第 25 幀</option><option value="60" selected>第 61 幀</option><option value="96">第 97 幀</option></select>
+<button id="play">播放</button><button id="prev" title="上一幀">−1 幀</button><button id="next" title="下一幀">+1 幀</button>
+<input aria-label="逐幀檢查" id="scrub" type="range" min="0" max="119" value="0"><span id="clock"></span>
+<span class="grow"></span><button id="actual" aria-pressed="false">1:1</button><button id="expand">全螢幕</button>
+</div></section>
+<p id="error" role="alert"></p>
+<p>空白鍵播放或暫停，← → 逐幀，A / B 切換全圖，M 回到動態，F 切換全螢幕。每側裁片 640 × 384，全圖 3840 × 2160。1:1 模式可捲動。</p>
+<div class="questions">
+<fieldset><legend>1　你較喜歡哪一側？</legend><div class="buttons" id="vote">
+<button value="A">A 較好</button><button value="B">B 較好</button><button value="tie">平手</button><button value="unclear">看不出</button></div></fieldset>
+<fieldset><legend>2　哪一側有持續或反覆出現的瑕疵？</legend><div class="buttons" id="issue">
+<button value="none">都沒有</button><button value="A">只有 A</button><button value="B">只有 B</button><button value="both">兩側都有</button><button value="unsure">無法判斷</button></div></fieldset>
+</div>
+<div class="row"><label for="note">觀察紀錄</label><small id="hint">有瑕疵時請描述部位與現象</small><span class="grow"></span><button id="mark">標記目前影格</button></div>
+<textarea rows="2" maxlength="1200" id="note" placeholder="例如右上角的細線在平移時反覆變粗，或字幕的一筆消失"></textarea>
+<footer><div class="row"><button id="back">上一段</button><button id="advance" class="primary">下一段</button></div><div class="row"><span id="feedback" role="status"></span><button id="save" class="primary" disabled>匯出 P13-review.json</button></div></footer>
+<details><summary>評分與儲存方式</summary><p>「平手」代表能看出差異，但兩側各有所長。「看不出」代表沒有足夠資訊。若標記持續瑕疵，請暫停在代表性的影格，按「標記目前影格」並留下描述。更換片段前兩題都可修改。</p><p>本頁不傳送資料。進度保存在目前瀏覽器，完成 12 段後請匯出 JSON 並交回評分。匯出檔不含答案、影像或來源路徑。</p></details>
+</main>
+<script>
+'use strict';
+const session=__SESSION_ID__, el=id=>document.getElementById(id), movie=el('movie'), photo=el('photo');
+const key='p13-'+session, fps=24000/1001;
+let rows=Array.from({length:12},()=>({vote:null,issue:null,frame:null,note:''})),idx=0,side='',exact=false,ready=false,storage=true;
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.length===12)rows=saved}catch(e){storage=false}
+const needs=r=>['A','B','both'].includes(r.issue);
+const complete=r=>!!(r.vote&&r.issue&&(!needs(r)||(Number.isInteger(r.frame)&&r.note.trim())));
+const frame=()=>side?Number(el('sample').value):Math.min(119,Math.max(0,Math.floor(movie.currentTime*fps+.025)));
+const press=(node,on)=>node.setAttribute('aria-pressed',String(on));
+function update(save=false){
+ if(save&&storage)try{localStorage.setItem(key,JSON.stringify(rows))}catch(e){storage=false}
+ const r=rows[idx], n=rows.filter(complete).length;
+ el('done').textContent='已評 '+n+' / 12'; el('save').disabled=n!==12;
+ el('feedback').textContent=!storage?'瀏覽器無法保存進度，請勿關閉本頁':n===12?'已完成，請匯出評分':save?'進度已儲存':'';
+ el('hint').textContent=(r.frame===null?'尚未標記':'已標記第 '+(r.frame+1)+' 幀')+(needs(r)?' · 請標記影格並描述瑕疵':' · 備註選填');
+ for(const k of ['vote','issue'])for(const b of el(k).children)press(b,b.value===r[k]);
+ [...el('steps').children].forEach((b,i)=>{b.setAttribute('aria-current',String(i===idx));b.classList.toggle('complete',complete(rows[i]));b.textContent=(complete(rows[i])?'✓ ':'')+String(i+1).padStart(2,'0')});
+ el('back').disabled=idx===0;el('advance').textContent=idx===11?'檢查未評':'下一段';
+}
+function size(){
+ el('surface').classList.toggle('exact',exact);
+ el('surface').style.width=exact?((side?3840:1280)/devicePixelRatio)+'px':'100%';
+ press(el('actual'),exact);
+}
+function time(){
+ el('scrub').value=frame();el('clock').textContent=(frame()+1)+' / 120';
+ el('play').textContent=movie.paused?'播放':'暫停';
+}
+function show(which){
+ if(which)movie.pause();
+ const switched=Boolean(side)!==Boolean(which);
+ side=which;
+ for(const id of ['play','scrub','prev','next','movie'])el(id).hidden=!!side;
+ el('sample').hidden=photo.hidden=!side;
+ el('labels').innerHTML=side?'<span>'+side+'</span>':'<span>A</span><span>B</span>';
+ el('surface').classList.toggle('still',!!side);
+ for(const k of ['A','B'])press(el('side'+k),side===k);
+ press(el('motion'),!side);
+ if(side){photo.src=(idx+1)+'/'+side+el('sample').value+'.png';photo.alt='全圖 '+side}
+ size();time();if(switched)el('mount').scrollTo(0,0)
+}
+function jump(i){
+ idx=i;ready=false;movie.pause();el('error').textContent='';
+ movie.poster=(idx+1)+'/center.png';movie.src=(idx+1)+'/pair.webm';movie.load();
+ el('sample').value='60';el('note').value=rows[idx].note;show('');update();
+}
+function seek(n){if(!ready)return;movie.pause();movie.currentTime=(Math.max(0,Math.min(n,119))+.15)/fps;time()}
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else el('screen').requestFullscreen()}
+movie.onloadeddata=()=>{ready=true;time()};movie.onerror=()=>el('error').textContent='載入影片失敗，請用 Chromium 或 Chrome 開啟原資料夾內的網頁。';
+photo.onerror=()=>el('error').textContent='載入全圖失敗，請確認盲評資料夾完整。';
+movie.ontimeupdate=movie.onpause=movie.onplay=movie.onseeked=time;
+movie.onclick=el('play').onclick=()=>{if(!ready)return;movie.paused?movie.play():movie.pause()};
+el('prev').onclick=()=>seek(frame()-1);el('next').onclick=()=>seek(frame()+1);
+el('scrub').oninput=e=>seek(+e.target.value);el('sample').onchange=()=>show(side);
+el('sideA').onclick=()=>show('A');el('sideB').onclick=()=>show('B');el('motion').onclick=()=>show('');
+photo.onclick=()=>show(side==='A'?'B':'A');el('actual').onclick=()=>{exact=!exact;size()};
+el('expand').onclick=fullscreen;window.onresize=size;document.onfullscreenchange=()=>{size();el('expand').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕'};
+for(let i=0;i<12;i++){const b=document.createElement('button');b.onclick=()=>jump(i);el('steps').append(b)}
+for(const k of ['vote','issue'])for(const b of el(k).children)b.onclick=()=>{const r=rows[idx];r[k]=b.value;if(!needs(r)&&k==='issue')r.frame=null;update(true)};
+el('mark').onclick=()=>{movie.pause();rows[idx].frame=frame();update(true)};
+el('note').oninput=e=>{rows[idx].note=e.target.value;update(true)};
+el('back').onclick=()=>jump(idx-1);el('advance').onclick=()=>{const n=idx<11?idx+1:rows.findIndex(r=>!complete(r));if(n>=0)jump(n);else el('save').focus()};
+el('save').onclick=()=>{
+ if(!rows.every(complete))return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,id:session,votes:rows},null,2)],{type:'application/json'}));
+ a.download='P13-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+document.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||['TEXTAREA','SELECT','INPUT'].includes(e.target.tagName))return;
+ const k=e.key.toLowerCase();
+ if(k==='a'||k==='b')show(k.toUpperCase());else if(k==='m')show('');else if(k==='f')fullscreen();
+ else if(!side&&k===' ')el('play').click();else if(!side&&k==='arrowleft')seek(frame()-1);else if(!side&&k==='arrowright')seek(frame()+1);else return;
+ e.preventDefault();
+};
+jump(Math.max(0,rows.findIndex(r=>!complete(r))));
+</script></html>

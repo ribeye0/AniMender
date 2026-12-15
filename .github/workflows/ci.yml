@@ -1,0 +1,30 @@
+name: Public source and shaders
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux CPU · Python 3.12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg lua5.4 unzip
+          python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Audit, test and rebuild GLSL assets twice
+        run: bash scripts/verify_release.sh
+      - name: Record coverage limits
+        run: echo 'CPU checks only. Vulkan playback and display transitions are verified separately.' >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1160" height="570" viewBox="0 0 1160 570" role="img" aria-labelledby="title desc">
+  <title id="title">AniMender architecture</title>
+  <desc id="desc">A single RGB frame enters a residual convolutional network. Pixel unshuffle packs 1080p into 12 channels. Six reparameterized blocks operate at 960 by 540. The output head reconstructs either 1080p or 4K. At export the learned, identity and projected edge kernels combine into one convolution per block.</desc>
+  <style>
+    text {font-family:"Times New Roman","Liberation Serif","Nimbus Roman",Times,serif; font-size:23px; fill:#1b1824; text-anchor:middle}
+    .heading {font-weight:bold; font-size:27px; text-anchor:start}
+    .bold {font-weight:bold}
+    .math {font-style:italic}
+    .small {font-size:20px}
+    .note {font-size:20px; font-style:italic; fill:#474452}
+    .accent {fill:#57388b}
+    .left {text-anchor:start}
+    .wire {fill:none; stroke:#272431; stroke-width:2; marker-end:url(#arrow)}
+    .plane {stroke:#53496d; stroke-width:1.5}
+    .op {stroke:#427084; stroke-width:1.6; fill:#e7f3f6}
+    .conv {stroke:#775697; stroke-width:1.6; fill:#f0eaf8}
+    .rule {fill:none; stroke:#a49fac; stroke-width:1.2}
+    .grid {stroke:#533b78; stroke-width:1.1; fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path fill="#272431" d="M0 0 9 4 0 8 2 4Z"/>
+    </marker>
+    <g id="planes">
+      <rect class="plane" x="18" y="0" width="68" height="68" fill="#f7dccc"/>
+      <rect class="plane" x="9" y="9" width="68" height="68" fill="#cbe3e7"/>
+      <rect class="plane" y="18" width="68" height="68" fill="#eee9f7"/>
+    </g>
+    <g id="kernel">
+      <rect width="66" height="66" fill="#fbfafd"/>
+      <path class="grid" d="M0 0H66V66H0Z M22 0V66 M44 0V66 M0 22H66 M0 44H66"/>
+    </g>
+    <g id="sobel">
+      <use xlink:href="#kernel"/>
+      <path fill="#f5ceb8" d="M0 0H22V66H0Z"/>
+      <path fill="#dc895f" d="M0 22H22V44H0Z"/>
+      <path fill="#d3c2ed" d="M44 0H66V66H44Z"/>
+      <path fill="#8969bd" d="M44 22H66V44H44Z"/>
+      <path class="grid" d="M0 0H66V66H0Z M22 0V66 M44 0V66 M0 22H66 M0 44H66"/>
+    </g>
+  </defs>
+  <rect width="1160" height="570" fill="white"/>
+
+  <!-- (a) Single-frame residual network. Each variant has its own weights. -->
+  <text x="23" y="36" class="heading"><tspan class="accent">(a)</tspan>  Single-frame restoration and upscaling</text>
+  <path class="wire" d="M137 154V83H997V133"/>
+  <text x="567" y="71">Identity (×1) or bilinear upsampling (×2)</text>
+  <use xlink:href="#planes" x="25" y="111"/>
+  <path d="M42 129V197 M59 129V197 M76 129V197 M25 146H93 M25 163H93 M25 180H93" stroke="#9888b5" stroke-width="1.3"/>
+  <text x="68" y="230" class="bold">RGB input</text>
+  <text x="68" y="256" class="small">1920 × 1080</text>
+  <path class="wire" d="M111 154H161"/>
+  <circle cx="137" cy="154" r="4.5" fill="#272431"/>
+
+  <rect class="op" x="163" y="111" width="134" height="86" rx="3"/>
+  <text x="230" y="147" class="bold">Pixel</text>
+  <text x="230" y="175">unshuffle ×2</text>
+  <text x="230" y="230" class="small">12 channels</text>
+  <path class="wire" d="M297 154H326"/>
+  <rect class="conv" x="328" y="111" width="126" height="86" rx="3"/>
+  <text x="391" y="147" class="bold">3×3 Conv</text>
+  <text x="391" y="175">ReLU</text>
+  <text x="391" y="230" class="small">32 channels</text>
+  <path class="wire" d="M454 154H483"/>
+
+  <rect class="conv" x="499" y="97" width="167" height="86" rx="3"/>
+  <rect class="conv" x="492" y="104" width="167" height="86" rx="3"/>
+  <rect x="485" y="111" width="167" height="86" rx="3" fill="#dfd2f3" stroke="#684795" stroke-width="1.8"/>
+  <text x="568.5" y="147" class="bold">EdgeRepConv</text>
+  <text x="568.5" y="175">ReLU</text>
+  <text x="568.5" y="230" class="bold accent">6 blocks</text>
+  <path class="wire" d="M666 154H696"/>
+
+  <rect class="conv" x="698" y="111" width="117" height="86" rx="3"/>
+  <text x="756.5" y="147" class="bold">Conv</text>
+  <text x="756.5" y="175" class="math">k × k</text>
+  <text x="756.5" y="230" class="small"><tspan class="math">C</tspan> channels</text>
+  <path class="wire" d="M815 154H843"/>
+  <rect class="op" x="845" y="111" width="112" height="86" rx="3"/>
+  <text x="901" y="147" class="bold">Pixel</text>
+  <text x="901" y="175">shuffle ×<tspan class="math">r</tspan></text>
+  <text x="901" y="230" class="small">Residual</text>
+  <path class="wire" d="M957 154H976"/>
+  <circle cx="997" cy="154" r="19" stroke="#272431" stroke-width="2" fill="#fff"/>
+  <path d="M986 154H1008 M997 143V165" stroke="#272431" stroke-width="2.5"/>
+  <path class="wire" d="M1016 154H1045"/>
+  <use xlink:href="#planes" x="1047" y="111"/>
+  <path d="M1055.5 129V197 M1064 129V197 M1072.5 129V197 M1081 129V197 M1089.5 129V197 M1098 129V197 M1106.5 129V197 M1047 137.5H1115 M1047 146H1115 M1047 154.5H1115 M1047 163H1115 M1047 171.5H1115 M1047 180H1115 M1047 188.5H1115" stroke="#9888b5" stroke-width="0.95"/>
+  <text x="1090" y="230" class="bold">Output</text>
+  <text x="1090" y="256" class="small">1080p or 4K</text>
+  <path d="M163 244V254H345 M636 254H815V244" fill="none" stroke="#675380" stroke-width="1.5"/>
+  <text x="490" y="261" class="note">960 × 540 feature maps</text>
+
+  <path class="rule" d="M22 287H1138 M609 306V550"/>
+
+  <!-- (b) The three edge terms have independent learned channel projections. -->
+  <text x="23" y="327" class="heading"><tspan class="accent">(b)</tspan>  Kernel fusion at export</text>
+  <g transform="translate(25 0)">
+  <text x="57" y="374" class="math">W</text>
+  <text x="168" y="374" class="math">I</text>
+  <text x="278" y="374" class="math">α S<tspan dy="5" font-size="16">x</tspan></text>
+  <text x="391" y="374" class="math">β S<tspan dy="5" font-size="16">y</tspan></text>
+  <text x="504" y="374" class="math">γ L</text>
+
+  <use xlink:href="#kernel" x="24" y="392"/>
+  <path d="M35 403h.1 M57 403h.1 M79 403h.1 M35 425h.1 M57 425h.1 M79 425h.1 M35 447h.1 M57 447h.1 M79 447h.1" stroke-width="5" stroke-linecap="round" stroke="#614285"/>
+  <use xlink:href="#kernel" x="135" y="392"/>
+  <rect x="157.5" y="414.5" width="21" height="21" fill="#d3c2ed"/>
+  <use xlink:href="#sobel" x="245" y="392"/>
+  <use xlink:href="#sobel" transform="translate(358 392) matrix(0 1 1 0 0 0)"/>
+  <use xlink:href="#kernel" x="471" y="392"/>
+  <path fill="#d3c2ed" d="M493.5 392.5h21v21h-21Z M471.5 414.5h21v21h-21Z M515.5 414.5h21v21h-21Z M493.5 436.5h21v21h-21Z"/>
+  <rect x="493.5" y="414.5" width="21" height="21" fill="#ab502b"/>
+  <g class="bold"><text x="112" y="433">+</text><text x="223" y="433">+</text><text x="334" y="433">+</text><text x="447" y="433">+</text></g>
+  <text x="57" y="483" class="small">Learned</text>
+  <text x="168" y="483" class="small">Identity</text>
+  <text x="278" y="483" class="small">Sobel x</text>
+  <text x="391" y="483" class="small">Sobel y</text>
+  <text x="504" y="483" class="small">Laplacian</text>
+  <path class="rule" d="M24 496V505H537V496"/>
+  <text x="281" y="538" class="bold accent">One fused 3×3 convolution per block</text>
+  </g>
+
+  <!-- (c) The shuffle factor is relative to the packed grid. -->
+  <text x="634" y="327" class="heading"><tspan class="accent">(c)</tspan>  Reconstruction heads</text>
+  <path d="M633 351H1137 M633 513H1137" stroke="#272431" stroke-width="2"/>
+  <path d="M633 391H1137" stroke="#272431" stroke-width="1.2"/>
+  <text x="642" y="378" class="bold left">Model</text>
+  <text x="813" y="378" class="bold math">k</text>
+  <text x="882" y="378" class="bold math">C</text>
+  <text x="949" y="378" class="bold math">r</text>
+  <text x="1062" y="378" class="bold">Output</text>
+  <text x="642" y="421" class="left">Fast ×1</text>
+  <text x="813" y="421">3</text><text x="882" y="421">12</text><text x="949" y="421">2</text><text x="1062" y="421">1920 × 1080</text>
+  <text x="642" y="461" class="left">Fast ×2</text>
+  <text x="813" y="461">1</text><text x="882" y="461">48</text><text x="949" y="461">4</text><text x="1062" y="461">3840 × 2160</text>
+  <text x="642" y="501" class="left">Quality ×2</text>
+  <text x="813" y="501">3</text><text x="882" y="501">48</text><text x="949" y="501">4</text><text x="1062" y="501">3840 × 2160</text>
+  <text x="885" y="542" class="note">Shuffle factor <tspan class="math">r</tspan> is relative to the 960 × 540 grid.</text>
+</svg>

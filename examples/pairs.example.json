@@ -1,0 +1,26 @@
+{
+  "pairs": [
+    {
+      "id": "sample_a_s01e01",
+      "series_id": "sample_a",
+      "title": "Sample A",
+      "season": 1,
+      "episode": 1,
+      "split": "train",
+      "hq_duration_s": 12.0,
+      "hq_path": "data/media/a-hq.mkv",
+      "lq_paths": ["data/media/a-lq.mp4"]
+    },
+    {
+      "id": "sample_b_s01e01",
+      "series_id": "sample_b",
+      "title": "Sample B",
+      "season": 1,
+      "episode": 1,
+      "split": "val",
+      "hq_duration_s": 12.0,
+      "hq_path": "data/media/b-hq.mkv",
+      "lq_paths": ["data/media/b-lq.mp4"]
+    }
+  ]
+}
