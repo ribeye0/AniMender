@@ -2,7 +2,7 @@
 
 **在 mpv 載入一支 Shader，就能在 1440p 或 4K 螢幕上升頻播放 1080p 動畫。** 我用同一部動畫的串流版和高畫質版本配對訓練，讓模型修復壓縮造成的輪廓斷線與髮絲模糊。Fast ×2 連同權重只有 257 KB，播放時直接在 GPU 上執行。
 
-[下載 Shader](https://github.com/ribeye0/AniMender/releases) · [模型架構](#模型架構) · [快速開始](#快速開始) · [實測數據](#實測數據) · [English](README.md)
+[下載 Shader](https://github.com/ribeye0/AniMender/releases) · [互動式 4K 畫質比較](https://ribeye0.github.io/AniMender/?lang=zh-TW) · [模型架構](#模型架構) · [快速開始](#快速開始) · [實測數據](#實測數據) · [English](README.md)
 
 <table>
   <thead>

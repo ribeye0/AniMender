@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AniMender · 4K comparison</title>
+    <meta
+      name="description"
+      content="Drag the divider to compare mpv bilinear scaling with AniMender Quality ×2 on three 1080p anime frames upscaled to 4K."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #faf9fd;
+        color: #211b32;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+        padding: 24px clamp(16px, 4vw, 48px) 44px;
+      }
+      header,
+      footer,
+      .tools,
+      .modes {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        font-size: 14px;
+        border-bottom: 1px solid #ded8e9;
+        padding-bottom: 15px;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        letter-spacing: -0.04em;
+      }
+      header b:before {
+        content: "";
+        width: 17px;
+        height: 17px;
+        border: 4px solid #714ac0;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 4px #faf9fd;
+        background: #714ac0;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 36px);
+        letter-spacing: -0.04em;
+        margin: 25px 0 0;
+        line-height: 1.35;
+      }
+      p {
+        color: #5e556e;
+        margin: 6px 0 20px;
+      }
+      button {
+        font: inherit;
+        font-weight: 550;
+        color: #5d388e;
+        background: #fff;
+        border: 1px solid #d6cce3;
+        border-radius: 6px;
+        cursor: pointer;
+        padding: 6px 13px;
+      }
+      button:hover {
+        border-color: #744abb;
+      }
+      button[aria-pressed="true"] {
+        background: #593399;
+        border-color: #593399;
+        color: white;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #a58bd8;
+        outline-offset: 3px;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: #6239a3;
+      }
+      .tools {
+        font-size: 14px;
+      }
+      #episode {
+        display: block;
+        margin-top: 18px;
+      }
+      .modes {
+        font-size: 14px;
+        margin: 4px 0 7px;
+        font-weight: 650;
+        color: #463461;
+      }
+      figure {
+        margin: 0;
+      }
+      #view {
+        position: relative;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        isolation: isolate;
+        border-radius: 8px;
+        cursor: ew-resize;
+        touch-action: pan-y;
+        background: #eeeaf6;
+        --split: 50%;
+        --zoom: 1;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform-origin: var(--focus);
+        transform: scale(var(--zoom));
+      }
+      #front {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #handle {
+        position: absolute;
+        inset: 0 auto 0 var(--split);
+        width: 2px;
+        background: white;
+        box-shadow: 0 0 3px #47355b;
+      }
+      #handle:after {
+        content: "‹  ›";
+        display: grid;
+        place-items: center;
+        position: absolute;
+        transform: translate(-48%, -50%);
+        top: 50%;
+        width: 33px;
+        height: 33px;
+        color: #593399;
+        background: #fff;
+        border: 1px solid #a694be;
+        box-shadow: 0 2px 7px #211b3230;
+        border-radius: 50%;
+        font-weight: 800;
+      }
+      input {
+        width: 100%;
+        accent-color: #6843ae;
+        margin: 13px 0;
+        cursor: pointer;
+      }
+      figcaption {
+        color: #423658;
+        min-height: 3.4em;
+      }
+      footer {
+        border: 0;
+        border-top: 1px solid #ded8e9;
+        padding: 14px 0 0;
+        color: #625872;
+        margin-top: 15px;
+      }
+      #value {
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+      }
+      @media (max-width: 540px) {
+        button {
+          padding: 6px 8px;
+        }
+        .tools,
+        nav {
+          gap: 5px;
+        }
+        .modes {
+          font-size: 12px;
+        }
+        main {
+          padding-top: 12px;
+        }
+        h1 {
+          margin-top: 16px;
+        }
+        p,
+        figcaption {
+          font-size: 14px;
+        }
+      }
+      header a:first-child {
+        color: inherit;
+        text-decoration: none;
+      }
+      header nav {
+        gap: 16px;
+        align-items: center;
+      }
+      #view[data-status] > * {
+        visibility: hidden;
+      }
+      #view[data-status]:after {
+        content: attr(data-status);
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: #593399;
+      }
+      #handle {
+        pointer-events: none;
+        transform: translateX(-50%);
+      }
+      #view {
+        user-select: none;
+      }
+      @media (max-width: 540px) {
+        header nav {
+          gap: 9px;
+        }
+        header {
+          gap: 6px;
+          font-size: 13px;
+        }
+        header b {
+          font-size: 18px;
+          gap: 5px;
+        }
+        .tools {
+          row-gap: 10px;
+        }
+        button {
+          min-height: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="https://github.com/ribeye0/AniMender"><b>AniMender</b></a>
+        <nav>
+          <a id="download" href="https://github.com/ribeye0/AniMender/releases/latest">下載</a
+          ><button id="lang" type="button">English</button>
+        </nav>
+      </header>
+      <noscript
+        >請啟用 JavaScript 查看互動比較。 Enable JavaScript for the interactive
+        comparison.</noscript
+      >
+      <h1></h1>
+      <p id="intro"></p>
+      <div class="tools">
+        <nav id="scenes"></nav>
+        <nav id="zoom"><button>1×</button><button>2×</button><button>3×</button></nav>
+      </div>
+      <figure>
+        <strong id="episode"></strong>
+        <div class="modes">
+          <span>Bilinear ×2</span><output id="value" for="split">50%</output><span>Quality ×2</span>
+        </div>
+        <div id="view">
+          <img id="right" alt="Quality ×2" draggable="false" />
+          <div id="front"><img id="left" alt="Bilinear ×2" draggable="false" /></div>
+          <div id="handle" aria-hidden="true"></div>
+        </div>
+        <input id="split" type="range" min="0" max="100" value="50" />
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+      <footer><span>1920×1080 → 3840×2160　·　1536×864 crop</span><span id="source"></span></footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const samples = [
+        {
+          bilinear: "assets/fringe-4k-bilinear.png",
+          quality: "assets/fringe-4k-quality.png",
+          focus: "39% 39%",
+          time: "04:51.563",
+          label: ["瀏海", "Fringe"],
+          title: ["《契約之吻》第 5 集", "Engage Kiss · Episode 5"],
+          hint: [
+            "沿著瀏海與眉毛交疊的邊緣移動分隔線，觀察細線是否連續。",
+            "Slide across the dark strands that cross the eyebrows. Look for breaks in the fine lines.",
+          ],
+        },
+        {
+          bilinear: "assets/witch-4k-bilinear.png",
+          quality: "assets/witch-4k-quality.png",
+          focus: "43% 46%",
+          time: "06:12.455",
+          label: ["灰白髮絲", "Ashen hair"],
+          title: ["《魔女之旅》第 5 集", "Wandering Witch · Episode 5"],
+          hint: [
+            "放大帽沿下的灰白髮絲，對照睫毛和髮尾的細線。",
+            "Zoom in on the ashen hair below the brim. Compare the eyelashes and the fine tips of the strands.",
+          ],
+        },
+        {
+          bilinear: "assets/flare-4k-bilinear.png",
+          quality: "assets/flare-4k-quality.png",
+          focus: "37% 47%",
+          time: "20:01.221",
+          label: ["光束", "Flare"],
+          title: ["《契約之吻》第 12 集", "Engage Kiss · Episode 12"],
+          hint: [
+            "沿斜向光束移動分隔線，觀察亮部旁的虹膜輪廓。",
+            "Follow the diagonal flare to the iris. Inspect the outline beside the highlight.",
+          ],
+        },
+      ];
+      const language = new URLSearchParams(location.search).get("lang") || navigator.language;
+      let en = language.toLowerCase().startsWith("zh") ? 0 : 1,
+        scene = 0;
+      let requestId = 0;
+      async function showPair(sample) {
+        const current = ++requestId;
+        // Avoid mixing frames when one side loads faster or the user changes scenes rapidly.
+        view.dataset.status = en ? "Loading frames…" : "載入畫面中…";
+        el("left").src = sample.bilinear;
+        el("right").src = sample.quality;
+        try {
+          await Promise.all([el("left").decode(), el("right").decode()]);
+          if (current === requestId) delete view.dataset.status;
+        } catch {
+          if (current === requestId)
+            view.dataset.status = en
+              ? "Could not load this pair. Tap the scene to retry."
+              : "圖片載入失敗，請再點一次場景重試。";
+        }
+      }
+      function render() {
+        document.documentElement.lang = en ? "en" : "zh-Hant";
+        document.title = en ? "AniMender · 4K comparison" : "AniMender · 4K 畫質比較";
+        el("download").textContent = en ? "Download" : "下載";
+        el("lang").textContent = en ? "繁體中文" : "English";
+        document.querySelector("h1").textContent = en ? "Anime in 4K" : "動畫實片 4K 對照";
+        el("intro").textContent = en
+          ? "Both sides use the same 1080p frame and EWA Lanczos for chroma. mpv enlarges the left with bilinear interpolation. Quality ×2 produces 4K directly on the right. Drag the divider or focus the slider and use the arrow keys."
+          : "兩側使用同一個動畫瘋 1080p 影格，色度均以 EWA Lanczos 重建。左側由 mpv 以雙線性插值放大，右側由 Quality ×2 直接輸出 4K。拖曳分隔線，或選取滑桿後按方向鍵。";
+        el("source").textContent = en
+          ? "Anime screenshots excluded from MIT"
+          : "動畫截圖不適用 MIT 授權";
+        el("split").ariaLabel = en ? "Bilinear share" : "Bilinear 畫面占比";
+        el("zoom").ariaLabel = en ? "Magnification" : "放大倍率";
+        el("scenes").ariaLabel = en ? "Scenes" : "場景";
+        [...el("scenes").children].forEach((b, i) => {
+          b.textContent = samples[i].label[en];
+          b.setAttribute("aria-pressed", i === scene);
+        });
+        const sample = samples[scene];
+        el("episode").textContent = sample.title[en] + " · " + sample.time;
+        el("view").style.setProperty("--focus", sample.focus);
+        if (el("left").getAttribute("src") !== sample.bilinear || view.hasAttribute("data-status"))
+          showPair(sample);
+        el("left").alt = sample.title[en] + " · Bilinear ×2";
+        el("right").alt = sample.title[en] + " · Quality ×2";
+        document.querySelector("figcaption").textContent = sample.hint[en];
+      }
+      samples.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.onclick = () => {
+          scene = i;
+          render();
+        };
+        el("scenes").append(b);
+      });
+      el("lang").onclick = () => {
+        en = 1 - en;
+        render();
+        if (location.protocol === "https:" || location.protocol === "http:") {
+          const url = new URL(location.href);
+          url.searchParams.set("lang", en ? "en" : "zh-TW");
+          history.replaceState(null, "", url);
+        }
+      };
+      const view = el("view"),
+        slider = el("split"),
+        buttons = [...el("zoom").children];
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            view.style.setProperty("--zoom", i + 1);
+            buttons.forEach((v) => v.setAttribute("aria-pressed", b === v));
+          }),
+      );
+      slider.oninput = () => {
+        el("value").textContent = slider.value + "%";
+        view.style.setProperty("--split", slider.value + "%");
+      };
+      function drag(e) {
+        const r = view.getBoundingClientRect();
+        slider.value = Math.round(((e.clientX - r.left) / r.width) * 100);
+        slider.oninput();
+      }
+      view.onpointerdown = (e) => {
+        view.setPointerCapture(e.pointerId);
+        drag(e);
+      };
+      view.onpointermove = (e) => {
+        if (view.hasPointerCapture(e.pointerId)) drag(e);
+      };
+      buttons[0].click();
+      render();
+    </script>
+  </body>
+</html>

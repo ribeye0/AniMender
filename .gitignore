@@ -4,12 +4,14 @@
 !/.gitignore
 !/README.md
 !/README.zh-TW.md
+!/index.html
 !/LICENSE
 !/.github/
 /.github/*
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/ci.yml
+!/.github/workflows/pages.yml
 !/requirements.txt
 !/animender/
 !/assets/

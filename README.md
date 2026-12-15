@@ -2,7 +2,7 @@
 
 **Upscale 1080p anime for 1440p or 4K displays with a single mpv shader.** I trained AniMender on paired anime releases to repair broken outlines and blurred hair strands in compressed video. Fast ×2 runs on your GPU during playback and fits in a 257 KB file, weights included.
 
-[Download shaders](https://github.com/ribeye0/AniMender/releases) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
+[Download shaders](https://github.com/ribeye0/AniMender/releases) · [Interactive 4K comparison](https://ribeye0.github.io/AniMender/?lang=en) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
 <table>
   <thead>
