@@ -44,7 +44,7 @@ class ReadmeTests(unittest.TestCase):
         for text, lang, suffix in zip(READMES, ("en", "zh-TW"), ("", ".zh-TW")):
             self.assertIn(f"https://ribeye0.github.io/AniMender/?lang={lang}", text)
             for name, size in [
-                ("hair-tips", (1548, 572)),
+                ("bangs", (1934, 1282)),
                 ("ashen", (1548, 553)),
                 ("psnr" + suffix, (2160, 1208)),
                 ("lpips" + suffix, (2160, 1208)),
@@ -57,21 +57,24 @@ class ReadmeTests(unittest.TestCase):
             for label in ("569", "324", "4.48 ms", "6.13 ms", "0.079 dB", "RADV", "NNEDI3"):
                 self.assertIn(label, text)
 
-    def test_hair_tips_comparison(self):
+    def test_bangs_comparison(self):
+        methods = ("bilinear", "anime4k_ul", "artcnn", "quality")
         for text, lang in zip(READMES, ("en", "zh-TW")):
             intro = text.split("## ", 1)[0]
-            self.assertIn("](assets/hair-tips.png)", intro)
-            self.assertIn(f"?lang={lang}&view=hair-tips)", intro)
-        with Image.open(ROOT / "assets/hair-tips.png") as hero:
-            for x, method in [(0, "anime4k_ul"), (780, "fast")]:
-                with Image.open(ROOT / f"assets/compare/6-{method}.webp") as source:
-                    # Both panels show exactly the same area at 2× pixel zoom.
-                    for y in range(250):
-                        row = source.crop((576, 290 + y, 960, 291 + y)).tobytes()
-                        expected = b"".join(row[i:i+3] * 2 for i in range(0, len(row), 3))
-                        top = 72 + 2 * y
-                        actual = hero.crop((x, top, x + 768, top + 2)).tobytes()
-                        self.assertTrue(actual == expected * 2, (method, y))
+            self.assertIn("](assets/bangs.png)", intro)
+            for method in methods[:-1]:
+                self.assertIn(f"?lang={lang}&view=bangs&left={method})", intro)
+        with Image.open(ROOT / "assets/bangs.png") as hero:
+            for i, method in enumerate(methods):
+                with self.subTest(method=method), Image.open(
+                    ROOT / f"assets/compare/6-{method}.webp"
+                ) as source:
+                    # The four panels must reproduce the same 480×276 region at 2×.
+                    x, y = (i % 2) * 974, 82 + (i // 2) * 648
+                    panel = hero.crop((x, y, x + 960, y + 552))
+                    detail = source.crop((528, 272, 1008, 548))
+                    expected = detail.resize(panel.size, Image.Resampling.NEAREST)
+                    self.assertTrue(panel.tobytes() == expected.tobytes())
 
     def test_pages_crops(self):
         page = (ROOT / "index.html").read_text()

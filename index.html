@@ -1172,14 +1172,17 @@
       ["fit", "native", "two"].forEach((id, n) => ($(id).onclick = () => scale(n)));
       window.addEventListener("resize", place);
       localize();
-      if (params.get("view") === "hair-tips") {
-        a.value = "anime4k_ul";
-        b.value = "fast";
+      const preset = params.get("view");
+      if (preset === "bangs" || preset === "hair-tips") {
+        const bangs = preset === "bangs";
+        const left = params.get("left");
+        a.value = bangs && ["bilinear", "anime4k_ul", "artcnn"].includes(left) ? left : "anime4k_ul";
+        b.value = bangs ? "quality" : "fast";
         choose(6);
         scale(2);
-        // Center the slider on the same 384×250 detail shown in both READMEs.
+        // Keep the original hair-tips link centered on its previous crop.
         panX = 768 / 1536;
-        panY = 415 / 864;
+        panY = (bangs ? 410 : 415) / 864;
         place();
       } else {
         choose(0);

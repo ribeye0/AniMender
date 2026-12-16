@@ -4,9 +4,11 @@
 
 **[Download Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
-![Hair tips in Jellyfish Can’t Swim in the Night, episode 4. Anime4K UL on the left and AniMender Fast ×2 on the right.](assets/hair-tips.png)
+![Close-up of the bangs in Jellyfish Can’t Swim in the Night. Top row, Bilinear and Anime4K UL. Bottom row, ArtCNN C4F32 and AniMender Quality ×2.](assets/bangs.png)
 
-*Jellyfish Can’t Swim in the Night, episode 4. Same 1080p → 4K crop at 2× zoom.* Look at the diagonal lines near the hair tips. Fast ×2 keeps their width more even. [Compare this frame](https://ribeye0.github.io/AniMender/?lang=en&view=hair-tips)
+*Jellyfish Can’t Swim in the Night, episode 4.* The same frame upscaled from 1080p to 4K, shown at 2× zoom. Compare the tips and diagonal edges of the bangs.
+
+**Compare with Quality ×2** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=artcnn)
 
 ## Quick start
 

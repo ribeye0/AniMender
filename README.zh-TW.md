@@ -4,9 +4,11 @@
 
 **[下載 Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
 
-![《夜晚的水母不會游泳》第 4 集，左側 Anime4K UL，右側 AniMender Fast ×2，對照瀏海末端的輪廓](assets/hair-tips.png)
+![《夜晚的水母不會游泳》中央瀏海特寫。左上為 Bilinear，右上為 Anime4K UL，左下為 ArtCNN C4F32，右下為 AniMender Quality ×2。](assets/bangs.png)
 
-*《夜晚的水母不會游泳》第 4 集，1080p → 4K，同一區域放大 2 倍。* 留意瀏海末端的斜線，Fast ×2 的線條粗細更均勻。 [拖曳比較這一幀](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=hair-tips)
+*《夜晚的水母不會游泳》第 4 集。* 同一幀從 1080p 升頻至 4K，將眉間的瀏海放大 2 倍，對照髮梢的尖角與斜線。
+
+**與 Quality ×2 拖曳比較** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=artcnn)
 
 ## 快速開始
 

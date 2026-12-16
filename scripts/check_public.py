@@ -26,7 +26,7 @@ DEMO_SHA256 = {
     "assets/fringe-4k-quality.png": "1cc9a9419a195a91bb05a485063c51b589611f1370a879bb4fac1e87692759cd",
     "assets/witch-4k-bilinear.png": "1fc02baef5377b4ebdebc99d6eec60c2b2d6ce58a020d972a799440df5afb160",
     "assets/witch-4k-quality.png": "ec14a40598fdaac10b11350479329950c79bbd937c79f4cf4fcf2a160f8e3f5d",
-    "assets/hair-tips.png": "9c80f66b6f4fc49eb45cf2a206dd6bf356cc2e2857bc8e46e2ebf2db08a75b9d",
+    "assets/bangs.png": "ec64a2ff52278c9d17fea44f4237c45229cdcc2b75dbefcba9dcf63ddaabf261",
     "assets/ashen.png": "156ef38e9ad0ff6256f770cc1b3e5d7638431766a588d0e56be79a786296ccc8",
     "assets/compare/0-ani4k.webp": "3e0ed5cf7c48d4eab8413ed8e38c2da2d4225ae381ac37f0258e062430436324",
     "assets/compare/0-anime4k_ul.webp": "2f61b4381caeafb24ea90d14fbc9e5a23a909d2787068d022d75ca905b247077",
