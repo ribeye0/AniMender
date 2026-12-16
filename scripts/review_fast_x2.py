@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-from animender import dataset
+from animender import dataset, sr_channels
 from animender.sr_evaluate import score
 from animender.sr_guard import Guard, guarded_shader
 from animender.sr_qa import require
@@ -22,6 +22,17 @@ FAST = ROOT / "small/sr-a"
 SHIPPED = Path("GLSL/AniMender-Quality-x2.glsl")
 
 
+def verify_quality_export(model, shipped):
+    """Match the original reference or the exact shipping deployment target."""
+    reference = guarded_shader(model).encode("ascii")
+    if shipped == reference:
+        return
+    for compact in (False, True):
+        if shipped == sr_channels.from_ema(reference, "Quality-x2", compact=compact):
+            return
+    raise ValueError("Quality shader drift")
+
+
 def controls():
     a, b = [dataset.read(p / "experiment.json") for p in (ROOT, LONG)]
     check_budget(a, b)
@@ -35,7 +46,7 @@ def controls():
         for step in range(INTERVAL, CONFIRM + 1, INTERVAL):
             checked(root / "small" / name, dict(config, arm="small", variant=name), step)
     nets = {"sr-a": Guard(checkpoint(FAST)), "sr-b": Guard(checkpoint(SMALL))}
-    require(guarded_shader(nets["sr-b"]) == SHIPPED.read_text(), "Quality shader drift")
+    verify_quality_export(nets["sr-b"], SHIPPED.read_bytes())
     require(all(net.model.variant == key for key, net in nets.items()), "wrong head")
     return nets
 

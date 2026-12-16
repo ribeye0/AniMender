@@ -1,83 +1,107 @@
 # AniMender
 
-**在 mpv 載入一支 Shader，就能在 1440p 或 4K 螢幕上升頻播放 1080p 動畫。** 我用同一部動畫的串流版和高畫質版本配對訓練，讓模型修復壓縮造成的輪廓斷線與髮絲模糊。Fast ×2 連同權重只有 257 KB，播放時直接在 GPU 上執行。
+**AniMender 是一套用於 mpv 的動畫修復與升頻模型。** 播放 1080p 動畫時，可即時修復串流壓縮造成的輪廓斷線與髮絲模糊。每支 GLSL Shader 都內含模型權重，播放時無需安裝 Python。
 
-[下載 Shader](https://github.com/ribeye0/AniMender/releases) · [九種方法 4K 對照](https://ribeye0.github.io/AniMender/?lang=zh-TW) · [模型架構](#模型架構) · [快速開始](#快速開始) · [實測數據](#實測數據) · [English](README.md)
+**[下載 Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
 
-![《魔女之旅》第 5 集，同一個 4K 區域的 Bilinear 與 Quality ×2 對照](assets/ashen.png)
+![《魔女之旅》第 5 集，雙線性插值與 AniMender Quality ×2 的 4K 局部對照](assets/ashen.png)
 
-*《魔女之旅》第 5 集。* 留意瀏海末端和眼睫。左右都從相同的 1080p 影格升至 4K，各裁出同位置的 768×480 像素。
-
-[拖曳比較九種升頻方法，查看三部作品的九個場景 →](https://ribeye0.github.io/AniMender/?lang=zh-TW)
-
-## 模型架構
-
-![AniMender 的殘差網路、邊緣卷積核融合與三款模型的輸出層](assets/pipeline.svg)
-
-*圖 1　(a) 單幀推論流程。(b) 每個區塊將訓練出的卷積核、恆等映射與三個帶有可學習權重的邊緣濾波器合併。(c) 三款模型的輸出層，k × k 為卷積核大小，C 為通道數，r 為像素重排倍率。*
-
-訓練前，我先把串流版和高畫質版本的同一個鏡頭逐幀對齊。模型把每組 2×2 像素重排到不同通道，保留所有輸入像素，讓大部分運算在 960×540 上完成。兩款 ×2 都以雙線性插值為底圖，學習哪些地方需要修正。Fast ×2 最後一層用 1×1 卷積，Quality ×2 則用 3×3。
-
-匯出時，我把每個訓練區塊的多條卷積分支合併成一層，再把權重寫進 GLSL。播放時每幀只需八個 GPU 運算階段，無需安裝 Python。
-
-[模型程式碼](animender/model.py) · [GLSL 匯出](animender/export.py) · [升頻畫質評估](animender/sr_evaluate.py)
+*《魔女之旅》第 5 集，1080p → 4K，兩側各裁切相同位置的 768×480 區域。* [互動比較九種升頻方法](https://ribeye0.github.io/AniMender/?lang=zh-TW)
 
 ## 快速開始
 
-使用 1440p 或 4K 螢幕的話，先從 [Releases](https://github.com/ribeye0/AniMender/releases) 下載 **AniMender-Fast-x2.glsl**。在 Shader 所在目錄執行以下指令，將 `video.mkv` 換成影片路徑。
+使用支援 `gpu-next` 的 mpv，片源建議為 **1920×1080、BT.709 SDR**。下載 Fast ×2 後，在檔案所在目錄執行以下指令，將 `video.mkv` 換成影片路徑。
 
 ```bash
 mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mkv"
 ```
 
-| Shader | 怎麼選 |
+| 模型 | 輸出 | 適用情境 |
+|---|---|---|
+| [Fast ×2](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl) | 3840×2160 | 1440p 或 4K 播放的首選，GPU 負擔較低 |
+| [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Quality-x2.glsl) | 3840×2160 | GPU 有餘裕時，優先保留細節 |
+| [Fast ×1](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x1.glsl) | 1920×1080 | 原尺寸修復，後續縮放交給 mpv |
+
+**×2 啟用條件**　輸入必須為 1920×1080，寬、高都須放大至少 **1.3×**。扣除 mpv 加上的黑邊後，有效畫面至少要有 **2496×1404**。低於門檻時，手動載入的 ×2 會跳過運算，Auto 則切換至 Fast ×1。
+
+兩款 ×2 都先輸出 4K。在 1440p 螢幕上，mpv 用 `dscale` 縮小，超過 4K 時則用 `scale` 放大。手動載入會覆蓋本次播放的 Shader 清單，且不檢查 HDR。
+
+<details>
+<summary>Linux 安裝與自動切換</summary>
+
+1. 將 [AniMender-v1.0.0-GLSL.zip](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) 解壓到 `~/.config/mpv/shaders/`。可用 [SHA256SUMS](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/SHA256SUMS) 核對下載檔。
+2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) 的 `[animender-auto]` 段落附加到自己的 `mpv.conf`，把 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua) 放在同一目錄。
+3. 執行 `mpv --profile=animender-auto "video.mkv"`。需安裝支援 Lua 的 mpv、`ffprobe` 和 `sha256sum`。
+
+Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之間切換。遇到 HDR 或已有其他 Shader 時，Auto 不會介入。
+
+| [快捷鍵](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/input.conf) | 功能 |
 |---|---|
-| [Fast ×2](GLSL/AniMender-Fast-x2.glsl) | 在 1440p 或 4K 螢幕上建議先試這款，模型較輕量。 |
-| [Quality ×2](GLSL/AniMender-Quality-x2.glsl) | 想試上方截圖的效果就選這款。最後一層使用較大的卷積核，適合有額外 GPU 餘裕的環境。 |
-| [Fast ×1](GLSL/AniMender-Fast-x1.glsl) | 在 1080p 原尺寸修復，放大交給你慣用的 mpv 縮放器。適合視窗播放。 |
+| F6 | 切換 Quality ×2 |
+| F7 | 僅在確定無色彩標記的影片是 BT.709 SDR 時使用，換檔後重設 |
+| F8 | 切換至 Fast ×1 或恢復自動選擇 |
+| F9 | 暫停或恢復處理 |
 
-**什麼時候會啟用 ×2？** 兩款升頻模型都需要 1920×1080 片源，且寬、高各放大至少 **1.3×**。扣除 mpv 加上的黑邊後，有效畫面至少要有 **2496×1404**。
-
-即使使用 1440p 螢幕，模型也會先算出 3840×2160，再由 mpv 依你的 `dscale` 設定縮小。4K 可直接顯示模型輸出，超過 4K 則由 mpv 依 `scale` 設定繼續放大。
-
-請使用 **BT.709 SDR** 影片。手動載入會取代本次播放的 Shader 清單，不會檢查 HDR。低於門檻時，手動載入的 ×2 會跳過運算，由 mpv 處理縮放。
-
-<details>
-<summary>安裝三款 Shader、儲存設定或自動切換</summary>
-
-將 `AniMender-v1.0.0-GLSL.zip` 解壓到 mpv 設定目錄下的 `shaders/`，Linux 通常是 `~/.config/mpv/shaders/`。把 [mpv.conf 範例](examples/mpv/mpv.conf)中需要的段落附加到自己的設定檔末尾，日後就能用 `mpv --profile=animender-fast-x2 --fullscreen "video.mkv"` 播放。
-
-在 Linux 播放本機影片時，可將 [animender.lua](examples/mpv/animender.lua) 放在 **mpv.conf 旁邊**，加入 `[animender-auto]` 段落，再以 `--profile=animender-auto` 啟用。需要支援 Lua 的 mpv、ffprobe 和 sha256sum。符合條件的影片放大到 1.3× 時，預設啟用 Fast ×2。低於門檻會切回 Fast ×1，再放大時會恢復原先選擇的 ×2 模型。若已載入其他 Shader，腳本會保留原清單。升級時請一起更新 Lua 腳本和 Shader，以通過檔案校驗。
-
-[快捷鍵](examples/mpv/input.conf) · F6 切換 Quality ×2 · F7 確認無標記的影片為已知的 BT.709 SDR · F8 切換 Fast ×1 · F9 暫停或恢復處理。
-
-我平常用 `scale=ewa_lanczossharp` 放大、`cscale=ewa_lanczossharp` 重建色度、`dscale=mitchell` 縮小。範例不會改動這些設定。
-
-</details>
-
-## 實測數據
-
-![九種方法的 PSNR 與每幀 GPU 耗時，越靠左上越好](assets/psnr.zh-TW.png)
-
-在 RX 9070 XT 上，Fast ×2 的每幀 GPU 耗時中位數為 **4.48 ms**，Quality ×2 為 **6.13 ms**。兩者在配對測試中相差 **0.079 dB**。這是 RADV 最佳化開發版的短測結果，v1.0.0 下載版的速度可能不同。
-
-<details>
-<summary>感知畫質、測試方法與 mpv 設定</summary>
-
-![九種方法的 LPIPS 與每幀 GPU 耗時，兩者越低越好](assets/lpips.zh-TW.png)
-
-- **畫質**採用三部作品、九集共 569 組連續雙幀。將 540p 片源升至 1080p，與對齊的高畫質版本比對，再將三部作品等權平均。沒有原生 4K 參考影像。
-- **耗時**採用 1080p → 2160p。每種方法取九段暖機後的片段，共 324 幀，只計算 GPU 渲染時間。Ani4K v2 與 NNEDI3 以相同設定另行補測。NNEDI3 在此設定下約有半像素偏移，會影響 PSNR。圖中保留原始輸出。
-- **畫面對照**使用 mpv 0.42.0、gpu-next 和 Vulkan。Bilinear 設為 `scale=bilinear`，其餘方法設為 `scale=ewa_lanczossharp`，色度統一用 `cscale=ewa_lanczos`。兩款 AniMender ×2 使用正式權重匯出的 RADV 最佳化版本。
+範例保留使用者的縮放設定。日常播放可搭配 `scale=ewa_lanczossharp`、`cscale=ewa_lanczossharp` 和 `dscale=mitchell`。
 
 </details>
 
 <details>
-<summary>v1.0.0 的獨立驗證集與 Fast ×1 長時間播放結果</summary>
+<summary>升級、退版與首次啟動</summary>
 
-### 升頻畫質
+先關閉 mpv 並備份檔案。手動載入只需換掉使用中的 Shader。Auto 會核對三支 Shader，缺檔、混用版本或校驗失敗都會停用。
 
-上方截圖沒有原生 4K 參考片源，所以我用 **540p → 1080p** 的配對資料，量測升頻結果與高畫質版本的差距。驗證集涵蓋兩部作品共 24 集、2,825 組連續雙幀，兩部作品各占一半權重。
+- **更新既有安裝**　v1.0.0 曾重新發布。若已下載過舊檔，請先更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua)，再一併替換三支 Shader。
+- **還原舊檔**　先還原[原始提交](https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47)中 GLSL 目錄的三支 Shader，再還原同一提交的 examples/mpv/animender.lua。
+- **切換全螢幕時卡頓**　加入 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) 的 `[animender-fullscreen]` 段落，試用 `--profile=animender-auto,animender-fullscreen`。退出全螢幕後，視窗可能維持較大尺寸。
+- **預熱 Vulkan 快取**　Linux 使用者可下載 [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/scripts/prime_shaders.py)，執行 `python3 prime_shaders.py ~/.config/mpv/shaders`。工具會短暫播放兩次全螢幕黑畫面，確認能讀回快取。預熱 ×2 仍須達到啟用門檻。
+
+</details>
+
+## 模型架構
+
+![單幀推論、EdgeRepConv 卷積核融合與三款模型的輸出層](assets/pipeline.svg)
+
+訓練資料來自逐幀對齊的串流版與高畫質片源。推論時，模型將每組 2×2 像素重排到通道維度，讓主要運算在 960×540 上完成。兩款 ×2 都學習修正雙線性插值的結果，輸出層分別採用 1×1（Fast）和 3×3（Quality）卷積。
+
+匯出時，EdgeRepConv 的多個分支會合併為單一卷積。每幀共執行八個 GPU 運算階段。
+
+[模型](animender/model.py) · [GLSL 匯出](animender/export.py) · [畫質評估](animender/sr_evaluate.py)
+
+## 效能與畫質
+
+### v1.0.0 播放效能
+
+每幀 GPU 渲染耗時，單位為毫秒（P50 / P95）。Fast ×1 維持 1080p，兩款 ×2 輸出 4K。
+
+| 顯示卡 | Fast ×1 | Fast ×2 | Quality ×2 |
+|---|---:|---:|---:|
+| RX 9070 XT | 4.15 / 5.42 | 4.37 / 5.78 | 6.23 / 8.02 |
+| RTX 5090 | 3.34 / 6.59 | 3.62 / 7.17 | 5.55 / 6.00 |
+
+測試環境為 Linux、mpv 0.42.0、gpu-next 與 Vulkan。每組測試四輪，暖機後各取 120 幀，共 480 幀。RX 9070 XT 使用動畫片段，RTX 5090 使用雲端虛擬桌面與合成影片，兩列不宜直接比較。首次編譯 Shader 的時間另計，空快取時可能比早期版本久。
+
+### 九種升頻方法比較
+
+![九種升頻方法的 PSNR 與 GPU 耗時，越靠左上越好](assets/psnr.zh-TW.png)
+
+在這組獨立的 RX 9070 XT 測試中，Fast ×2 每幀 **4.48 ms**，Quality ×2 每幀 **6.13 ms**，後者的 PSNR 高 **0.079 dB**。圖表使用 RADV 開發版。Fast ×2 與 v1.0.0 相同，Quality ×2 在 v1.0.0 保留權重並調整了迴圈寫法。
+
+<details>
+<summary>LPIPS、測試資料與渲染設定</summary>
+
+![九種升頻方法的 LPIPS 與 GPU 耗時，越靠左下越好](assets/lpips.zh-TW.png)
+
+- **畫質**　以三部作品、九集共 569 組配對影格測試 540p → 1080p，三部作品等權平均。這些場景沒有原生 4K 參考影像。
+- **耗時**　測試 1080p → 4K，每種方法取九段影片，暖機後共 324 幀。Ani4K v2 和 NNEDI3 以相同設定另測。NNEDI3 約有半像素偏移，會影響 PSNR，評估時保留原始輸出。
+- **畫面對照**　Bilinear 使用 `scale=bilinear`，其餘方法使用 `scale=ewa_lanczossharp`，色度統一使用 `cscale=ewa_lanczos`。
+
+</details>
+
+<details>
+<summary>早期版本（aad9a21）獨立驗證集與 Fast ×1 長時間播放</summary>
+
+**540p → 1080p 畫質**　兩部作品共 24 集、2,825 組配對影格，兩部作品等權平均。
 
 | 方法 | RGB PSNR ↑ | SSIM ↑ |
 |---|---:|---:|
@@ -86,9 +110,7 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | Fast ×2 | 35.369 dB | 0.964106 |
 | Quality ×2 | **35.486 dB** | **0.964755** |
 
-另外，我用兩部未參與訓練的作品測試 Fast ×1 的 1080p 原尺寸修復效果。**25 集的平均 PSNR 都有提升**，兩部作品平均增加 **0.468 dB**。
-
-### Fast ×1 播放效能
+另以 25 集未參與訓練的影片測試 Fast ×1 原尺寸修復。每集的平均 PSNR 均有提升，兩部作品平均提升 **0.468 dB**。
 
 | 1080p 輸入，23.976 fps | 每幀 GPU 耗時（P50） | 最高單輪 P95 |
 |---|---:|---:|
@@ -96,14 +118,10 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | mpv EWA Lanczos → 4K | 1.40 ms | 1.41 ms |
 | Fast ×1 ＋ EWA Lanczos → 4K | 17.17 ms | 19.05 ms |
 
-RX 9070 XT · Linux · mpv 0.42.0 · gpu-next / Vulkan · 軟體解碼。每組各跑三輪，每輪暖機至少 30 秒再量測 5 分鐘。表中取三輪 P50 的中位數和最高的 P95。正式量測期間皆未掉幀，Fast ×1 搭配 4K 縮放有兩輪在暖機時各掉了 1 幀。
-
-測速時使用 `--no-config --scale=ewa_lanczos`，排除個人設定的影響。兩款 ×2 的長時間播放效能仍待驗證。
+RX 9070 XT，mpv 0.42.0，Vulkan，軟體解碼，`--no-config --scale=ewa_lanczos`。每組三輪，每輪暖機至少 30 秒後量測 5 分鐘。正式量測無掉幀，Fast ×1 放大至 4K 有兩輪在暖機時各掉一幀。此長測只涵蓋早期版本的 Fast ×1。
 
 </details>
 
 ## 授權條款
 
-AniMender 採用 [MIT 授權條款](LICENSE)。
-
-動畫截圖的著作權歸各自的權利人所有，不適用 MIT 授權條款。
+AniMender 採用 [MIT 授權條款](LICENSE)。動畫截圖的著作權歸各自的權利人所有，不適用 MIT 授權條款。

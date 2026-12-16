@@ -721,7 +721,7 @@
             Bilinear and EWA LanczosSharp use mpv alone. The other methods each use one shader with
             scale=ewa_lanczossharp. We tested NNEDI3 nns64 win8×6, ArtCNN C4F32, Anime4K Upscale CNN ×2
             UL, Ani4K v2 ArtCNN C4F32 i2, AniSD ArtCNN C4F32 i4 and the RADV exports of Fast ×2 and
-            Quality ×2 using the release weights.
+            Quality ×2 using the release weights. Fast ×2 matches v1.0.0. The Quality ×2 crops use the earlier loop implementation.
           </p>
           <p>
             These are unshifted outputs. NNEDI3 shows a roughly half-pixel offset in this setup. There is
@@ -743,7 +743,7 @@
             Bilinear 與 EWA LanczosSharp 使用 mpv 內建縮放。其餘方法設為
             scale=ewa_lanczossharp，每次載入一支 Shader。版本包括 NNEDI3 nns64 win8×6、ArtCNN
             C4F32、Anime4K Upscale CNN ×2 UL、Ani4K v2 ArtCNN C4F32 i2、AniSD ArtCNN C4F32
-            i4，以及用正式權重匯出的 Fast ×2 和 Quality ×2 RADV 最佳化版。
+            i4，以及用正式權重匯出的 Fast ×2 和 Quality ×2 RADV 最佳化版。Fast ×2 與 v1.0.0 相同，Quality ×2 的圖片使用較早的迴圈寫法。
           </p>
           <p>所有輸出保留原始位置。NNEDI3 在此設定下約有半像素偏移。這些場景沒有原生 4K 參考影像。</p>
         </div>

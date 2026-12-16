@@ -21,8 +21,9 @@ class ReadmeTests(unittest.TestCase):
                 "mpv", "--vo=gpu-next", "--fullscreen",
                 "--glsl-shaders=./AniMender-Fast-x2.glsl", "video.mkv",
             ])
-            for profile in set(re.findall(r"--profile=([a-z0-9-]+)", text)):
-                self.assertIn(f"[{profile}]", profiles)
+            for names in re.findall(r"--profile=([a-z0-9,-]+)", text):
+                for profile in names.split(","):
+                    self.assertIn(f"[{profile}]", profiles)
 
     def test_upscaling_requirements(self):
         for text in READMES:
@@ -102,5 +103,10 @@ class ReadmeTests(unittest.TestCase):
             return [re.findall(r"\d+\.\d+", row) for row in text.splitlines()
                     if row.startswith("|") and re.search(r"\| (?:\*\*)?\d+\.\d+ (?:dB|ms)", row)]
 
+        def playback(text):
+            return re.findall(r"^\| (RX 9070 XT|RTX 5090) \| (.+)$", text, re.M)
+
+        self.assertEqual(len(playback(READMES[0])), 2)
+        self.assertEqual(playback(READMES[0]), playback(READMES[1]))
         self.assertEqual(len(data(READMES[0])), 7)
         self.assertEqual(data(READMES[0]), data(READMES[1]))

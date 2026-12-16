@@ -22,10 +22,16 @@ python scripts/build_release.py
 python scripts/build_release.py --verify-only
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-cd dist/release
+# Rebuild each shipping shader from the reference shaders from aad9a21.
+python -m scripts.build_startup --output "$tmp/candidates"
+python -m scripts.build_startup --output "$tmp/candidates" --verify-only
+(cd "$tmp/candidates" && sha256sum -c SHA256SUMS)
+bundle=$(python -c 'from scripts.build_release import NAME; print(NAME)')
+root=$PWD
+output=$(python -c 'from scripts.build_release import OUTPUT; print(OUTPUT)')
+cd "$output"
 sha256sum -c SHA256SUMS
-bundle=AniMender-v1.0.0-GLSL.zip
 unzip -t "$bundle"
 unzip -q "$bundle" -d "$tmp/shaders with spaces"
 for shader in AniMender-*.glsl; do cmp "$shader" "$tmp/shaders with spaces/$shader"; done
-cmp ../../LICENSE "$tmp/shaders with spaces/LICENSE"
+cmp "$root/LICENSE" "$tmp/shaders with spaces/LICENSE"

@@ -10,12 +10,12 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "AniMender-v1.0.0-GLSL.zip"
-SHADERS = (
-    "AniMender-Fast-x1.glsl",
-    "AniMender-Fast-x2.glsl",
-    "AniMender-Quality-x2.glsl",
-)
+VERSION = "v1.0.0"
+NAME = f"AniMender-{VERSION}-GLSL.zip"
+OUTPUT = ROOT / "dist" / "release" / VERSION
+# One public file per model. The export targets are internal build choices.
+TARGETS = {"Fast-x1": "radv", "Fast-x2": "radv", "Quality-x2": "unrolled"}
+SHADERS = tuple(f"AniMender-{model}.glsl" for model in TARGETS)
 ASSETS = (*SHADERS, NAME, "SHA256SUMS")
 STAMP = (1980, 1, 1, 0, 0, 0)
 MODE = stat.S_IFREG | 0o644
@@ -40,7 +40,7 @@ def inputs():
         if not git("ls-tree", head, "--", path).startswith(b"100644 blob "):
             raise ValueError("Missing or invalid release file " + path)
         data = git("show", head + ":" + path)
-        if name in SHADERS and digest(data).encode() not in controller:
+        if name in SHADERS and f'["{digest(data)}"]="{VERSION}"'.encode() not in controller:
             raise ValueError("Controller hash mismatch for " + name)
         files[name] = data
     print("Building from", head)
@@ -53,24 +53,38 @@ def checksums(folder):
     ).encode()
 
 
+def check_folder(folder):
+    if folder.is_symlink() or (folder.exists() and any(
+        p.name not in ASSETS or p.is_symlink() or not p.is_file() for p in folder.iterdir()
+    )):
+        raise ValueError("Unexpected files in release directory")
+
+
 def build(folder, files):
+    check_folder(folder)
     if set(files) != {*SHADERS, "LICENSE"}:
         raise ValueError("Invalid GLSL release inputs")
     folder.mkdir(parents=True, exist_ok=True)
     for name in SHADERS:
         (folder / name).write_bytes(files[name])
     target = folder / NAME
+    write_zip(target, files)
+    (folder / "SHA256SUMS").write_bytes(checksums(folder))
+    return target
+
+
+def write_zip(target, files):
+    """Use identical metadata and ordering for release and rehearsal archives."""
     with zipfile.ZipFile(target, "w") as z:
         for name in sorted(files):
             info = zipfile.ZipInfo(name, STAMP)
             info.create_system = 3
             info.external_attr = MODE << 16
             z.writestr(info, files[name], zipfile.ZIP_DEFLATED, compresslevel=9)
-    (folder / "SHA256SUMS").write_bytes(checksums(folder))
-    return target
 
 
 def verify(folder, files):
+    check_folder(folder)
     if set(files) != {*SHADERS, "LICENSE"}:
         raise ValueError("Invalid GLSL release inputs")
     if any((folder / n).is_symlink() or not (folder / n).is_file() for n in ASSETS):
@@ -93,9 +107,10 @@ def verify(folder, files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "release")
+    parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
+    check_folder(args.output)
     files = inputs()
     if not args.verify_only:
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:

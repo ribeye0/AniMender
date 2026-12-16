@@ -32,12 +32,20 @@ class ReleaseTest(unittest.TestCase):
         for lang, other in [("README.md", "README.zh-TW.md"), ("README.zh-TW.md", "README.md")]:
             text = (ROOT / lang).read_text()
             self.assertIn(f"]({other})", text)
-            self.assertIn("https://github.com/ribeye0/AniMender/releases", text)
-            self.assertIn(release.NAME, text)
-            for shader in release.SHADERS:
-                self.assertIn("GLSL/" + shader, text)
-            for name in ("mpv.conf", "input.conf", "animender.lua"):
-                self.assertIn("examples/mpv/" + name, text)
+            base = "https://github.com/ribeye0/AniMender/releases/download/"
+            raw = "https://raw.githubusercontent.com/ribeye0/AniMender/"
+            links = set(re.findall(r"\]\((https://[^)\s]+)\)", text))
+            self.assertEqual(
+                {url for url in links if url.startswith(base)},
+                {base + release.VERSION + "/" + name for name in release.ASSETS},
+            )
+            for path in ("examples/mpv/mpv.conf", "examples/mpv/input.conf",
+                         "examples/mpv/animender.lua", "scripts/prime_shaders.py"):
+                self.assertIn(raw + release.VERSION + "/" + path, links)
+                self.assertTrue((ROOT / path).is_file())
+            self.assertIn("https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47", links)
+            size = (ROOT / "GLSL/AniMender-Fast-x2.glsl").stat().st_size
+            self.assertIn(f"{size / 1000:.0f} KB", text)
 
     def test_deployed_profiles(self):
         folder = ROOT / "examples/mpv"
@@ -97,6 +105,16 @@ class ReleaseTest(unittest.TestCase):
             (folder / "SHA256SUMS").write_bytes(release.checksums(folder))
             with self.assertRaisesRegex(ValueError, "contents"):
                 release.verify(folder, files)
+
+    def test_no_stale_release_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            files = self.files()
+            release.build(folder, files)
+            (folder / "extra.zip").touch()
+            for action in (release.verify, release.build):
+                with self.assertRaisesRegex(ValueError, "Unexpected files"):
+                    action(folder, files)
 
     def test_missing_asset(self):
         with tempfile.TemporaryDirectory() as tmp:

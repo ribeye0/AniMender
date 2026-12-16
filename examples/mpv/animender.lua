@@ -1,24 +1,51 @@
 -- Optional Linux integration. Load explicitly with the animender-auto profile.
 local utils = require "mp.utils"
-local function verified(name, expected)
-    local path = mp.find_config_file("shaders/AniMender-" .. name .. ".glsl")
-    if path then
-        local result = mp.command_native({
+-- Auto needs one complete set. Verify once when mpv starts, including
+-- the original build so users can update Lua before replacing the GLSL.
+local approved = {
+    fast = {name="Fast-x1",
+        ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="v1.0.0",
+        ["bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b22b"]="legacy-aad9a21",
+    },
+    fast2 = {name="Fast-x2",
+        ["160fab8875af38ce628405020b97f96e1eb84585f867ad2b2bccc7d645ca0ee4"]="v1.0.0",
+        ["8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"]="legacy-aad9a21",
+    },
+    sr = {name="Quality-x2",
+        ["305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494"]="v1.0.0",
+        ["e99c7c043efbe0e3dfba71d7f1fd8d4b6c0331d409a3190a399191641e4da2ec"]="legacy-aad9a21",
+    },
+}
+
+local function verify_set()
+    local paths, edition = {}
+    for key, model in pairs(approved) do
+        local file = "AniMender-" .. model.name .. ".glsl"
+        local path = mp.find_config_file("shaders/" .. file)
+        local result = path and mp.command_native({
             name="subprocess", playback_only=false, capture_stdout=true,
             args={"sha256sum", "--", path}
         })
-        if result and result.status == 0 and result.stdout:sub(1,64) == expected then
-            return path
+        local hash = result and result.status == 0 and (result.stdout or ""):sub(1,64)
+        local version = hash and model[hash]
+        if not version then
+            return nil, "Missing or unverified " .. file
+        elseif edition and edition ~= version then
+            return nil, "Mixed AniMender shader sets"
         end
+        paths[key], edition = path, version
     end
-    mp.msg.warn("Missing or unverified AniMender-" .. name .. ".glsl")
+    return paths, edition
 end
 
-local paths = {
-    fast=verified("Fast-x1", "bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b22b"),
-    fast2=verified("Fast-x2", "8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"),
-    sr=verified("Quality-x2", "e99c7c043efbe0e3dfba71d7f1fd8d4b6c0331d409a3190a399191641e4da2ec")
-}
+local paths, edition = verify_set()
+if not paths then
+    local message = edition .. ". Install all three matching shaders and restart mpv."
+    mp.msg.warn(message)
+    mp.register_event("file-loaded", function() mp.osd_message("Auto off · " .. message, 5) end)
+    return
+end
+mp.msg.info("AniMender shader set " .. edition)
 local names = {off="mpv", fast="Fast ×1", fast2="Fast ×2", sr="Quality ×2"}
 local source, active, mode, loaded, confirmed
 local function valid(value)
@@ -84,14 +111,12 @@ local function update()
     end
     -- Match the GLSL gates for 1920x1080. Exclude the player's black bars.
     local upscale = d and d.w - d.ml - d.mr >= 2496 and d.h - d.mt - d.mb >= 1404
-    if upscale and mode=="quality" and paths.sr and paths.sr~="" then
+    if upscale and mode=="quality" then
         apply("sr")
-    elseif upscale and mode~="fast" and paths.fast2 and paths.fast2~="" then
+    elseif upscale and mode~="fast" then
         apply("fast2")
-    elseif paths.fast and paths.fast~="" then
-        apply("fast")
     else
-        apply("off")
+        apply("fast")
     end
 end
 

@@ -1,6 +1,7 @@
 """Export a folded EMA checkpoint to a single mpv/libplacebo compute shader."""
 
 import argparse
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -166,6 +167,38 @@ def shader(model):
     )
 
 
+DEPLOY_MODELS = {"fast": "Fast-x1", "sr-a": "Fast-x2", "sr-b": "Quality-x2"}
+
+
+def deployment_shader(model, *, target="radv"):
+    """Emit a deployment kernel from the CPU EMA, retaining the x2 edge guard."""
+    from . import sr_channels
+
+    if target not in ("unrolled", "radv"):
+        raise ValueError(f"Unknown deployment target: {target}")
+    if model.variant not in DEPLOY_MODELS:
+        raise ValueError(f"Unsupported deployment variant: {model.variant}")
+    # Fuse on CPU, just like a reloaded EMA. Never move the training module.
+    if next(model.parameters()).device.type != "cpu":
+        model = deepcopy(model).cpu()
+    if model.variant == "fast":
+        text = shader(model)
+    else:
+        from .sr_guard import Guard, guarded_shader
+
+        text = guarded_shader(Guard(model))
+    return sr_channels.from_ema(
+        text.encode("ascii"), DEPLOY_MODELS[model.variant], compact=target == "radv"
+    ).decode("ascii")
+
+
+def write_radv(model, path):
+    """Write the optimized sibling separately from existing reference shaders."""
+    out = path.with_suffix(".radv.glsl")
+    out.write_bytes(deployment_shader(model).encode("ascii"))
+    return out
+
+
 def load_model(path):
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     variant = checkpoint["config"]["variant"]
@@ -174,9 +207,27 @@ def load_model(path):
     return model.eval()
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--target",
+        choices=("reference", "radv", "unrolled"),
+        default="reference",
+        help="Original training reference, compact RADV kernel or unrolled kernel",
+    )
     args = parser.parse_args()
-    args.output.write_text(shader(load_model(args.checkpoint)))
+    if args.output.exists() and args.output.samefile(args.checkpoint):
+        parser.error("Output must differ from the checkpoint")
+    model = load_model(args.checkpoint)
+    text = (
+        shader(model)
+        if args.target == "reference"
+        else deployment_shader(model, target=args.target)
+    )
+    args.output.write_bytes(text.encode("ascii"))
+
+
+if __name__ == "__main__":
+    main()
