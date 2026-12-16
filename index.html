@@ -1172,8 +1172,19 @@
       ["fit", "native", "two"].forEach((id, n) => ($(id).onclick = () => scale(n)));
       window.addEventListener("resize", place);
       localize();
-      choose(0);
-      scale(0);
+      if (params.get("view") === "hair-tips") {
+        a.value = "anime4k_ul";
+        b.value = "fast";
+        choose(6);
+        scale(2);
+        // Center the slider on the same 384×250 detail shown in both READMEs.
+        panX = 768 / 1536;
+        panY = 415 / 864;
+        place();
+      } else {
+        choose(0);
+        scale(0);
+      }
     </script>
   </body>
 </html>

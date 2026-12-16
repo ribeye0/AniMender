@@ -4,9 +4,9 @@
 
 **[Download Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
-![Wandering Witch episode 5, matching 4K crops from bilinear scaling and AniMender Quality ×2](assets/ashen.png)
+![Hair tips in Jellyfish Can’t Swim in the Night, episode 4. Anime4K UL on the left and AniMender Fast ×2 on the right.](assets/hair-tips.png)
 
-*Wandering Witch, episode 5. Both sides show the same 768×480 crop after upscaling from 1080p to 4K.* [Compare nine upscalers](https://ribeye0.github.io/AniMender/?lang=en)
+*Jellyfish Can’t Swim in the Night, episode 4. Same 1080p → 4K crop at 2× zoom.* Look at the diagonal lines near the hair tips. Fast ×2 keeps their width more even. [Compare this frame](https://ribeye0.github.io/AniMender/?lang=en&view=hair-tips)
 
 ## Quick start
 
@@ -92,9 +92,18 @@ In this separate RX 9070 XT test, Fast ×2 took **4.48 ms** per frame. Quality �
 
 ![LPIPS versus GPU time for nine upscalers. Lower and further left is better.](assets/lpips.png)
 
-- **Quality** — 569 aligned frame pairs from nine episodes, upscaled from 540p to 1080p. Each of the three titles carries equal weight. These scenes have no native 4K reference.
+- **Quality** — 569 aligned frame pairs at 540p → 1080p. We sampled three episodes each from *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*, weighting each title equally. These scenes have no native 4K reference.
 - **Timing** — 1080p to 4K, 324 frames per method across nine clips after warm-up. Ani4K v2 and NNEDI3 ran separately with identical settings. NNEDI3 shows a roughly half-pixel offset that affects PSNR. Scores use unshifted outputs.
 - **Rendering** — Bilinear uses `scale=bilinear`. Other methods use `scale=ewa_lanczossharp`. All use `cscale=ewa_lanczos`.
+
+</details>
+
+<details>
+<summary>Wandering Witch · Bilinear and Quality ×2</summary>
+
+![Wandering Witch episode 5, matching 4K crops from bilinear scaling and AniMender Quality ×2](assets/ashen.png)
+
+*Wandering Witch, episode 5. Both sides show the same 768×480 crop after upscaling from 1080p to 4K.* [Compare nine upscalers](https://ribeye0.github.io/AniMender/?lang=en)
 
 </details>
 

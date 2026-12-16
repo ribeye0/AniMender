@@ -37,6 +37,7 @@
 /assets/compare/*
 !/assets/compare/[0-8]-*.webp
 !/assets/ashen.png
+!/assets/hair-tips.png
 !/assets/lpips.png
 !/assets/lpips.zh-TW.png
 !/assets/psnr.png

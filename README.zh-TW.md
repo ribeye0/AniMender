@@ -4,9 +4,9 @@
 
 **[下載 Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
 
-![《魔女之旅》第 5 集，雙線性插值與 AniMender Quality ×2 的 4K 局部對照](assets/ashen.png)
+![《夜晚的水母不會游泳》第 4 集，左側 Anime4K UL，右側 AniMender Fast ×2，對照瀏海末端的輪廓](assets/hair-tips.png)
 
-*《魔女之旅》第 5 集，1080p → 4K，兩側各裁切相同位置的 768×480 區域。* [互動比較九種升頻方法](https://ribeye0.github.io/AniMender/?lang=zh-TW)
+*《夜晚的水母不會游泳》第 4 集，1080p → 4K，同一區域放大 2 倍。* 留意瀏海末端的斜線，Fast ×2 的線條粗細更均勻。 [拖曳比較這一幀](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=hair-tips)
 
 ## 快速開始
 
@@ -92,9 +92,18 @@ Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之�
 
 ![九種升頻方法的 LPIPS 與 GPU 耗時，越靠左下越好](assets/lpips.zh-TW.png)
 
-- **畫質**　以三部作品、九集共 569 組配對影格測試 540p → 1080p，三部作品等權平均。這些場景沒有原生 4K 參考影像。
+- **畫質**　《魔女之旅》、《Engage Kiss》和《夜晚的水母不會游泳》各取三集，共 569 組配對影格。測試 540p → 1080p，三部作品等權平均。這些場景沒有原生 4K 參考影像。
 - **耗時**　測試 1080p → 4K，每種方法取九段影片，暖機後共 324 幀。Ani4K v2 和 NNEDI3 以相同設定另測。NNEDI3 約有半像素偏移，會影響 PSNR，評估時保留原始輸出。
 - **畫面對照**　Bilinear 使用 `scale=bilinear`，其餘方法使用 `scale=ewa_lanczossharp`，色度統一使用 `cscale=ewa_lanczos`。
+
+</details>
+
+<details>
+<summary>《魔女之旅》｜雙線性插值與 Quality ×2</summary>
+
+![《魔女之旅》第 5 集，雙線性插值與 AniMender Quality ×2 的 4K 局部對照](assets/ashen.png)
+
+*《魔女之旅》第 5 集，1080p → 4K，兩側各裁切相同位置的 768×480 區域。* [互動比較九種升頻方法](https://ribeye0.github.io/AniMender/?lang=zh-TW)
 
 </details>
 
