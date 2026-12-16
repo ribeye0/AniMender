@@ -114,6 +114,7 @@ class SpeedTest(unittest.TestCase):
             input="""
 local events,keys,props={},{},{}
 local meta={width=1920,height=1080,pix_fmt="yuv420p"}
+local decoded={}
 local v={w=1920,h=1080}
 local dim={w=3840,h=2160,ml=0,mr=0,mt=0,mb=0}
 local live
@@ -132,7 +133,7 @@ mp={
  observe_property=function(k,_,cb) props[k]=cb end,
  get_property=function() return "local.mkv" end,
  get_property_number=function() return 1 end,
- get_property_native=function(k) if k=="osd-dimensions" then return dim elseif k=="video-out-params" then return v elseif k=="glsl-shaders" then return {live} end end,
+ get_property_native=function(k) if k=="osd-dimensions" then return dim elseif k=="video-out-params" then return v elseif k=="video-params" then return decoded elseif k=="glsl-shaders" then return {live} end end,
  set_property_native=function(k,val) assert(k=="glsl-shaders" and #val<=1);live=val[1];return true end,
  msg={info=function()end},osd_message=function()end,add_timeout=function()end,
  command_native=function(c) return {status=0,stdout=hashes[c.args[3]] or "mock"} end
@@ -176,5 +177,55 @@ live="external";keys.F6();assert(live=="external")
 events["end-file"]();assert(live=="external")
 live=nil;load();assert(live=="fast2")
 v.gamma="hlg";props["video-out-params"]();assert(not live)
+v.gamma="bt.1886"
+local function tags(matrix, transfer, primaries)
+ meta.color_space,meta.color_transfer,meta.color_primaries=matrix,transfer,primaries
+ load()
+end
+local function blocked()
+ assert(not live)
+ for _,key in ipairs({"F7","F6","F8","F9","F9"}) do keys[key]();assert(not live) end
+end
+-- SDR transfers remain valid with SD matrices and wide-gamut primaries.
+tags("smpte170m","smpte170m","smpte170m");assert(live=="fast2")
+tags("bt470bg","bt709","bt470bg");assert(live=="fast2")
+tags("bt709","iec61966-2-1","bt709");assert(live=="fast2")
+v.primaries="bt.2020";meta.pix_fmt="yuv420p10le"
+tags("bt2020nc","bt2020-10","bt2020");assert(live=="fast2")
+keys.F6();assert(live=="sr")
+resize(1920,1080);assert(live=="fast")
+resize(3840,2160);assert(live=="sr")
+tags("bt2020nc","bt709","bt2020");assert(live=="fast2")
+-- Missing tags require explicit confirmation. Invalid tags cannot be overridden.
+tags("bt2020nc",nil,"bt2020");assert(not live)
+keys.F7();assert(live=="fast2")
+load();assert(not live)
+tags("bt2020nc","smpte2084","bt2020");blocked()
+tags("bt2020nc","arib-std-b67","bt2020");blocked()
+tags(nil,"smpte2084",nil);blocked()
+tags("bt709","log100","bt709");blocked()
+tags("unsupported","bt709",nil);blocked()
+tags("bt709","bt709","unsupported");blocked()
+for _,name in ipairs({"DOVI configuration record","Dolby Vision metadata","HDR10+",
+                      "Mastering display metadata","Content light level metadata"}) do
+ meta.side_data_list={{side_data_type=name}}
+ tags("bt2020nc","bt2020-10","bt2020");blocked()
+end
+meta.side_data_list=nil
+-- Runtime HDR indicators must win even when ffprobe reports SDR.
+tags("bt2020nc","bt2020-10","bt2020");assert(live=="fast2")
+decoded.gamma="pq";props["video-params"]();blocked()
+decoded.gamma="bt.1886";load();assert(live=="fast2")
+v.gamma="hlg";props["video-out-params"]();blocked()
+v.gamma="bt.1886"
+for field,value in pairs({["sig-peak"]=4.9,["max-cll"]=1000,["max-fall"]=400}) do
+ decoded[field]=value
+ load();blocked()
+ decoded[field]=nil
+end
+decoded.gamma="pq"
+tags(nil,nil,nil);blocked()
+decoded.gamma="bt.1886";props["video-params"]();assert(not live)
+
 """,
         )

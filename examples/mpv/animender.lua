@@ -47,10 +47,28 @@ if not paths then
 end
 mp.msg.info("AniMender shader set " .. edition)
 local names = {off="mpv", fast="Fast ×1", fast2="Fast ×2", sr="Quality ×2"}
-local source, active, mode, loaded, confirmed
+local source, active, mode, loaded, confirmed, hdr
 local function valid(value)
     return value and value ~= "" and value ~= "unknown" and value ~= "unspecified"
 end
+
+-- ffprobe uses separate tags for the transfer function, YUV matrix and
+-- primaries. BT.2020 can carry either SDR or HDR. Only accept known SDR
+-- transfers and leave incomplete metadata to explicit per-file confirmation.
+local supported = {
+    color_transfer = {
+        bt709=true, smpte170m=true, smpte240m=true, gamma22=true, gamma28=true,
+        ["iec61966-2-1"]=true, ["bt2020-10"]=true, ["bt2020-12"]=true,
+    },
+    color_space = {
+        bt709=true, bt470bg=true, smpte170m=true, smpte240m=true,
+        bt2020nc=true, bt2020c=true,
+    },
+    color_primaries = {
+        bt709=true, bt470bg=true, bt470m=true, smpte170m=true, smpte240m=true,
+        bt2020=true, smpte431=true, smpte432=true,
+    },
+}
 
 local function classify()
     local path=mp.get_property("path")
@@ -72,12 +90,14 @@ local function classify()
     for _,d in ipairs(s.side_data_list or {}) do
         local tag=(d.side_data_type or ""):lower()
         if (d.rotation and d.rotation~=0) or tag:find("dovi") or tag:find("hdr") or
-           tag:find("mastering") or tag:find("content light") then return "unsupported" end
+           tag:find("dolby vision") or tag:find("mastering") or tag:find("content light") then
+            return "unsupported"
+        end
     end
     local missing=false
-    for _,key in ipairs({"color_transfer","color_space","color_primaries"}) do
+    for key,allowed in pairs(supported) do
         if not valid(s[key]) then missing=true
-        elseif s[key]~="bt709" then return "unsupported" end
+        elseif not allowed[s[key]] then return "unsupported" end
     end
     return missing and "untagged" or "sdr"
 end
@@ -98,14 +118,23 @@ local function apply(target)
     end
 end
 
+-- Check both sides of the filter chain, including changes during playback.
+-- Never let F7 override an HDR signal from the decoder or output.
+local function is_hdr(params)
+    return params and (params.gamma=="pq" or params.gamma=="hlg" or
+                       (tonumber(params["sig-peak"]) or 0)>1 or
+                       (tonumber(params["max-cll"]) or 0)>0 or
+                       (tonumber(params["max-fall"]) or 0)>0)
+end
+
 local function update()
     if not loaded then return end
     local d=mp.get_property_native("osd-dimensions")
     local v=mp.get_property_native("video-out-params")
+    hdr=is_hdr(v) or is_hdr(mp.get_property_native("video-params"))
     local allow=source=="sdr" or (source=="untagged" and confirmed)
     if not allow or mode=="off" or not v or v.w~=1920 or v.h~=1080 or
-       mp.get_property_number("vid")~=1 or v.gamma=="pq" or v.gamma=="hlg" or
-       v.primaries=="bt.2020" then
+       mp.get_property_number("vid")~=1 or hdr then
         apply("off")
         return
     end
@@ -123,8 +152,10 @@ end
 local function status()
     if active=="external" then
         mp.osd_message("AniMender inactive · Existing shader list",3)
+    elseif hdr then
+        mp.osd_message("AniMender off · HDR video",3)
     elseif source=="untagged" and not confirmed then
-        mp.osd_message("AniMender off · Untagged video · F7 only for known BT.709 SDR",4)
+        mp.osd_message("AniMender off · Incomplete color tags · F7 only for known SDR",4)
     else
         local requested = mode=="quality" and "Quality requested" or
                           mode=="fast" and "Fast ×1 requested" or mode
@@ -137,6 +168,7 @@ mp.register_event("start-file",function()
     mode="auto"
     source="unsupported"
     confirmed=false
+    hdr=false
     apply("off")
 end)
 mp.register_event("file-loaded",function()
@@ -146,7 +178,7 @@ mp.register_event("file-loaded",function()
     mp.add_timeout(0.6,status)
 end)
 mp.register_event("end-file",function() loaded=false; apply("off") end)
-for _,p in ipairs({"osd-dimensions","video-out-params","vid"}) do
+for _,p in ipairs({"osd-dimensions","video-params","video-out-params","vid"}) do
     mp.observe_property(p,"native",update)
 end
 mp.add_key_binding("F6","quality",function()
@@ -155,7 +187,7 @@ mp.add_key_binding("F6","quality",function()
     status()
 end)
 mp.add_key_binding("F7","confirm-sdr",function()
-    if source=="untagged" then confirmed=not confirmed end
+    if source=="untagged" and not hdr then confirmed=not confirmed end
     update()
     status()
 end)
