@@ -2,52 +2,13 @@
 
 **Upscale 1080p anime for 1440p or 4K displays with a single mpv shader.** I trained AniMender on paired anime releases to repair broken outlines and blurred hair strands in compressed video. Fast ×2 runs on your GPU during playback and fits in a 257 KB file, weights included.
 
-[Download shaders](https://github.com/ribeye0/AniMender/releases) · [Interactive 4K comparison](https://ribeye0.github.io/AniMender/?lang=en) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
+[Download shaders](https://github.com/ribeye0/AniMender/releases) · [Compare 9 upscalers](https://ribeye0.github.io/AniMender/?lang=en) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
-<table>
-  <thead>
-    <tr>
-      <th align="center" width="50%">Bilinear ×2</th>
-      <th align="center" width="50%">Quality ×2</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center" width="50%"><img src="assets/fringe-4k-bilinear.png" alt="Engage Kiss, episode 5, dark fringe · Bilinear" width="100%" /></td>
-      <td align="center" width="50%"><img src="assets/fringe-4k-quality.png" alt="Engage Kiss, episode 5, dark fringe · Quality" width="100%" /></td>
-    </tr>
-  </tbody>
-</table>
+![Wandering Witch episode 5, matching 4K crops from Bilinear and Quality ×2](assets/ashen.png)
 
-*Engage Kiss, episode 5.* Look at the hair crossing the eyebrow. Both crops show the same 1080p frame rendered at 4K.
+*Wandering Witch, episode 5.* Look at the tips of the ashen hair and the eyelashes. Both sides show the same 768×480 crop of a 1080p frame rendered at 4K.
 
-<details>
-<summary>Two more scenes and the mpv settings</summary>
-
-<table>
-  <thead>
-    <tr>
-      <th align="center" width="50%">Bilinear ×2</th>
-      <th align="center" width="50%">Quality ×2</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center" width="50%"><img src="assets/witch-4k-bilinear.png" alt="Wandering Witch, episode 5, ashen hair · Bilinear" width="100%" /></td>
-      <td align="center" width="50%"><img src="assets/witch-4k-quality.png" alt="Wandering Witch, episode 5, ashen hair · Quality" width="100%" /></td>
-    </tr>
-    <tr>
-      <td align="center" width="50%"><img src="assets/flare-4k-bilinear.png" alt="Engage Kiss, episode 12, bright flare · Bilinear" width="100%" /></td>
-      <td align="center" width="50%"><img src="assets/flare-4k-quality.png" alt="Engage Kiss, episode 12, bright flare · Quality" width="100%" /></td>
-    </tr>
-  </tbody>
-</table>
-
-*Wandering Witch*, episode 5, and *Engage Kiss*, episode 12. Compare the ashen strands of hair and the eye contour beside the flare.
-
-For each pair I cropped the same 1536×864 area from the 4K output. The left uses mpv’s `scale=bilinear`. Quality ×2 produces 4K directly on the right. Both use `cscale=ewa_lanczos` for chroma.
-
-</details>
+[Compare nine upscalers across nine scenes from three titles →](https://ribeye0.github.io/AniMender/?lang=en)
 
 ## How it works
 
@@ -72,7 +33,7 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | Shader | When to use it |
 |---|---|
 | [Fast ×2](GLSL/AniMender-Fast-x2.glsl) | Start here for 1440p or 4K playback. It’s the lighter of the two upscalers. |
-| [Quality ×2](GLSL/AniMender-Quality-x2.glsl) | Try the larger model used in the screenshots. It scored 0.117 dB higher than Fast ×2 in paired validation. |
+| [Quality ×2](GLSL/AniMender-Quality-x2.glsl) | Try the larger model used in the screenshots. Its larger output kernel costs more GPU time. |
 | [Fast ×1](GLSL/AniMender-Fast-x1.glsl) | Restore at 1080p and keep your preferred mpv scaler. Useful for windowed playback. |
 
 **When does ×2 run?** Both upscalers require 1920×1080 input and at least **1.3×** enlargement on both axes. The active picture must be **2496×1404** or larger, excluding black bars added by mpv.
@@ -95,6 +56,24 @@ My everyday settings are `scale=ewa_lanczossharp`, `cscale=ewa_lanczossharp` and
 </details>
 
 ## Benchmarks
+
+![PSNR vs. GPU time for nine upscalers. Higher and further left is better.](assets/psnr.png)
+
+On the RX 9070 XT, Fast ×2 took **4.48 ms** per frame at the median. Quality ×2 took **6.13 ms** and gained **0.079 dB** in the paired test. These short runs used RADV-optimized development shaders. The v1.0.0 downloads may have different timings.
+
+<details>
+<summary>Perceptual quality, test conditions and mpv settings</summary>
+
+![LPIPS vs. GPU time for nine upscalers. Lower values are better on both axes.](assets/lpips.png)
+
+- **Quality** uses 569 consecutive frame pairs from nine episodes. I upscaled 540p streams to 1080p, compared them with aligned higher-quality releases and averaged the three titles equally. There is no native 4K reference.
+- **Timing** covers GPU rendering from 1080p to 2160p over nine short clips, with 324 frames per method after warm-up. I measured Ani4K v2 and NNEDI3 separately with the same settings. NNEDI3 shows a roughly half-pixel shift here, which affects PSNR. The plots use unmodified outputs.
+- **Screenshots** use mpv 0.42.0, gpu-next and Vulkan with `scale=bilinear` for Bilinear, `scale=ewa_lanczossharp` otherwise and `cscale=ewa_lanczos` throughout. The two AniMender upscalers use the release weights with the optimized RADV export.
+
+</details>
+
+<details>
+<summary>Separate v1.0.0 validation set and sustained Fast ×1 playback tests</summary>
 
 ### Upscaling quality
 
@@ -120,6 +99,8 @@ In a separate 1080p restoration test, Fast ×1 improved average PSNR on **all 25
 RX 9070 XT · Linux · mpv 0.42.0 · gpu-next / Vulkan · software decoding. Each row shows the median frame time (P50) and worst P95 across three 5-minute runs. No frames dropped during measurement. Two 4K Fast ×1 runs each dropped one frame during warm-up (30+ seconds).
 
 I used `--no-config --scale=ewa_lanczos` for playback tests. Both ×2 models still need a sustained playback benchmark.
+
+</details>
 
 ## License
 

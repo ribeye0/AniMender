@@ -33,6 +33,14 @@
 !/animender/experiments/p4_blind.html
 /assets/*
 !/assets/pipeline.svg
+!/assets/compare/
+/assets/compare/*
+!/assets/compare/[0-8]-*.webp
+!/assets/ashen.png
+!/assets/lpips.png
+!/assets/lpips.zh-TW.png
+!/assets/psnr.png
+!/assets/psnr.zh-TW.png
 !/assets/flare-4k-bilinear.png
 !/assets/flare-4k-quality.png
 !/assets/fringe-4k-bilinear.png

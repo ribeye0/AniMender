@@ -39,27 +39,40 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn(str(chart.relative_to(ROOT)), render)
         ElementTree.parse(chart)
 
-    def test_comparison_columns(self):
-        for text in READMES:
-            pairs = []
-            for markup in re.findall(r"<table>.*?</table>", text, re.S):
-                if "-4k-" not in markup:
-                    continue
-                table = ElementTree.fromstring(markup)
-                headers = table.findall("./thead/tr/th")
-                self.assertEqual([h.text for h in headers], ["Bilinear ×2", "Quality ×2"])
-                self.assertEqual([h.get("width") for h in headers], ["50%", "50%"])
-                for row in table.findall("./tbody/tr"):
-                    cells = row.findall("td")
-                    self.assertEqual([c.get("width") for c in cells], ["50%", "50%"])
-                    images = row.findall("./td/img")
-                    self.assertEqual([i.get("width") for i in images], ["100%", "100%"])
-                    self.assertTrue(all("height" not in i.attrib for i in images))
-                    pairs.append([i.get("src") for i in images])
-            self.assertEqual(pairs, [
-                [f"assets/{scene}-4k-{mode}.png" for mode in ("bilinear", "quality")]
-                for scene in ("fringe", "witch", "flare")
-            ])
+    def test_readme_figures(self):
+        for text, lang, suffix in zip(READMES, ("en", "zh-TW"), ("", ".zh-TW")):
+            self.assertIn(f"https://ribeye0.github.io/AniMender/?lang={lang}", text)
+            for name, size in [
+                ("ashen", (1548, 553)),
+                ("psnr" + suffix, (2160, 1208)),
+                ("lpips" + suffix, (2160, 1208)),
+            ]:
+                path = f"assets/{name}.png"
+                self.assertIn(f"]({path})", text)
+                with Image.open(ROOT / path) as image:
+                    self.assertEqual(image.size, size)
+                    image.verify()
+            for label in ("569", "324", "4.48 ms", "6.13 ms", "0.079 dB", "RADV", "NNEDI3"):
+                self.assertIn(label, text)
+
+    def test_pages_crops(self):
+        page = (ROOT / "index.html").read_text()
+        methods = ("bilinear", "ewa_lanczossharp", "nnedi3", "artcnn",
+                   "anime4k_ul", "ani4k", "anisd", "fast", "quality")
+        folder = ROOT / "assets" / "compare"
+        expected = {f"{n}-{method}.webp" for n in range(9)
+                    for method in (*methods, "locator")}
+        self.assertEqual({p.name for p in folder.iterdir()}, expected)
+        for method in methods:
+            self.assertIn(method, page)
+        for name in expected:
+            with self.subTest(image=name), Image.open(folder / name) as image:
+                self.assertEqual(image.size, (640, 360) if "locator" in name else (1536, 864))
+                self.assertEqual(image.mode, "RGB")
+                self.assertEqual(image.format, "WEBP")
+                self.assertFalse({"xmp", "exif", "icc_profile"} & image.info.keys())
+                self.assertEqual((folder / name).read_bytes()[12:16], b"VP8L")
+                image.verify()
 
     def test_comparison_color(self):
         for path in (ROOT / "assets").glob("*-4k-*.png"):

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>AniMender · 4K comparison</title>
     <meta
       name="description"
-      content="Drag the divider to compare mpv bilinear scaling with AniMender Quality ×2 on three 1080p anime frames upscaled to 4K."
+      content="Compare nine anime upscaling methods on nine matching 1080p to 4K scenes. Drag the slider or inspect 1:1 crops."
     />
     <style>
       * {
@@ -15,239 +15,633 @@
       body {
         margin: 0;
         background: #faf9fd;
-        color: #211b32;
         font:
-          16px/1.65 system-ui,
+          15px/1.55 Inter,
+          system-ui,
+          "Noto Sans CJK TC",
           sans-serif;
+        color: #211e30;
+        --violet: #673bc6;
+        --line: #dedbe9;
+        --sub: #69657a;
       }
-      main {
-        max-width: 1000px;
-        margin: auto;
-        padding: 24px clamp(16px, 4vw, 48px) 44px;
-      }
-      header,
-      footer,
-      .tools,
-      .modes {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      header,
-      footer {
-        font-size: 14px;
-        border-bottom: 1px solid #ded8e9;
-        padding-bottom: 15px;
-      }
-      header b {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 20px;
-        letter-spacing: -0.04em;
-      }
-      header b:before {
-        content: "";
-        width: 17px;
-        height: 17px;
-        border: 4px solid #714ac0;
-        border-radius: 50%;
-        box-shadow: inset 0 0 0 4px #faf9fd;
-        background: #714ac0;
-      }
-      h1 {
-        font-size: clamp(25px, 4vw, 36px);
-        letter-spacing: -0.04em;
-        margin: 25px 0 0;
-        line-height: 1.35;
-      }
-      p {
-        color: #5e556e;
-        margin: 6px 0 20px;
-      }
-      button {
+      button,
+      select,
+      a {
+        color: inherit;
         font: inherit;
-        font-weight: 550;
-        color: #5d388e;
-        background: #fff;
-        border: 1px solid #d6cce3;
-        border-radius: 6px;
+      }
+      button,
+      select {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 9px;
         cursor: pointer;
-        padding: 6px 13px;
+        transition: background 0.12s;
       }
-      button:hover {
-        border-color: #744abb;
-      }
-      button[aria-pressed="true"] {
-        background: #593399;
-        border-color: #593399;
-        color: white;
+      button:hover,
+      select:hover {
+        background: #f3effd;
       }
       button:focus-visible,
-      input:focus-visible {
-        outline: 3px solid #a58bd8;
-        outline-offset: 3px;
-      }
-      nav {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
+      a:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #a786ff;
       }
       a {
-        color: #6239a3;
+        color: var(--violet);
+        text-decoration: none;
       }
-      .tools {
+      a:hover {
+        text-decoration: underline;
+      }
+      main {
+        width: min(1264px, 94vw);
+        margin: 0 auto 60px;
+      }
+      header,
+      nav,
+      .bar,
+      .pair,
+      .views,
+      .tools,
+      .sizes,
+      .row,
+      .bar div,
+      footer {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .bar,
+      .tools,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding: 21px 0 17px;
+        border-bottom: 1px solid var(--line);
+      }
+      .word {
+        color: var(--violet);
+        font-size: 24px;
+        font-weight: 760;
+        letter-spacing: -1.15px;
+      }
+      .word span {
+        color: #8d879f;
+        font-weight: 400;
+        margin: 0 13px;
+        font-size: 21px;
+      }
+      header b {
+        font-size: 19px;
+        letter-spacing: -0.3px;
+      }
+      header a {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .row {
+        gap: 0;
+      }
+      nav {
+        gap: 6px;
+        margin: 19px 0 22px;
+        flex-wrap: wrap;
+      }
+      nav button {
+        padding: 8px 17px;
+        font-weight: 570;
+        font-size: 15px;
+        color: #605a72;
+        border-color: transparent;
+        background: transparent;
+      }
+      nav [aria-pressed="true"] {
+        background: #ede6fc;
+        color: #592ab4;
+      }
+      nav small {
+        margin-left: auto;
+        color: #756d87;
+        font-size: 13px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: 28px;
+      }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+      .shot {
+        padding: 7px;
+        text-align: left;
+        overflow: hidden;
+        width: 100%;
+        color: #454056;
         font-size: 14px;
       }
-      #episode {
+      .shot[aria-pressed="true"] {
+        color: #5e2ab9;
+        border-color: #8354d8;
+        box-shadow: 0 0 0 1px #8354d8;
+      }
+      .shot b {
         display: block;
-        margin-top: 18px;
-      }
-      .modes {
         font-size: 14px;
-        margin: 4px 0 7px;
-        font-weight: 650;
-        color: #463461;
+        font-weight: 600;
+        padding: 7px 2px 2px;
       }
-      figure {
+      .shot em {
+        font:
+          600 12px Inter,
+          sans-serif;
+        color: #87809c;
+        margin-right: 7px;
+      }
+      .shot[aria-pressed="true"] em {
+        color: var(--violet);
+      }
+      .thumb {
+        position: relative;
+        overflow: hidden;
+        border-radius: 5px;
+      }
+      .thumb img {
+        width: 100%;
+        display: block;
+      }
+      .thumb i {
+        position: absolute;
+        width: 40%;
+        height: 40%;
+        border: 1.5px solid white;
+        box-shadow:
+          0 0 0 1px #6531ca,
+          0 0 0 320px #1610283a;
+      }
+      .bar {
+        gap: 8px;
+        margin: 0 0 13px;
+      }
+      .bar div {
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 23px;
+        line-height: 1.35;
         margin: 0;
+        letter-spacing: -0.5px;
       }
-      #view {
+      .meta {
+        color: var(--sub);
+        font:
+          500 13px Inter,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .views,
+      .sizes {
+        padding: 3px;
+        border-radius: 9px;
+        background: #eceaf3;
+        gap: 1px;
+        flex: none;
+      }
+      .views button,
+      .sizes button {
+        font-size: 13px;
+        font-weight: 540;
+        white-space: nowrap;
+        padding: 5px 13px;
+        border: 0;
+        color: #676176;
+        background: transparent;
+        border-radius: 6px;
+      }
+      .views [aria-pressed="true"],
+      .sizes [aria-pressed="true"] {
+        background: white;
+        box-shadow: 0 1px 4px #2420391a;
+        color: var(--violet);
+        font-weight: 650;
+      }
+      .pair {
+        gap: 12px;
+        margin: 0 0 13px;
+      }
+      .pair label {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+      }
+      .pair label b {
+        position: absolute;
+        left: 11px;
+        top: 9px;
+        padding: 1px 7px;
+        border-radius: 5px;
+        pointer-events: none;
+        font:
+          700 14px/21px Inter,
+          sans-serif;
+        background: #efedf6;
+        color: #544f67;
+      }
+      .pair label:last-child b {
+        color: white;
+        background: var(--violet);
+      }
+      select {
+        width: 100%;
+        height: 41px;
+        font-weight: 590;
+        font-size: 15px;
+        padding: 0 10px 0 43px;
+        text-overflow: ellipsis;
+      }
+      .swap {
+        border: 0;
+        background: none;
+        color: var(--violet);
+        font-size: 23px;
+        line-height: 1;
+        padding: 8px;
+      }
+      #stage {
+        background: #e4deed;
         position: relative;
         aspect-ratio: 16/9;
         overflow: hidden;
-        isolation: isolate;
-        border-radius: 8px;
-        cursor: ew-resize;
+        border-radius: 10px;
         touch-action: pan-y;
-        background: #eeeaf6;
-        --split: 50%;
-        --zoom: 1;
+        user-select: none;
+        --at: 50%;
+        cursor: ew-resize;
       }
-      img {
+      #stage.zoom {
+        touch-action: none;
+        cursor: grab;
+      }
+      #stage.zoom:active {
+        cursor: grabbing;
+      }
+      #stage img {
+        position: absolute;
         display: block;
-        width: 100%;
-        height: 100%;
-        transform-origin: var(--focus);
-        transform: scale(var(--zoom));
+        pointer-events: none;
+        max-width: none;
       }
-      #front {
+      #stage .layer {
         position: absolute;
         inset: 0;
-        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+        overflow: hidden;
       }
-      #handle {
+      #left {
+        clip-path: inset(0 calc(100% - var(--at)) 0 0);
+      }
+      #divider {
         position: absolute;
-        inset: 0 auto 0 var(--split);
-        width: 2px;
-        background: white;
-        box-shadow: 0 0 3px #47355b;
-      }
-      #handle:after {
-        content: "‹  ›";
+        left: var(--at);
+        top: 0;
+        height: 100%;
+        width: 38px;
+        transform: translateX(-50%);
+        cursor: ew-resize;
+        touch-action: none;
         display: grid;
         place-items: center;
+        outline: 0;
+      }
+      #divider:before {
+        content: "";
         position: absolute;
-        transform: translate(-48%, -50%);
-        top: 50%;
-        width: 33px;
-        height: 33px;
-        color: #593399;
-        background: #fff;
-        border: 1px solid #a694be;
-        box-shadow: 0 2px 7px #211b3230;
+        inset: 0 auto;
+        width: 2px;
+        background: white;
+        box-shadow: 0 0 4px #29174277;
+      }
+      #divider b {
+        z-index: 2;
         border-radius: 50%;
-        font-weight: 800;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        background: white;
+        color: #5525aa;
+        box-shadow: 0 1px 7px #1e113f55;
+        font-size: 20px;
       }
-      input {
+      #divider:focus-visible b {
+        outline: 3px solid #7c45ed;
+      }
+      .tools {
+        margin-top: 12px;
+        gap: 12px;
+      }
+      .tools span {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .tip {
+        margin: 14px 0 0;
+        padding: 13px 16px;
+        border-left: 3px solid #8961d7;
+        background: #f1edfc;
+        color: #504467;
+        font-size: 14px;
+        border-radius: 0 7px 7px 0;
+      }
+      .tip strong {
+        color: #5a2cae;
+        margin-right: 14px;
+      }
+      #poster img {
+        display: block;
         width: 100%;
-        accent-color: #6843ae;
-        margin: 13px 0;
-        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 8px;
       }
-      figcaption {
-        color: #423658;
-        min-height: 3.4em;
+      #poster {
+        display: block;
+      }
+      details {
+        margin-top: 24px;
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+        color: var(--sub);
+        font-size: 14px;
+      }
+      summary {
+        color: #4c445f;
+        cursor: pointer;
+        font-weight: 600;
       }
       footer {
-        border: 0;
-        border-top: 1px solid #ded8e9;
-        padding: 14px 0 0;
-        color: #625872;
-        margin-top: 15px;
+        color: #827992;
+        font-size: 12px;
+        gap: 12px;
       }
-      #value {
-        font-variant-numeric: tabular-nums;
-        font-weight: 400;
+      footer a {
+        flex: none;
       }
-      @media (max-width: 540px) {
-        button {
-          padding: 6px 8px;
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 1200px) and (max-height: 875px) {
+        main {
+          width: min(1140px, 94vw);
         }
-        .tools,
+        .layout {
+          grid-template-columns: 190px minmax(0, 1fr);
+          gap: 24px;
+        }
+        header {
+          padding: 11px 0;
+        }
         nav {
-          gap: 5px;
+          margin: 12px 0;
         }
-        .modes {
+        .bar,
+        .pair {
+          margin-bottom: 10px;
+        }
+      }
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: 158px minmax(0, 1fr);
+          gap: 16px;
+        }
+        nav small {
+          display: none;
+        }
+        .shot b {
           font-size: 12px;
         }
-        main {
-          padding-top: 12px;
+        .shot em {
+          display: none;
+        }
+        .bar div {
+          gap: 4px 10px;
+        }
+        .tools span {
+          font-size: 12px;
         }
         h1 {
-          margin-top: 16px;
+          font-size: 20px;
         }
-        p,
-        figcaption {
+        select {
           font-size: 14px;
         }
       }
-      header a:first-child {
-        color: inherit;
-        text-decoration: none;
-      }
-      header nav {
-        gap: 16px;
-        align-items: center;
-      }
-      #view[data-status] > * {
-        visibility: hidden;
-      }
-      #view[data-status]:after {
-        content: attr(data-status);
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        text-align: center;
-        color: #593399;
-      }
-      #handle {
-        pointer-events: none;
-        transform: translateX(-50%);
-      }
-      #view {
-        user-select: none;
-      }
-      @media (max-width: 540px) {
-        header nav {
-          gap: 9px;
+      @media (max-width: 760px) {
+        .layout {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .sidebar {
+          flex-direction: row;
+          gap: 8px;
+        }
+        .shot {
+          padding: 4px;
+          flex: 1;
+          min-width: 0;
+        }
+        .shot b {
+          padding: 5px 1px 1px;
+          font-size: 12px;
+          text-align: center;
+        }
+        .thumb i {
+          border-width: 1px;
+        }
+        .word {
+          font-size: 20px;
+        }
+        .word span {
+          margin: 0 6px;
         }
         header {
-          gap: 6px;
-          font-size: 13px;
+          padding: 14px 0;
         }
         header b {
+          font-size: 15px;
+        }
+        nav {
+          justify-content: space-between;
+          gap: 0;
+          margin: 12px 0;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 7px 6px;
+        }
+        .bar div {
+          display: block;
+        }
+        h1 {
           font-size: 18px;
-          gap: 5px;
+        }
+        .meta {
+          font-size: 12px;
+        }
+        .views button,
+        .sizes button {
+          padding: 4px 9px;
+        }
+        .pair {
+          gap: 3px;
+        }
+        .pair label b {
+          display: none;
+        }
+        .pair select {
+          height: 38px;
+          padding-left: 6px;
+          font-size: 12px;
+        }
+        .swap {
+          font-size: 18px;
+          padding: 4px;
         }
         .tools {
-          row-gap: 10px;
+          flex-wrap: wrap;
+          gap: 8px;
         }
-        button {
-          min-height: 36px;
+        .tools span {
+          flex: 1;
+        }
+        .tip {
+          padding: 10px;
+          font-size: 13px;
+        }
+        .tip strong {
+          margin-right: 7px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        #divider b {
+          width: 28px;
+          height: 28px;
+          font-size: 16px;
+        }
+        .sizes button {
+          font-size: 12px;
+        }
+      }
+
+      header .word {
+        font-size: 24px;
+      }
+      header .actions {
+        gap: 18px;
+      }
+      header button,
+      #save {
+        padding: 5px 12px;
+        color: var(--violet);
+        font-weight: 580;
+        font-size: 14px;
+      }
+      header #download {
+        background: var(--violet);
+        padding: 7px 14px;
+        color: white;
+        border-radius: 8px;
+      }
+      #poster canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      #poster {
+        text-align: right;
+      }
+      #save {
+        margin-top: 10px;
+      }
+      #message {
+        color: var(--violet);
+        font-size: 14px;
+        text-align: center;
+      }
+      #message:empty {
+        display: none;
+      }
+      footer {
+        flex-wrap: wrap;
+        color: #625d72;
+      }
+      footer span {
+        flex: 1;
+      }
+      nav {
+        gap: 3px;
+      }
+      .shot b {
+        line-height: 1.35;
+      }
+      @media (max-width: 1050px) {
+        nav small {
+          display: none;
+        }
+        nav button {
+          padding: 8px 9px;
+        }
+      }
+      @media (max-width: 760px) {
+        header b,
+        header .word span {
+          display: none;
+        }
+        header .actions {
+          gap: 8px;
+        }
+        header #download,
+        header button {
+          font-size: 12px;
+          padding: 6px 9px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2px;
+        }
+        nav button {
+          line-height: 1.3;
+          padding: 8px 3px;
+          align-self: stretch;
+          font-size: 12px;
+        }
+        .bar {
+          align-items: flex-start;
+        }
+        .views button {
+          padding: 4px 7px;
+        }
+        .tools span {
+          font-size: 12px;
+        }
+        .shot b {
+          font-size: 11px;
+        }
+        footer span {
+          flex-basis: 100%;
+        }
+        .bar h1 {
+          font-size: 17px;
+        }
+        .thumb img {
+          aspect-ratio: 16 / 9;
         }
       }
     </style>
@@ -255,170 +649,531 @@
   <body>
     <main>
       <header>
-        <a href="https://github.com/ribeye0/AniMender"><b>AniMender</b></a>
-        <nav>
-          <a id="download" href="https://github.com/ribeye0/AniMender/releases/latest">下載</a
-          ><button id="lang" type="button">English</button>
-        </nav>
+        <div class="row">
+          <a class="word" href="https://github.com/ribeye0/AniMender">AniMender<span>/</span></a
+          ><b id="heading"></b>
+        </div>
+        <div class="row actions">
+          <a href="https://github.com/ribeye0/AniMender/releases/latest" id="download"></a
+          ><button id="lang"></button>
+        </div>
       </header>
-      <noscript
-        >請啟用 JavaScript 查看互動比較。 Enable JavaScript for the interactive
-        comparison.</noscript
-      >
-      <h1></h1>
-      <p id="intro"></p>
-      <div class="tools">
-        <nav id="scenes"></nav>
-        <nav id="zoom"><button>1×</button><button>2×</button><button>3×</button></nav>
+      <nav id="series"></nav>
+      <div class="layout">
+        <aside class="sidebar" id="scenes"></aside>
+        <section>
+          <div class="bar">
+            <div>
+              <h1 id="name"></h1>
+              <span id="meta" class="meta"></span>
+            </div>
+            <span class="views"
+              ><button id="ab" aria-pressed="true"></button
+              ><button id="grid" aria-pressed="false"></button
+            ></span>
+          </div>
+          <div id="compare">
+            <div class="pair">
+              <label
+                ><b>A</b
+                ><select id="a"></select></label
+              ><button class="swap" id="swap">⇄</button
+              ><label
+                ><b>B</b
+                ><select id="b"></select
+              ></label>
+            </div>
+            <div id="stage">
+              <div id="right" class="layer"></div>
+              <div id="left" class="layer"></div>
+              <div id="divider" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100">
+                <b>↔</b>
+              </div>
+            </div>
+            <div class="tools">
+              <span id="hint"></span>
+              <div class="sizes">
+                <button id="fit"></button><button id="native">1:1</button><button id="two">2×</button>
+              </div>
+            </div>
+          </div>
+          <div id="poster" hidden>
+            <canvas width="2400" height="1784" role="img"></canvas><button id="save"></button>
+          </div>
+          <div id="message" role="status"></div>
+          <div class="tip"><strong id="observe"></strong><span id="note"></span></div>
+        </section>
       </div>
-      <figure>
-        <strong id="episode"></strong>
-        <div class="modes">
-          <span>Bilinear ×2</span><output id="value" for="split">50%</output><span>Quality ×2</span>
+      <details>
+        <summary id="method"></summary>
+        <div lang="en" id="enInfo">
+          <p>
+            Each title has three scenes. The white box marks the 1536 × 864 region used in the slider.
+            Select 1:1 for one output pixel per display pixel, or 2× for nearest-neighbor magnification.
+            The grid shows the same 768 × 480 detail from all nine methods.
+          </p>
+          <p>
+            Each crop comes from the same 1080p frame rendered at 3840 × 2160 in mpv 0.42.0 on a Radeon
+            RX 9070 XT with gpu-next and Vulkan. All use BT.709 primaries, sRGB transfer and
+            cscale=ewa_lanczos. Dithering, linear and sigmoid scaling are off. WebP delivery is lossless.
+          </p>
+          <p>
+            Bilinear and EWA LanczosSharp use mpv alone. The other methods each use one shader with
+            scale=ewa_lanczossharp. We tested NNEDI3 nns64 win8×6, ArtCNN C4F32, Anime4K Upscale CNN ×2
+            UL, Ani4K v2 ArtCNN C4F32 i2, AniSD ArtCNN C4F32 i4 and the RADV exports of Fast ×2 and
+            Quality ×2 using the release weights.
+          </p>
+          <p>
+            These are unshifted outputs. NNEDI3 shows a roughly half-pixel offset in this setup. There is
+            no native 4K reference for these scenes.
+          </p>
         </div>
-        <div id="view">
-          <img id="right" alt="Quality ×2" draggable="false" />
-          <div id="front"><img id="left" alt="Bilinear ×2" draggable="false" /></div>
-          <div id="handle" aria-hidden="true"></div>
+        <div lang="zh-Hant" id="zhInfo" hidden>
+          <p>
+            每部作品各選三個場景。白框標示滑動比較的 1536 × 864 範圍。1:1
+            以一個實體螢幕像素顯示一個輸出像素，2× 採用最近鄰放大。九格圖呈現九種方法在同一位置的 768 ×
+            480 細節。
+          </p>
+          <p>
+            各方法使用同一張 1080p 影格，在 RX 9070 XT 上以 mpv 0.42.0、gpu-next 與 Vulkan 渲染至 3840 ×
+            2160。統一採用 BT.709 色域、sRGB 傳遞函數及 cscale=ewa_lanczos，關閉抖色、線性與 sigmoid
+            縮放。網站使用無損 WebP。
+          </p>
+          <p>
+            Bilinear 與 EWA LanczosSharp 使用 mpv 內建縮放。其餘方法設為
+            scale=ewa_lanczossharp，每次載入一支 Shader。版本包括 NNEDI3 nns64 win8×6、ArtCNN
+            C4F32、Anime4K Upscale CNN ×2 UL、Ani4K v2 ArtCNN C4F32 i2、AniSD ArtCNN C4F32
+            i4，以及用正式權重匯出的 Fast ×2 和 Quality ×2 RADV 最佳化版。
+          </p>
+          <p>所有輸出保留原始位置。NNEDI3 在此設定下約有半像素偏移。這些場景沒有原生 4K 參考影像。</p>
         </div>
-        <input id="split" type="range" min="0" max="100" value="50" />
-        <figcaption aria-live="polite"></figcaption>
-      </figure>
-      <footer><span>1920×1080 → 3840×2160　·　1536×864 crop</span><span id="source"></span></footer>
+      </details>
+      <footer>
+        <span id="rights"></span><a id="srcA" target="_blank" rel="noopener"></a
+        ><a id="srcB" target="_blank" rel="noopener"></a>
+      </footer>
     </main>
     <script>
-      const el = (id) => document.getElementById(id);
-      const samples = [
+      const rows = [
         {
-          bilinear: "assets/fringe-4k-bilinear.png",
-          quality: "assets/fringe-4k-quality.png",
-          focus: "39% 39%",
-          time: "04:51.563",
-          label: ["瀏海", "Fringe"],
-          title: ["《契約之吻》第 5 集", "Engage Kiss · Episode 5"],
-          hint: [
-            "沿著瀏海與眉毛交疊的邊緣移動分隔線，觀察細線是否連續。",
-            "Slide across the dark strands that cross the eyebrows. Look for breaks in the fine lines.",
+          ep: 5,
+          pts: 372.663956,
+          x: 928,
+          y: 376,
+          title: ["灰白髮絲與眼睫", "Ashen hair and lashes"],
+          note: [
+            "看瀏海末端、上眼線和虹膜的細白線，注意線條是否黏在一起。",
+            "Watch the tips of the bangs, the upper lash line and the fine white streak in the iris.",
           ],
+          offset: [-16, -48],
         },
         {
-          bilinear: "assets/witch-4k-bilinear.png",
-          quality: "assets/witch-4k-quality.png",
-          focus: "43% 46%",
-          time: "06:12.455",
-          label: ["灰白髮絲", "Ashen hair"],
-          title: ["《魔女之旅》第 5 集", "Wandering Witch · Episode 5"],
-          hint: [
-            "放大帽沿下的灰白髮絲，對照睫毛和髮尾的細線。",
-            "Zoom in on the ashen hair below the brim. Compare the eyelashes and the fine tips of the strands.",
+          ep: 2,
+          pts: 399.982922,
+          x: 616,
+          y: 336,
+          title: ["木造街屋與招牌", "Street sign and rooftops"],
+          note: [
+            "看招牌的斜邊和鐵架，對照瓦片、窗框的間隔是否一致。",
+            "Follow the diagonal edges of the sign, then check the spacing of roof tiles and window frames.",
           ],
+          offset: [-150, 0],
         },
         {
-          bilinear: "assets/flare-4k-bilinear.png",
-          quality: "assets/flare-4k-quality.png",
-          focus: "37% 47%",
-          time: "20:01.221",
-          label: ["光束", "Flare"],
-          title: ["《契約之吻》第 12 集", "Engage Kiss · Episode 12"],
-          hint: [
-            "沿斜向光束移動分隔線，觀察亮部旁的虹膜輪廓。",
-            "Follow the diagonal flare to the iris. Inspect the outline beside the highlight.",
+          ep: 10,
+          pts: 872.371789,
+          x: 760,
+          y: 512,
+          title: ["逆光窗格與花束", "Backlit windows"],
+          note: [
+            "觀察暗色窗框與亮部交界有沒有白邊，再看花瓣是否保留層次。",
+            "Check for halos along the dark window frames, then look at the layers of petals.",
           ],
+          offset: [344, 24],
+        },
+        {
+          ep: 8,
+          pts: 1219.447878,
+          x: 400,
+          y: 704,
+          title: ["紅色鏡框與睫毛", "Red frames and lashes"],
+          note: [
+            "沿著鏡框下緣看曲線是否平滑，再看睫毛尖端有沒有變粗。",
+            "Follow the lower rim of the glasses and compare the thickness of the lash tips.",
+          ],
+          offset: [-116, 117],
+        },
+        {
+          ep: 5,
+          pts: 610.130833,
+          x: 64,
+          y: 496,
+          title: ["玻璃帷幕與街燈", "Glass and streetlights"],
+          note: [
+            "比較窗框、冷氣格柵與斜向街燈，留意重複紋路的斷點。",
+            "Look for breaks in the window frames, the air conditioner grille and the diagonal streetlight.",
+          ],
+          offset: [-78, 137],
+        },
+        {
+          ep: 12,
+          pts: 1201.429878,
+          x: 1296,
+          y: 192,
+          title: ["光束與飛散髮梢", "Flare and hair strands"],
+          note: [
+            "看光束邊緣的過渡，以及深色髮絲穿過亮部時有沒有多一圈輪廓。",
+            "Check the transition along the flare and look for extra outlines around the dark strands.",
+          ],
+          offset: [360, 65],
+        },
+        {
+          ep: 4,
+          pts: 697.009289,
+          x: 1112,
+          y: 560,
+          title: ["金色髮束與磁磚", "Hair and tile joints"],
+          note: [
+            "比較瀏海、淡色髮線和側邊的磁磚縫，留意低對比的細筆畫。",
+            "Compare the pale hair outlines and tile joints, especially the low-contrast strokes.",
+          ],
+          offset: [-315, 18],
+        },
+        {
+          ep: 9,
+          pts: 251.022089,
+          x: 800,
+          y: 424,
+          title: ["菱形網格與輪廓", "Fence and outlines"],
+          note: [
+            "沿鐵絲網的斜線檢查鋸齒，再看網格與人物頭髮交界有沒有斷線。",
+            "Trace the diagonal wires and check for breaks where the fence meets the hair.",
+          ],
+          offset: [16, 68],
+        },
+        {
+          ep: 1,
+          pts: 1122.017211,
+          x: 1192,
+          y: 624,
+          title: ["舞台塗鴉與海報", "Graffiti and posters"],
+          note: [
+            "看海報上的小字、插畫人物和旁邊的彩繪細線，留意筆畫有沒有黏在一起。",
+            "Compare small lettering and painted lines on the poster. Look for strokes that merge.",
+          ],
+          offset: [15, 4],
         },
       ];
-      const language = new URLSearchParams(location.search).get("lang") || navigator.language;
-      let en = language.toLowerCase().startsWith("zh") ? 0 : 1,
-        scene = 0;
-      let requestId = 0;
-      async function showPair(sample) {
-        const current = ++requestId;
-        // Avoid mixing frames when one side loads faster or the user changes scenes rapidly.
-        view.dataset.status = en ? "Loading frames…" : "載入畫面中…";
-        el("left").src = sample.bilinear;
-        el("right").src = sample.quality;
-        try {
-          await Promise.all([el("left").decode(), el("right").decode()]);
-          if (current === requestId) delete view.dataset.status;
-        } catch {
-          if (current === requestId)
-            view.dataset.status = en
-              ? "Could not load this pair. Tap the scene to retry."
-              : "圖片載入失敗，請再點一次場景重試。";
-        }
+      const models = {
+        bilinear: "Bilinear",
+        ewa_lanczossharp: "EWA LanczosSharp",
+        nnedi3: "NNEDI3",
+        artcnn: "ArtCNN C4F32",
+        anime4k_ul: "Anime4K UL",
+        ani4k: "Ani4K v2",
+        anisd: "AniSD i4",
+        fast: "AniMender Fast ×2",
+        quality: "AniMender Quality ×2",
+      };
+      const series = [
+        ["魔女之旅", "Wandering Witch"],
+        ["Engage Kiss", "Engage Kiss"],
+        ["夜晚的水母不會游泳", "Jellyfish Can’t Swim in the Night"],
+      ];
+      const $ = (id) => document.getElementById(id),
+        stage = $("stage"),
+        divider = $("divider"),
+        a = $("a"),
+        b = $("b");
+      const params = new URLSearchParams(location.search);
+      let en = (params.get("lang") || navigator.language).toLowerCase().startsWith("zh") ? 0 : 1;
+      const tr = (zh, english) => (en ? english : zh);
+      let scene = 0,
+        zoom = 0,
+        split = 50,
+        panX = 0.5,
+        panY = 0.5,
+        token = 0,
+        drag = null;
+      const pressed = (el, on) => el.setAttribute("aria-pressed", String(on));
+      const pad = (x) => String(x).padStart(2, "0"),
+        clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const asset = (i, k) => "assets/compare/" + i + "-" + k + ".webp";
+      function btn(label, fn) {
+        let el = document.createElement("button");
+        el.textContent = label;
+        el.onclick = fn;
+        return el;
       }
-      function render() {
+      for (let [key, label] of Object.entries(models))
+        for (let select of [a, b]) select.add(new Option(label, key));
+      a.value = "bilinear";
+      b.value = "quality";
+      function localize() {
         document.documentElement.lang = en ? "en" : "zh-Hant";
-        document.title = en ? "AniMender · 4K comparison" : "AniMender · 4K 畫質比較";
-        el("download").textContent = en ? "Download" : "下載";
-        el("lang").textContent = en ? "繁體中文" : "English";
-        document.querySelector("h1").textContent = en ? "Anime in 4K" : "動畫實片 4K 對照";
-        el("intro").textContent = en
-          ? "Both sides use the same 1080p frame and EWA Lanczos for chroma. mpv enlarges the left with bilinear interpolation. Quality ×2 produces 4K directly on the right. Drag the divider or focus the slider and use the arrow keys."
-          : "兩側使用同一個動畫瘋 1080p 影格，色度均以 EWA Lanczos 重建。左側由 mpv 以雙線性插值放大，右側由 Quality ×2 直接輸出 4K。拖曳分隔線，或選取滑桿後按方向鍵。";
-        el("source").textContent = en
-          ? "Anime screenshots excluded from MIT"
-          : "動畫截圖不適用 MIT 授權";
-        el("split").ariaLabel = en ? "Bilinear share" : "Bilinear 畫面占比";
-        el("zoom").ariaLabel = en ? "Magnification" : "放大倍率";
-        el("scenes").ariaLabel = en ? "Scenes" : "場景";
-        [...el("scenes").children].forEach((b, i) => {
-          b.textContent = samples[i].label[en];
-          b.setAttribute("aria-pressed", i === scene);
-        });
-        const sample = samples[scene];
-        el("episode").textContent = sample.title[en] + " · " + sample.time;
-        el("view").style.setProperty("--focus", sample.focus);
-        if (el("left").getAttribute("src") !== sample.bilinear || view.hasAttribute("data-status"))
-          showPair(sample);
-        el("left").alt = sample.title[en] + " · Bilinear ×2";
-        el("right").alt = sample.title[en] + " · Quality ×2";
-        document.querySelector("figcaption").textContent = sample.hint[en];
-      }
-      samples.forEach((_, i) => {
-        const b = document.createElement("button");
-        b.onclick = () => {
-          scene = i;
-          render();
+        const names = {
+          heading: ["4K 畫面比較", "4K comparison"],
+          download: ["下載 Shader", "Download shaders"],
+          lang: ["English", "繁體中文"],
+          ab: ["滑動比較", "Slider"],
+          grid: ["九格圖", "Grid"],
+          fit: ["適應視窗", "Fit"],
+          save: ["下載九格圖 ↓", "Save grid ↓"],
+          observe: ["細節觀察", "Look for"],
+          method: ["怎麼挑選模型與畫面？", "Methods and rendering settings"],
+          rights: [
+            "動畫畫面權利歸各原權利人所有，不適用 MIT 授權。",
+            "Anime screenshots belong to their respective owners and are excluded from the MIT license.",
+          ],
+          srcA: ["A 原圖 ↗", "Open A ↗"],
+          srcB: ["B 原圖 ↗", "Open B ↗"],
         };
-        el("scenes").append(b);
-      });
-      el("lang").onclick = () => {
+        for (const [key, label] of Object.entries(names)) $(key).textContent = label[en];
+        document.title = "AniMender · " + $("heading").textContent;
+        for (const [key, text] of Object.entries({
+          series: ["選擇作品", "Titles"],
+          scenes: ["選擇場景", "Scenes"],
+          a: ["左側方法", "Left method"],
+          b: ["右側方法", "Right method"],
+          swap: ["交換左右", "Swap sides"],
+          divider: ["比較分隔線", "Comparison slider"],
+        }))
+          $(key).setAttribute("aria-label", text[en]);
+        $("swap").title = $("swap").getAttribute("aria-label");
+        $("enInfo").hidden = !en;
+        $("zhInfo").hidden = !!en;
+        $("series").replaceChildren(...series.map((s, i) => btn(s[en], () => choose(i * 3))));
+        const info = document.createElement("small");
+        info.textContent = "1080p → 2160p　/　" + tr("9 個場景", "9 scenes");
+        $("series").append(info);
+        updateHint();
+      }
+      $("lang").onclick = () => {
         en = 1 - en;
-        render();
-        if (location.protocol === "https:" || location.protocol === "http:") {
-          const url = new URL(location.href);
-          url.searchParams.set("lang", en ? "en" : "zh-TW");
-          history.replaceState(null, "", url);
+        const url = new URL(location.href);
+        url.searchParams.set("lang", en ? "en" : "zh-TW");
+        history.replaceState(null, "", url);
+        localize();
+        choose(scene, false);
+      };
+      function choose(i, reset = true) {
+        scene = i;
+        if (reset) {
+          split = 50;
+          center();
+        }
+        const r = rows[i],
+          group = Math.floor(i / 3);
+        Array.from($("series").querySelectorAll("button")).forEach((el, n) => pressed(el, n === group));
+        $("scenes").replaceChildren();
+        for (let n = group * 3; n < group * 3 + 3; n++) {
+          let s = rows[n],
+            e = btn("", () => choose(n));
+          e.className = "shot";
+          pressed(e, n === i);
+          e.innerHTML =
+            '<div class="thumb"><img alt="" width="640" height="360" style="height:auto" src="' +
+            asset(n, "locator") +
+            '"><i style="left:' +
+            s.x / 38.4 +
+            "%;top:" +
+            s.y / 21.6 +
+            '%"></i></div><b><em>' +
+            pad(n + 1) +
+            "</em>" +
+            s.title[en] +
+            "</b>";
+          $("scenes").append(e);
+        }
+        $("name").textContent = r.title[en];
+        $("meta").textContent =
+          "EP. " +
+          pad(r.ep) +
+          "　" +
+          pad(Math.floor(r.pts / 60)) +
+          ":" +
+          (r.pts % 60).toFixed(3).padStart(6, "0");
+        $("note").textContent = r.note[en];
+        slide(split);
+        load();
+      }
+      async function getImage(i, k) {
+        const img = new Image();
+        img.src = asset(i, k);
+        img.alt = models[k];
+        await img.decode();
+        return img;
+      }
+      const canvas = $("poster").querySelector("canvas");
+      function drawGrid(images) {
+        const ctx = canvas.getContext("2d"),
+          r = rows[scene];
+        ctx.fillStyle = "#faf9fe";
+        ctx.fillRect(0, 0, 2400, 1784);
+        ctx.fillStyle = "#6530ca";
+        ctx.font = "bold 40px system-ui";
+        ctx.fillText("AniMender", 32, 61);
+        ctx.fillStyle = "#211e30";
+        ctx.font = "600 34px system-ui";
+        ctx.fillText(series[Math.floor(scene / 3)][en] + "  /  " + r.title[en], 300, 60);
+        ctx.textAlign = "right";
+        ctx.fillText($("meta").textContent, 2368, 60);
+        ctx.textAlign = "left";
+        images.forEach((img, j) => {
+          const x = 32 + (j % 3) * 784,
+            y = 152 + Math.floor(j / 3) * 552;
+          ctx.fillStyle = j >= 7 ? "#6331bc" : "#241e35";
+          ctx.font = "600 32px system-ui";
+          ctx.fillText(img.alt, x, y - 16);
+          ctx.drawImage(img, 384 + r.offset[0], 192 + r.offset[1], 768, 480, x, y, 768, 480);
+        });
+        ctx.fillStyle = "#615875";
+        ctx.font = "27px system-ui";
+        ctx.fillText("1920 × 1080 → 3840 × 2160    /    768 × 480 px    /    sRGB", 32, 1759);
+        canvas.setAttribute("aria-label", [r.title[en], ...Object.values(models)].join(", "));
+      }
+      $("save").onclick = () => {
+        const name = "AniMender-" + pad(scene + 1) + ".png";
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = name;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        });
+      };
+      async function load() {
+        const rev = ++token,
+          grid = $("compare").hidden;
+        $("srcA").hidden = $("srcB").hidden = grid;
+        $("save").disabled = true;
+        canvas.hidden = true;
+        $("message").textContent = tr("載入中…", "Loading…");
+        stage.style.visibility = "hidden";
+        try {
+          const images = await Promise.all(
+            (grid ? Object.keys(models) : [a.value, b.value]).map((k) => getImage(scene, k)),
+          );
+          if (rev !== token) return;
+          if (grid) {
+            drawGrid(images);
+            canvas.hidden = false;
+            $("save").disabled = false;
+          } else {
+            const [l, r] = images;
+            $("srcA").href = l.src;
+            $("srcB").href = r.src;
+            $("left").replaceChildren(l);
+            $("right").replaceChildren(r);
+            place();
+            stage.style.visibility = "visible";
+          }
+          $("message").textContent = "";
+        } catch (err) {
+          if (rev === token)
+            $("message").textContent = tr(
+              "圖片載入失敗，請重新選擇場景。",
+              "Image unavailable. Select the scene again.",
+            );
+        }
+      }
+      function center() {
+        panX = 0.5 + rows[scene].offset[0] / 1536;
+        panY = 0.5 + rows[scene].offset[1] / 864;
+      }
+      function updateHint() {
+        $("hint").textContent = zoom
+          ? tr("拖曳畫面平移，拉動圓鈕比較", "Drag to pan. Move the handle to compare.")
+          : tr("左右拖曳分隔線，或用方向鍵微調", "Drag the slider or use the arrow keys.");
+      }
+      function dims() {
+        let w = stage.clientWidth,
+          h = stage.clientHeight,
+          iw = zoom ? (1536 * zoom) / devicePixelRatio : w,
+          ih = zoom ? (864 * zoom) / devicePixelRatio : h;
+        return { w, h, iw, ih };
+      }
+      function place() {
+        let { w, h, iw, ih } = dims();
+        if (!w) return;
+        let x = iw <= w ? (w - iw) / 2 : clamp(w / 2 - panX * iw, w - iw, 0),
+          y = ih <= h ? (h - ih) / 2 : clamp(h / 2 - panY * ih, h - ih, 0);
+        for (let img of stage.querySelectorAll("img"))
+          Object.assign(img.style, {
+            left: Math.round(x * devicePixelRatio) / devicePixelRatio + "px",
+            top: Math.round(y * devicePixelRatio) / devicePixelRatio + "px",
+            width: iw + "px",
+            height: ih + "px",
+            imageRendering: zoom ? "pixelated" : "auto",
+          });
+      }
+      function scale(n) {
+        zoom = n;
+        center();
+        place();
+        stage.classList.toggle("zoom", !!zoom);
+        ["fit", "native", "two"].forEach((id, k) => pressed($(id), n === k));
+        updateHint();
+      }
+      function slide(v) {
+        split = clamp(v, 0, 100);
+        stage.style.setProperty("--at", split + "%");
+        divider.setAttribute("aria-valuenow", Math.round(split));
+      }
+      function move(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        if (drag.split)
+          slide(((e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth) * 100);
+        else {
+          const { w, h, iw, ih } = dims();
+          if (iw > w) panX = clamp(drag.x - (e.clientX - drag.sx) / iw, w / (2 * iw), 1 - w / (2 * iw));
+          if (ih > h) panY = clamp(drag.y - (e.clientY - drag.sy) / ih, h / (2 * ih), 1 - h / (2 * ih));
+          place();
+        }
+      }
+      stage.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        stage.setPointerCapture(e.pointerId);
+        drag = {
+          split: !zoom || divider.contains(e.target),
+          sx: e.clientX,
+          sy: e.clientY,
+          x: panX,
+          y: panY,
+          id: e.pointerId,
+        };
+        move(e);
+      };
+      stage.onpointermove = move;
+      stage.onlostpointercapture = () => (drag = null);
+      divider.onkeydown = (e) => {
+        const v = { ArrowLeft: split - 2, ArrowRight: split + 2, Home: 0, End: 100 }[e.key];
+        if (v !== undefined) {
+          e.preventDefault();
+          slide(v);
         }
       };
-      const view = el("view"),
-        slider = el("split"),
-        buttons = [...el("zoom").children];
-      buttons.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            view.style.setProperty("--zoom", i + 1);
-            buttons.forEach((v) => v.setAttribute("aria-pressed", b === v));
-          }),
-      );
-      slider.oninput = () => {
-        el("value").textContent = slider.value + "%";
-        view.style.setProperty("--split", slider.value + "%");
+      $("swap").onclick = () => {
+        [a.value, b.value] = [b.value, a.value];
+        load();
       };
-      function drag(e) {
-        const r = view.getBoundingClientRect();
-        slider.value = Math.round(((e.clientX - r.left) / r.width) * 100);
-        slider.oninput();
+      a.onchange = b.onchange = load;
+
+      function view(grid) {
+        $("poster").hidden = !grid;
+        $("compare").hidden = grid;
+        pressed($("grid"), grid);
+        pressed($("ab"), !grid);
+        load();
       }
-      view.onpointerdown = (e) => {
-        view.setPointerCapture(e.pointerId);
-        drag(e);
-      };
-      view.onpointermove = (e) => {
-        if (view.hasPointerCapture(e.pointerId)) drag(e);
-      };
-      buttons[0].click();
-      render();
+      $("grid").onclick = () => view(true);
+      $("ab").onclick = () => view(false);
+      ["fit", "native", "two"].forEach((id, n) => ($(id).onclick = () => scale(n)));
+      window.addEventListener("resize", place);
+      localize();
+      choose(0);
+      scale(0);
     </script>
   </body>
 </html>

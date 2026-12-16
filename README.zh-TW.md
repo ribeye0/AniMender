@@ -2,52 +2,13 @@
 
 **在 mpv 載入一支 Shader，就能在 1440p 或 4K 螢幕上升頻播放 1080p 動畫。** 我用同一部動畫的串流版和高畫質版本配對訓練，讓模型修復壓縮造成的輪廓斷線與髮絲模糊。Fast ×2 連同權重只有 257 KB，播放時直接在 GPU 上執行。
 
-[下載 Shader](https://github.com/ribeye0/AniMender/releases) · [互動式 4K 畫質比較](https://ribeye0.github.io/AniMender/?lang=zh-TW) · [模型架構](#模型架構) · [快速開始](#快速開始) · [實測數據](#實測數據) · [English](README.md)
+[下載 Shader](https://github.com/ribeye0/AniMender/releases) · [九種方法 4K 對照](https://ribeye0.github.io/AniMender/?lang=zh-TW) · [模型架構](#模型架構) · [快速開始](#快速開始) · [實測數據](#實測數據) · [English](README.md)
 
-<table>
-  <thead>
-    <tr>
-      <th align="center" width="50%">Bilinear ×2</th>
-      <th align="center" width="50%">Quality ×2</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center" width="50%"><img src="assets/fringe-4k-bilinear.png" alt="《契約之吻》第 5 集，瀏海與眉毛 · Bilinear" width="100%" /></td>
-      <td align="center" width="50%"><img src="assets/fringe-4k-quality.png" alt="《契約之吻》第 5 集，瀏海與眉毛 · Quality" width="100%" /></td>
-    </tr>
-  </tbody>
-</table>
+![《魔女之旅》第 5 集，同一個 4K 區域的 Bilinear 與 Quality ×2 對照](assets/ashen.png)
 
-*《契約之吻》第 5 集。* 可以留意瀏海和眉毛交疊的地方。兩張圖取自同一個 1080p 影格，放大到 4K 後再裁切。
+*《魔女之旅》第 5 集。* 留意瀏海末端和眼睫。左右都從相同的 1080p 影格升至 4K，各裁出同位置的 768×480 像素。
 
-<details>
-<summary>另外兩組畫面與 mpv 縮放設定</summary>
-
-<table>
-  <thead>
-    <tr>
-      <th align="center" width="50%">Bilinear ×2</th>
-      <th align="center" width="50%">Quality ×2</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center" width="50%"><img src="assets/witch-4k-bilinear.png" alt="《魔女之旅》第 5 集，灰白髮絲 · Bilinear" width="100%" /></td>
-      <td align="center" width="50%"><img src="assets/witch-4k-quality.png" alt="《魔女之旅》第 5 集，灰白髮絲 · Quality" width="100%" /></td>
-    </tr>
-    <tr>
-      <td align="center" width="50%"><img src="assets/flare-4k-bilinear.png" alt="《契約之吻》第 12 集，光束 · Bilinear" width="100%" /></td>
-      <td align="center" width="50%"><img src="assets/flare-4k-quality.png" alt="《契約之吻》第 12 集，光束 · Quality" width="100%" /></td>
-    </tr>
-  </tbody>
-</table>
-
-依序是《魔女之旅》第 5 集和《契約之吻》第 12 集。可以比較灰白髮絲，以及光束旁的眼睛輪廓。
-
-每組都從 4K 畫面的相同位置裁出 1536×864。左側用 mpv 的雙線性插值（`scale=bilinear`）放大，右側由 Quality ×2 直接輸出 4K。兩側都用 `cscale=ewa_lanczos` 重建色度。
-
-</details>
+[拖曳比較九種升頻方法，查看三部作品的九個場景 →](https://ribeye0.github.io/AniMender/?lang=zh-TW)
 
 ## 模型架構
 
@@ -72,7 +33,7 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | Shader | 怎麼選 |
 |---|---|
 | [Fast ×2](GLSL/AniMender-Fast-x2.glsl) | 在 1440p 或 4K 螢幕上建議先試這款，模型較輕量。 |
-| [Quality ×2](GLSL/AniMender-Quality-x2.glsl) | 想試上方截圖的效果就選這款。模型較大，配對驗證的 PSNR 比 Fast ×2 高 0.117 dB。 |
+| [Quality ×2](GLSL/AniMender-Quality-x2.glsl) | 想試上方截圖的效果就選這款。最後一層使用較大的卷積核，適合有額外 GPU 餘裕的環境。 |
 | [Fast ×1](GLSL/AniMender-Fast-x1.glsl) | 在 1080p 原尺寸修復，放大交給你慣用的 mpv 縮放器。適合視窗播放。 |
 
 **什麼時候會啟用 ×2？** 兩款升頻模型都需要 1920×1080 片源，且寬、高各放大至少 **1.3×**。扣除 mpv 加上的黑邊後，有效畫面至少要有 **2496×1404**。
@@ -95,6 +56,24 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 </details>
 
 ## 實測數據
+
+![九種方法的 PSNR 與每幀 GPU 耗時，越靠左上越好](assets/psnr.zh-TW.png)
+
+在 RX 9070 XT 上，Fast ×2 的每幀 GPU 耗時中位數為 **4.48 ms**，Quality ×2 為 **6.13 ms**。兩者在配對測試中相差 **0.079 dB**。這是 RADV 最佳化開發版的短測結果，v1.0.0 下載版的速度可能不同。
+
+<details>
+<summary>感知畫質、測試方法與 mpv 設定</summary>
+
+![九種方法的 LPIPS 與每幀 GPU 耗時，兩者越低越好](assets/lpips.zh-TW.png)
+
+- **畫質**採用三部作品、九集共 569 組連續雙幀。將 540p 片源升至 1080p，與對齊的高畫質版本比對，再將三部作品等權平均。沒有原生 4K 參考影像。
+- **耗時**採用 1080p → 2160p。每種方法取九段暖機後的片段，共 324 幀，只計算 GPU 渲染時間。Ani4K v2 與 NNEDI3 以相同設定另行補測。NNEDI3 在此設定下約有半像素偏移，會影響 PSNR。圖中保留原始輸出。
+- **畫面對照**使用 mpv 0.42.0、gpu-next 和 Vulkan。Bilinear 設為 `scale=bilinear`，其餘方法設為 `scale=ewa_lanczossharp`，色度統一用 `cscale=ewa_lanczos`。兩款 AniMender ×2 使用正式權重匯出的 RADV 最佳化版本。
+
+</details>
+
+<details>
+<summary>v1.0.0 的獨立驗證集與 Fast ×1 長時間播放結果</summary>
 
 ### 升頻畫質
 
@@ -120,6 +99,8 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 RX 9070 XT · Linux · mpv 0.42.0 · gpu-next / Vulkan · 軟體解碼。每組各跑三輪，每輪暖機至少 30 秒再量測 5 分鐘。表中取三輪 P50 的中位數和最高的 P95。正式量測期間皆未掉幀，Fast ×1 搭配 4K 縮放有兩輪在暖機時各掉了 1 幀。
 
 測速時使用 `--no-config --scale=ewa_lanczos`，排除個人設定的影響。兩款 ×2 的長時間播放效能仍待驗證。
+
+</details>
 
 ## 授權條款
 

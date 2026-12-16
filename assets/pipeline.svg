@@ -9,12 +9,12 @@
     .math {font-style:italic}
     .small {font-size:20px}
     .note {font-size:20px; font-style:italic; fill:#474452}
-    .accent {fill:#57388b}
+    .accent {fill:#6530ca}
     .left {text-anchor:start}
     .wire {fill:none; stroke:#272431; stroke-width:2; marker-end:url(#arrow)}
     .plane {stroke:#53496d; stroke-width:1.5}
     .op {stroke:#427084; stroke-width:1.6; fill:#e7f3f6}
-    .conv {stroke:#775697; stroke-width:1.6; fill:#f0eaf8}
+    .conv {stroke:#7144bf; stroke-width:1.6; fill:#f4efff}
     .rule {fill:none; stroke:#a49fac; stroke-width:1.2}
     .grid {stroke:#533b78; stroke-width:1.1; fill:none}
   </style>
