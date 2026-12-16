@@ -51,8 +51,8 @@ The profiles preserve your scaling settings. A typical setup uses `scale=ewa_lan
 
 Close mpv and back up your files. For manual loading, replace only the shader you use. Auto checks all three shaders and disables itself if files are missing, modified or from different builds.
 
-- **Existing installs** — v1.0.0 was reissued. If you downloaded the earlier build, update [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua) first, then replace all three shaders together.
-- **Restore the earlier build** — From the [original commit](https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47), restore all three files in GLSL first, then examples/mpv/animender.lua.
+- **Update Auto** — Update [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua) first, then replace all three shaders together.
+- **Roll back** — Restore all three shaders from your backup, then restore the matching `animender.lua`.
 - **Fullscreen stutter** — Add the `[animender-fullscreen]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) and try `--profile=animender-auto,animender-fullscreen`. The window may stay large after exiting fullscreen.
 - **Vulkan cache** — On Linux, download [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/scripts/prime_shaders.py) and run `python3 prime_shaders.py ~/.config/mpv/shaders`. Two brief fullscreen black clips warm the cache and verify reuse. The ×2 size threshold still applies.
 
@@ -99,7 +99,7 @@ In this separate RX 9070 XT test, Fast ×2 took **4.48 ms** per frame. Quality �
 </details>
 
 <details>
-<summary>Earlier build (aad9a21) validation and sustained Fast ×1 playback</summary>
+<summary>Validation and sustained Fast ×1 playback on a development build</summary>
 
 **540p → 1080p quality** — 2,825 aligned frame pairs from 24 episodes, weighted equally across two titles.
 
@@ -118,7 +118,7 @@ In a separate 1080p restoration test, Fast ×1 improved mean PSNR in all 25 held
 | mpv EWA Lanczos → 4K | 1.40 ms | 1.41 ms |
 | Fast ×1 + EWA Lanczos → 4K | 17.17 ms | 19.05 ms |
 
-RX 9070 XT, mpv 0.42.0, Vulkan, software decoding, `--no-config --scale=ewa_lanczos`. Each row covers three five-minute runs after at least 30 seconds of warm-up. No frames dropped during measurement. Two 4K Fast ×1 runs each dropped one frame during warm-up. Only the earlier Fast ×1 build was tested for sustained playback.
+RX 9070 XT, mpv 0.42.0, Vulkan, software decoding, `--no-config --scale=ewa_lanczos`. Each row covers three five-minute runs after at least 30 seconds of warm-up. No frames dropped during measurement. Two 4K Fast ×1 runs each dropped one frame during warm-up. The sustained test used [build aad9a21](https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47) and covers Fast ×1 only.
 
 </details>
 

@@ -51,8 +51,8 @@ Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之�
 
 先關閉 mpv 並備份檔案。手動載入只需換掉使用中的 Shader。Auto 會核對三支 Shader，缺檔、混用版本或校驗失敗都會停用。
 
-- **更新既有安裝**　v1.0.0 曾重新發布。若已下載過舊檔，請先更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua)，再一併替換三支 Shader。
-- **還原舊檔**　先還原[原始提交](https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47)中 GLSL 目錄的三支 Shader，再還原同一提交的 examples/mpv/animender.lua。
+- **更新 Auto**　先更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua)，再一併替換三支 Shader。
+- **還原備份**　先還原備份中的三支 Shader，再還原配套的 `animender.lua`。
 - **切換全螢幕時卡頓**　加入 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) 的 `[animender-fullscreen]` 段落，試用 `--profile=animender-auto,animender-fullscreen`。退出全螢幕後，視窗可能維持較大尺寸。
 - **預熱 Vulkan 快取**　Linux 使用者可下載 [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/scripts/prime_shaders.py)，執行 `python3 prime_shaders.py ~/.config/mpv/shaders`。工具會短暫播放兩次全螢幕黑畫面，確認能讀回快取。預熱 ×2 仍須達到啟用門檻。
 
@@ -99,7 +99,7 @@ Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之�
 </details>
 
 <details>
-<summary>早期版本（aad9a21）獨立驗證集與 Fast ×1 長時間播放</summary>
+<summary>開發版獨立驗證集與 Fast ×1 長時間播放</summary>
 
 **540p → 1080p 畫質**　兩部作品共 24 集、2,825 組配對影格，兩部作品等權平均。
 
@@ -118,7 +118,7 @@ Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之�
 | mpv EWA Lanczos → 4K | 1.40 ms | 1.41 ms |
 | Fast ×1 ＋ EWA Lanczos → 4K | 17.17 ms | 19.05 ms |
 
-RX 9070 XT，mpv 0.42.0，Vulkan，軟體解碼，`--no-config --scale=ewa_lanczos`。每組三輪，每輪暖機至少 30 秒後量測 5 分鐘。正式量測無掉幀，Fast ×1 放大至 4K 有兩輪在暖機時各掉一幀。此長測只涵蓋早期版本的 Fast ×1。
+RX 9070 XT，mpv 0.42.0，Vulkan，軟體解碼，`--no-config --scale=ewa_lanczos`。每組三輪，每輪暖機至少 30 秒後量測 5 分鐘。正式量測無掉幀，Fast ×1 放大至 4K 有兩輪在暖機時各掉一幀。長時間播放測試僅涵蓋[開發版 aad9a21](https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47) 的 Fast ×1。
 
 </details>
 
