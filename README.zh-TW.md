@@ -12,7 +12,7 @@
 
 ## 快速開始
 
-使用支援 `gpu-next` 的 mpv，片源建議為 **1920×1080、BT.709 SDR**。下載 Fast ×2 後，在檔案所在目錄執行以下指令，將 `video.mkv` 換成影片路徑。
+使用支援 `gpu-next` 的 mpv 播放 **1920×1080 SDR** 動畫。下載 Fast ×2 後，在檔案所在目錄執行以下指令，將 `video.mkv` 換成影片路徑。
 
 ```bash
 mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mkv"
@@ -26,21 +26,23 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 
 **×2 啟用條件**　輸入必須為 1920×1080，寬、高都須放大至少 **1.3×**。扣除 mpv 加上的黑邊後，有效畫面至少要有 **2496×1404**。低於門檻時，手動載入的 ×2 會跳過運算，Auto 則切換至 Fast ×1。
 
-兩款 ×2 都先輸出 4K。在 1440p 螢幕上，mpv 用 `dscale` 縮小，超過 4K 時則用 `scale` 放大。手動載入會覆蓋本次播放的 Shader 清單，且不檢查 HDR。
+兩款 ×2 都先輸出 4K。在 1440p 螢幕上，mpv 用 `dscale` 縮小，超過 4K 時則用 `scale` 放大。手動載入會覆蓋本次播放的 Shader 清單。
+
+**色彩相容性**　AniMender 主要以 BT.709 SDR 動畫訓練及驗證。其他 SDR 片源也能使用，畫質尚未完整評估。模型未針對 HDR 最佳化，手動載入時請避開 HDR 影片。
 
 <details>
 <summary>Linux 安裝與自動切換</summary>
 
 1. 將 [AniMender-v1.0.0-GLSL.zip](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) 解壓到 `~/.config/mpv/shaders/`。可用 [SHA256SUMS](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/SHA256SUMS) 核對下載檔。
-2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) 的 `[animender-auto]` 段落附加到自己的 `mpv.conf`，把 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua) 放在同一目錄。
+2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) 的 `[animender-auto]` 段落附加到自己的 `mpv.conf`，把 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/4c0afa567b01633c24e501e4c1a0b1c9f5d8cbe9/examples/mpv/animender.lua) 放在同一目錄。
 3. 執行 `mpv --profile=animender-auto "video.mkv"`。需安裝支援 Lua 的 mpv、`ffprobe` 和 `sha256sum`。
 
-Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之間切換。遇到 HDR 或已有其他 Shader 時，Auto 不會介入。
+Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援色彩標記完整的本機 1080p SDR 影片（8 或 10 位元、4:2:0），包括 BT.601、BT.709、BT.2020 SDR 和 sRGB。偵測到 HDR（如 PQ、HLG 或 Dolby Vision）或已有其他 Shader 時，Auto 不會介入。
 
 | [快捷鍵](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/input.conf) | 功能 |
 |---|---|
 | F6 | 切換 Quality ×2 |
-| F7 | 僅在確定無色彩標記的影片是 BT.709 SDR 時使用，換檔後重設 |
+| F7 | 色彩標記不完整時，僅在確定影片為 SDR 後按下。換檔即重設，無法略過 HDR 保護 |
 | F8 | 切換至 Fast ×1 或恢復自動選擇 |
 | F9 | 暫停或恢復處理 |
 
@@ -53,7 +55,7 @@ Auto 支援本機 1080p BT.709 SDR 影片，預設在 Fast ×1 和 Fast ×2 之�
 
 先關閉 mpv 並備份檔案。手動載入只需換掉使用中的 Shader。Auto 會核對三支 Shader，缺檔、混用版本或校驗失敗都會停用。
 
-- **更新 Auto**　先更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua)，再一併替換三支 Shader。
+- **更新 Auto**　替換 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/4c0afa567b01633c24e501e4c1a0b1c9f5d8cbe9/examples/mpv/animender.lua) 並重開 mpv。原有的 v1.0.0 Shader 可繼續使用，升級模型時再一併替換三支 Shader。
 - **還原備份**　先還原備份中的三支 Shader，再還原配套的 `animender.lua`。
 - **切換全螢幕時卡頓**　加入 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) 的 `[animender-fullscreen]` 段落，試用 `--profile=animender-auto,animender-fullscreen`。退出全螢幕後，視窗可能維持較大尺寸。
 - **預熱 Vulkan 快取**　Linux 使用者可下載 [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/scripts/prime_shaders.py)，執行 `python3 prime_shaders.py ~/.config/mpv/shaders`。工具會短暫播放兩次全螢幕黑畫面，確認能讀回快取。預熱 ×2 仍須達到啟用門檻。

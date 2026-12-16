@@ -12,7 +12,7 @@
 
 ## Quick start
 
-Use mpv with `gpu-next` and a **1920×1080 BT.709 SDR** video. Download Fast ×2 and run this from the shader directory, replacing `video.mkv` with your video path.
+Use mpv with `gpu-next` and a **1920×1080 SDR** video. Download Fast ×2 and run this from the shader directory, replacing `video.mkv` with your video path.
 
 ```bash
 mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mkv"
@@ -26,21 +26,23 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 
 **Both ×2 models require 1920×1080 input and at least 1.3× enlargement on each axis.** The active picture must reach **2496×1404**, excluding black bars added by mpv. Below that threshold, a manually loaded ×2 shader stays inactive. Auto switches to Fast ×1.
 
-Both upscalers render at 4K. On a 1440p display, mpv downsamples with `dscale`. Above 4K, it enlarges the output with `scale`. Manual loading replaces the shader list for the session and skips HDR checks.
+Both upscalers render at 4K. On a 1440p display, mpv downsamples with `dscale`. Above 4K, it enlarges the output with `scale`. Manual loading replaces the shader list for the session.
+
+**Color support** — AniMender was trained and evaluated primarily on BT.709 SDR anime. Other SDR sources can also work. Their image quality has not been fully evaluated. The models are not optimized for HDR. Skip HDR videos when loading shaders manually.
 
 <details>
 <summary>Linux installation and automatic switching</summary>
 
 1. Extract [AniMender-v1.0.0-GLSL.zip](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) into `~/.config/mpv/shaders/`. Verify downloads against [SHA256SUMS](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/SHA256SUMS).
-2. Append the `[animender-auto]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) to your config and save [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua) beside `mpv.conf`.
+2. Append the `[animender-auto]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) to your config and save [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/4c0afa567b01633c24e501e4c1a0b1c9f5d8cbe9/examples/mpv/animender.lua) beside `mpv.conf`.
 3. Run `mpv --profile=animender-auto "video.mkv"`. Auto requires Lua-enabled mpv, `ffprobe` and `sha256sum`.
 
-Auto switches between Fast ×1 and Fast ×2 for supported local 1080p BT.709 SDR files. It leaves HDR videos and existing shader lists alone.
+Auto switches between Fast ×1 and Fast ×2 based on display size. It supports local 1080p SDR files (8- or 10-bit 4:2:0) with complete color tags, including BT.601, BT.709, BT.2020 SDR and sRGB. Auto skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
 
 | [Key bindings](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/input.conf) | Action |
 |---|---|
 | F6 | Toggle Quality ×2 |
-| F7 | Confirm an untagged file only if you know it is BT.709 SDR. Resets on file change |
+| F7 | Confirm SDR when color tags are missing or incomplete. Use only if you know the file is SDR. Resets per file and cannot override HDR protection |
 | F8 | Toggle between Fast ×1 and automatic selection |
 | F9 | Toggle bypass |
 
@@ -53,7 +55,7 @@ The profiles preserve your scaling settings. A typical setup uses `scale=ewa_lan
 
 Close mpv and back up your files. For manual loading, replace only the shader you use. Auto checks all three shaders and disables itself if files are missing, modified or from different builds.
 
-- **Update Auto** — Update [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/animender.lua) first, then replace all three shaders together.
+- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/4c0afa567b01633c24e501e4c1a0b1c9f5d8cbe9/examples/mpv/animender.lua) and restart mpv. Keep your v1.0.0 shaders. When upgrading models, replace all three together.
 - **Roll back** — Restore all three shaders from your backup, then restore the matching `animender.lua`.
 - **Fullscreen stutter** — Add the `[animender-fullscreen]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/examples/mpv/mpv.conf) and try `--profile=animender-auto,animender-fullscreen`. The window may stay large after exiting fullscreen.
 - **Vulkan cache** — On Linux, download [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.0/scripts/prime_shaders.py) and run `python3 prime_shaders.py ~/.config/mpv/shaders`. Two brief fullscreen black clips warm the cache and verify reuse. The ×2 size threshold still applies.

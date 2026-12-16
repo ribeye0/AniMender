@@ -40,12 +40,22 @@ class ReleaseTest(unittest.TestCase):
                 {base + release.VERSION + "/" + name for name in release.ASSETS},
             )
             for path in ("examples/mpv/mpv.conf", "examples/mpv/input.conf",
-                         "examples/mpv/animender.lua", "scripts/prime_shaders.py"):
+                         "scripts/prime_shaders.py"):
                 self.assertIn(raw + release.VERSION + "/" + path, links)
                 self.assertTrue((ROOT / path).is_file())
             self.assertIn("https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47", links)
             size = (ROOT / "GLSL/AniMender-Fast-x2.glsl").stat().st_size
             self.assertIn(f"{size / 1000:.0f} KB", text)
+
+    def test_sdr_controller_download(self):
+        # The expanded SDR controller ships separately from the v1.0.0 shaders.
+        revision = "4c0afa567b01633c24e501e4c1a0b1c9f5d8cbe9"
+        url = f"https://raw.githubusercontent.com/ribeye0/AniMender/{revision}/examples/mpv/animender.lua"
+        for doc in ("README.md", "README.zh-TW.md"):
+            text = (ROOT / doc).read_text()
+            self.assertEqual(re.findall(r"\[animender\.lua\]\(([^)]+)\)", text), [url, url])
+            for label in ("1920×1080 SDR", "BT.601", "BT.2020 SDR", "PQ", "HLG", "Dolby Vision"):
+                self.assertIn(label, text)
 
     def test_deployed_profiles(self):
         folder = ROOT / "examples/mpv"
