@@ -4,11 +4,13 @@
 
 **[Download Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.0.0/AniMender-v1.0.0-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
+**v1.1.0 RC2 preview** · The screenshots and nine-method benchmark use the release candidate. Downloads and setup instructions cover the stable v1.0.0 release.
+
 ![Close-up of the bangs in Jellyfish Can’t Swim in the Night. Top row, Bilinear and Anime4K UL. Bottom row, ArtCNN C4F32 and AniMender Quality ×2.](assets/bangs.png)
 
 *Jellyfish Can’t Swim in the Night, episode 4.* The same frame upscaled from 1080p to 4K, shown at 2× zoom. Compare the tips and diagonal edges of the bangs.
 
-**Compare with Quality ×2** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=artcnn)
+**Compare with v1.1.0 RC2 Quality ×2** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=en&view=bangs&left=artcnn)
 
 ## Quick start
 
@@ -74,6 +76,44 @@ The exporter folds each EdgeRepConv block into one convolution. Inference takes 
 
 ## Benchmarks
 
+### Nine upscalers · v1.1.0 RC2
+
+![RGB PSNR versus GPU render time for nine methods. Higher and further left is better.](assets/psnr.png)
+
+Across three titles at 540p → 1080p, **Quality ×2** scored **1.175 dB** higher in RGB PSNR than ArtCNN C4F32 and **0.821 dB** higher than Anime4K UL. At 1080p → 4K on the RX 9070 XT, its median GPU render time was **8.28 ms** per frame, between Anime4K UL and ArtCNN. Fast ×2 took **4.21 ms**.
+
+<details>
+<summary>Full results, LPIPS and test settings</summary>
+
+| Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **34.821** | **0.94960** | **0.08428** | 8.28 | 8.62 |
+| AniMender Fast ×2 | 34.558 | 0.94799 | 0.08725 | 4.21 | 4.33 |
+| AniSD i4 | 34.011 | 0.94218 | 0.09844 | 18.06 | 18.74 |
+| Anime4K UL | 34.000 | 0.94014 | 0.09709 | 7.14 | 7.38 |
+| ArtCNN C4F32 | 33.646 | 0.93489 | 0.09952 | 11.13 | 12.68 |
+| Ani4K v2 | 33.350 | 0.93660 | 0.11473 | 18.08 | 18.47 |
+| EWA LanczosSharp | 33.185 | 0.93156 | 0.12954 | 1.05 | 1.37 |
+| Bilinear | 32.611 | 0.92890 | 0.14245 | **0.31** | **0.42** |
+| NNEDI3 | 31.841 | 0.92596 | 0.11117 | 6.34 | 6.96 |
+
+![LPIPS versus GPU render time. Lower values appear at the upper left.](assets/lpips.png)
+
+- **Image quality** uses 569 aligned two-frame samples from three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. We packed 540p stream patches into tiles, upscaled them 2× with libplacebo and compared each central 120×120 crop with its 1080p reference. Titles carry equal weight. LPIPS uses AlexNet. We scored NNEDI3 as rendered, including a roughly half-pixel offset in this setup.
+- **Timing** uses nine 1080p clips with the method order rotated for each clip. P50 and P95 pool 36 warm frames per clip, 324 per method, across all mpv GPU render passes. This excludes decoding, startup and presentation. We have no native 4K reference, so quality scores refer only to 540p → 1080p.
+- **Settings** use mpv 0.42.0, gpu-next, Vulkan (RADV) and `cscale=ewa_lanczos`. Bilinear uses `scale=bilinear`. All other methods use `scale=ewa_lanczossharp`. Both AniMender shaders use the single-frame v1.1.0 RC2 builds with temporal enhancement off.
+
+</details>
+
+<details>
+<summary>Wandering Witch · Bilinear and Quality ×2</summary>
+
+![Wandering Witch episode 5, matching crops from two 4K renders](assets/ashen.png)
+
+*Episode 5, ashen hair and eyelashes. Both sides show the same 768×480 region.* [Compare all nine methods](https://ribeye0.github.io/AniMender/?lang=en)
+
+</details>
+
 ### v1.0.0 playback
 
 GPU rendering time per frame in milliseconds (P50 / P95). Fast ×1 stays at 1080p. Both ×2 models output 4K.
@@ -84,32 +124,6 @@ GPU rendering time per frame in milliseconds (P50 / P95). Fast ×1 stays at 1080
 | RTX 5090 | 3.34 / 6.59 | 3.62 / 7.17 | 5.55 / 6.00 |
 
 Each cell covers 480 frames across four runs after warm-up on Linux with mpv 0.42.0, gpu-next and Vulkan. The RX 9070 XT ran anime footage. The RTX 5090 ran synthetic video on a cloud virtual display. The rows aren’t directly comparable. Timings exclude startup, which can take longer than the earlier build with an empty shader cache.
-
-### Nine-upscaler comparison
-
-![PSNR versus GPU time for nine upscalers. Higher and further left is better.](assets/psnr.png)
-
-In this separate RX 9070 XT test, Fast ×2 took **4.48 ms** per frame. Quality ×2 took **6.13 ms** and scored **0.079 dB** higher in PSNR. The chart uses RADV development shaders. Fast ×2 matches v1.0.0. Quality ×2 retains the same weights with a revised loop in v1.0.0.
-
-<details>
-<summary>LPIPS, test data and rendering settings</summary>
-
-![LPIPS versus GPU time for nine upscalers. Lower and further left is better.](assets/lpips.png)
-
-- **Quality** — 569 aligned frame pairs at 540p → 1080p. We sampled three episodes each from *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*, weighting each title equally. These scenes have no native 4K reference.
-- **Timing** — 1080p to 4K, 324 frames per method across nine clips after warm-up. Ani4K v2 and NNEDI3 ran separately with identical settings. NNEDI3 shows a roughly half-pixel offset that affects PSNR. Scores use unshifted outputs.
-- **Rendering** — Bilinear uses `scale=bilinear`. Other methods use `scale=ewa_lanczossharp`. All use `cscale=ewa_lanczos`.
-
-</details>
-
-<details>
-<summary>Wandering Witch · Bilinear and Quality ×2</summary>
-
-![Wandering Witch episode 5, matching 4K crops from bilinear scaling and AniMender Quality ×2](assets/ashen.png)
-
-*Wandering Witch, episode 5. Both sides show the same 768×480 crop after upscaling from 1080p to 4K.* [Compare nine upscalers](https://ribeye0.github.io/AniMender/?lang=en)
-
-</details>
 
 <details>
 <summary>Validation and sustained Fast ×1 playback on a development build</summary>
