@@ -138,7 +138,7 @@ Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度�
 
 ### 三部作品的 540p 畫質與 4K 播放耗時
 
-這組測試另含《夜晚的水母不會游泳》。該作缺少 720p 串流，因此未列入上方的跨解析度測試。
+這組測試另含《夜晚的水母不會游泳》。[比較該作的九種 720p → 1440p 升頻畫面](https://ribeye0.github.io/AniMender/?lang=zh-TW&input=720&scene=7&left=anime4k_ul&right=quality)
 
 ![九種方法的 RGB PSNR 與 GPU 渲染耗時，越靠左上越好](assets/psnr.zh-TW.png)
 

@@ -138,7 +138,7 @@ We compared the output directly with the 1080p Blu-ray reference. Quality ×2 av
 
 ### Three titles · 540p image quality and 4K playback time
 
-This separate test includes *Jellyfish Can’t Swim in the Night*. We left it out of the comparison above because no matching 720p stream was available.
+The three-title test also includes *Jellyfish Can’t Swim in the Night*. [Compare its 720p → 1440p screenshots across all nine methods](https://ribeye0.github.io/AniMender/?lang=en&input=720&scene=7&left=anime4k_ul&right=quality)
 
 ![RGB PSNR versus GPU render time for nine methods. Higher and further left is better.](assets/psnr.png)
 

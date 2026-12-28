@@ -83,11 +83,11 @@ class ReadmeTests(unittest.TestCase):
                    "anime4k_ul", "ani4k", "anisd", "fast", "quality")
         folder = ROOT / "assets" / "compare"
         expected = {}
-        for height, count in ((360, 9), (540, 9), (720, 6), (1080, 9)):
+        for height in (360, 540, 720, 1080):
             prefix = "" if height == 1080 else f"{height}p-"
             size = (1536 * height // 1080, 864 * height // 1080)
             self.assertIn(f'data-input="{height}"', page)
-            for n in range(count):
+            for n in range(9):
                 for method in methods:
                     expected[f"{prefix}{n}-{method}.webp"] = size
                 expected[f"{prefix}{n}-locator.webp"] = (640, 360)

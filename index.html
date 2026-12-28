@@ -798,14 +798,8 @@
         background: transparent;
         border-radius: 7px;
       }
-      #streams button:hover:not(:disabled) { background: white; }
+      #streams button:hover { background: white; }
       #streams button[aria-pressed="true"] { background: var(--violet); color: white; }
-      .viewer-menu button:disabled { opacity: 0.53; cursor: not-allowed; }
-      #availability {
-        margin: -5px 0 14px;
-        font-size: 13px;
-        color: var(--sub);
-      }
       #stage { margin: 0 auto; }
       @media (max-width: 1160px) {
         .viewer-menu { display: grid; }
@@ -817,7 +811,6 @@
         #streams button { padding: 6px 1px; font-size: 12px; }
         #streams button span { display: block; }
         #streams button span:first-child { font-size: 11px; font-weight: 500; }
-        #availability { font-size: 12px; margin-bottom: 10px; }
       }
     </style>
   </head>
@@ -836,14 +829,13 @@
       </header>
       <div class="viewer-menu">
         <nav id="series"></nav>
-        <div id="streams" role="group" aria-describedby="availability">
+        <div id="streams" role="group">
           <button data-input="360"><span>360p → </span><span>720p</span></button>
           <button data-input="540"><span>540p → </span><span>1080p</span></button>
           <button data-input="720"><span>720p → </span><span>1440p</span></button>
           <button data-input="1080"><span>1080p → </span><span>4K</span></button>
         </div>
       </div>
-      <p id="availability" role="status" hidden></p>
       <div class="layout">
         <aside class="sidebar" id="scenes"></aside>
         <section>
@@ -1497,23 +1489,11 @@
       };
       // Crop coordinates use the 4K layout as a reference and cover 40% of each output dimension.
       const pixels = (n) => Math.round((n * input) / 1080);
-      const supports = (height, i) => height !== 720 || i < 6;
       function updateStreams() {
-        const titles = $("series").querySelectorAll("button");
-        for (const button of streamButtons) {
-          const h = Number(button.dataset.input);
-          button.disabled = !supports(h, scene);
-          pressed(button, input === h);
-        }
-        titles.forEach((button, i) => {
-          button.disabled = !supports(input, i * 3);
+        for (const button of streamButtons) pressed(button, input === Number(button.dataset.input));
+        $("series").querySelectorAll("button").forEach((button, i) => {
           pressed(button, Math.floor(scene / 3) === i);
         });
-        $("availability").hidden = scene < 6 && input !== 720;
-        $("availability").textContent = tr(
-          "《夜晚的水母不會游泳》缺少 720p 片源。可選擇 360p、540p 或 1080p。",
-          "No 720p stream is available for Jellyfish Can’t Swim in the Night. Choose 360p, 540p or 1080p.",
-        );
       }
       function saveViewer() {
         const url = new URL(location.href);
@@ -1527,7 +1507,6 @@
         history.replaceState(null, "", url);
       }
       function selectStream(h) {
-        if (!supports(h, scene)) return;
         input = h;
         if (h !== 1080) {
           resolution = String(h);
@@ -1653,10 +1632,8 @@
       for (const button of resolutionButtons) {
         button.onclick = () => {
           resolution = button.dataset.res;
-          if (supports(Number(resolution), scene)) {
-            input = Number(resolution);
-            choose(scene, false);
-          }
+          input = Number(resolution);
+          choose(scene, false);
           updateBenchmark();
         };
       }
@@ -1979,7 +1956,6 @@
         const bangs = preset === "bangs";
         if (!Object.hasOwn(models, params.get("left"))) a.value = "anime4k_ul";
         if (!Object.hasOwn(models, params.get("right"))) b.value = bangs ? "quality" : "fast";
-        if (!supports(input, 6)) input = 1080;
         choose(6);
         scale(2);
         // Keep the original hair-tips link centered on its previous crop.
@@ -1987,7 +1963,6 @@
         panY = (bangs ? 410 : 415) / 864;
         place();
       } else {
-        if (!supports(input, initial)) input = 1080;
         choose(initial);
         scale(0);
       }
