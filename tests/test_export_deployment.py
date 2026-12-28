@@ -80,7 +80,7 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sr_channels.optimize(raw, "Quality-x2")
         for bad in (
-            raw.replace(b"1.3 *", b"1.2 *"),
+            raw.replace(b"13 *", b"12 *"),
             export.shader(net).encode(),
             re.sub(rb"(?m)^([0-9a-f]{1000,})..$", rb"\1", raw),
         ):
@@ -189,11 +189,12 @@ class QualityTileTests(unittest.TestCase):
         code = (build_release.ROOT / "GLSL/AniMender-Quality-x2.glsl").read_text()
         self.assertIn(f"tile / 4, ivec2(HOOKED_size) / ivec2({LANES*2}, {ROWS*2})", code)
         self.assertIn("scalarPixel(origin + ivec2(0, r))", code)
-        for h in (360, 540, 720, 1080):
-            w = h * 16 // 9
+        for w, h in [(640, 360), (641, 361), (854, 480), (960, 540), (1280, 720),
+                     (720, 1280), (1920, 1080), (1920, 803), (2560, 1440)]:
+
             written = np.zeros((2*h, 2*w), dtype=np.uint8)
-            for y in range(2*h // ROWS):
-                for x in range(2*w // LANES):
+            for y in range((2*h + ROWS - 1) // ROWS):
+                for x in range((2*w + LANES - 1) // LANES):
                     if x//4 >= w//(LANES*2) or y//4 >= h//(ROWS*2):
                         written[y*ROWS:(y+1)*ROWS, x*LANES:(x+1)*LANES] += 1
                     else:

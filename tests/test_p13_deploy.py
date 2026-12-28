@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from animender.experiments.p13_speed import FPS, SHADERS, measure
-from animender.export import SR_WHEN
+from animender.sr_channels import RESTORE_WHEN, SR_WHEN
 
 
 class SpeedTest(unittest.TestCase):
@@ -82,12 +82,15 @@ class SpeedTest(unittest.TestCase):
             code = Path(f"GLSL/AniMender-{name}-x2.glsl").read_text()
             self.assertEqual(re.findall(r"^//!WHEN (.*)$", code, re.M), [SR_WHEN] * 8)
 
+        restore = Path("GLSL/AniMender-Fast-x1.glsl").read_text()
+        self.assertEqual(re.findall(r"^//!WHEN (.*)$", restore, re.M), [RESTORE_WHEN] * 8)
+
     def test_upscale_gate(self):
         # Evaluate the exported mpv condition, including the exact 1.3x boundary.
-        def enabled(w, h, src_w=1920, src_h=1080):
+        def enabled(w, h, src_w=1920, src_h=1080, gate=SR_WHEN):
             values = {"HOOKED.w": src_w, "HOOKED.h": src_h, "OUTPUT.w": w, "OUTPUT.h": h}
             stack = []
-            for token in SR_WHEN.split():
+            for token in gate.split():
                 if token == "!":
                     stack.append(not stack.pop())
                 elif token in ("=", "<", "*", "+"):
@@ -102,12 +105,16 @@ class SpeedTest(unittest.TestCase):
             self.assertTrue(enabled(w, h))
         for w, h in [(1920, 1080), (2495, 1404), (2496, 1403), (3440, 1390), (2400, 2160)]:
             self.assertFalse(enabled(w, h))
-        for w, h in [(640, 360), (960, 540), (1280, 720), (1920, 1080)]:
-            x, y = w * 13 // 10, h * 13 // 10
+        for w, h in [(480, 360), (641, 361), (854, 480), (720, 480), (960, 540),
+                     (1280, 720), (1280, 540), (1920, 1079), (1919, 1080), (1920, 1080),
+                     (720, 1280), (2560, 1440), (3840, 2160)]:
+            x, y = (w * 13 + 9) // 10, (h * 13 + 9) // 10
+            self.assertTrue(enabled(w, h, w, h, RESTORE_WHEN))
             self.assertTrue(enabled(x, y, w, h))
             self.assertFalse(enabled(x - 1, y, w, h))
             self.assertFalse(enabled(x, y - 1, w, h))
-        for w, h in [(854, 480), (1280, 540), (1920, 1079), (1919, 1080), (3840, 2160)]:
+        for w, h in [(320, 240), (640, 359), (1920, 300)]:
+            self.assertFalse(enabled(w, h, w, h, RESTORE_WHEN))
             self.assertFalse(enabled(3840, 2160, w, h))
 
     @unittest.skipUnless(shutil.which("lua"), "Lua not installed")
@@ -201,10 +208,11 @@ keys.F6();assert(live=="sr")
 resize(1920,1080);assert(live=="fast")
 resize(3840,2160);assert(live=="sr")
 tags("bt2020nc","bt709","bt2020");assert(live=="fast2")
-for _,h in ipairs({360,540,720,1080}) do
- local w=h*16/9
+for _,size in ipairs({{480,360},{641,361},{854,480},{960,540},{1024,768},
+                       {1280,720},{720,1280},{1920,800},{1920,1080},{2560,1440},{3840,2160}}) do
+ local w,h=size[1],size[2]
  meta.width,meta.height,v.w,v.h=w,h,w,h
- local x,y=w*13/10,h*13/10
+ local x,y=math.ceil(w*13/10),math.ceil(h*13/10)
  resize(x,y);load();assert(live=="fast2")
  keys.F6();assert(live=="sr")
  resize(x,y,1,0,0,0);assert(live=="fast")
@@ -213,8 +221,11 @@ for _,h in ipairs({360,540,720,1080}) do
  tags("bt2020nc","smpte2084","bt2020");blocked()
  tags("bt709","bt709","bt709");assert(live=="fast2")
 end
-meta.width,meta.height,v.w,v.h=854,480,854,480
-resize(3840,2160);load();blocked()
+meta.width,meta.height,v.w,v.h=640,359,640,359
+resize(3840,2160);load();assert(not live)
+v.w,v.h=854,480;props["video-out-params"]();assert(live=="fast2")
+v.h=359;props["video-out-params"]();assert(not live)
+v.w,v.h=3840,2160;props["video-out-params"]();assert(live=="fast")
 meta.width,meta.height,v.w,v.h=1920,1080,1920,1080
 -- Missing tags require explicit confirmation. Invalid tags cannot be overridden.
 tags("bt2020nc",nil,"bt2020");assert(not live)

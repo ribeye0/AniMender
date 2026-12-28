@@ -25,16 +25,16 @@ TARGETS = ("unrolled", "radv")
 # requires a new pixel and playback check on both tested drivers.
 EXPECTED = {
     "Fast-x1": {
-        "unrolled": "58523d4aa1e6fa8a14808be9156e5093232d64e8f7193b7013910e2b0dd983d2",
-        "radv": "ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"
+        "unrolled": "64a7818b660a0b7a99df19a41b2dc96a3a793cdc83f1bd13d23e203d89649592",
+        "radv": "b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"
     },
     "Fast-x2": {
-        "unrolled": "ee088ef5dac4928be3036bc56a1ec2c11447a6ff724c840e8841fe13bed3b64d",
-        "radv": "8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"
+        "unrolled": "4bc55ee420f197230fd5f2f35410c53f8d0dbf1ef88a5b2cbaf3a6d8d1673e91",
+        "radv": "5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
     },
     "Quality-x2": {
-        "unrolled": "cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5",
-        "radv": "e8fed084cc5135c82c4fa13c16ece1fe63893dd2d3656901a8a660f91f15cdd5"
+        "unrolled": "69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34",
+        "radv": "64e57eedd8ae29feca225ebc8afade27961c33ffbcb2f0b5c5dd2cc032b25da4"
     }
 }
 

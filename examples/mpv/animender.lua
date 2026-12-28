@@ -4,16 +4,19 @@ local utils = require "mp.utils"
 -- the original build so users can update Lua before replacing the GLSL.
 local approved = {
     fast = {name="Fast-x1",
-        ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="v1.0.1",
+        ["b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"]="v1.0.1",
+        ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="fixed-v1.0.1",
         ["bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b22b"]="legacy-aad9a21",
     },
     fast2 = {name="Fast-x2",
-        ["8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"]="v1.0.1",
+        ["5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"]="v1.0.1",
+        ["8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"]="fixed-v1.0.1",
         ["160fab8875af38ce628405020b97f96e1eb84585f867ad2b2bccc7d645ca0ee4"]="v1.0.0",
         ["8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"]="legacy-aad9a21",
     },
     sr = {name="Quality-x2",
-        ["cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5"]="v1.0.1",
+        ["69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34"]="v1.0.1",
+        ["cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5"]="fixed-v1.0.1",
         ["305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494"]="v1.0.0",
         ["e99c7c043efbe0e3dfba71d7f1fd8d4b6c0331d409a3190a399191641e4da2ec"]="legacy-aad9a21",
     },
@@ -33,7 +36,7 @@ local function verify_set()
         if not version then
             return nil, "Missing or unverified " .. file
         end
-        -- Fast x1 is byte-identical in v1.0.0 and v1.0.1. Resolve that
+        -- Fast x1 is byte-identical in v1.0.0 and the first v1.0.1 build. Resolve that
         -- shared file against the edition of the two upscalers below.
         if key == "fast" then
             restore = version
@@ -44,7 +47,7 @@ local function verify_set()
         end
         paths[key] = path
     end
-    if restore ~= edition and not (restore == "v1.0.1" and edition == "v1.0.0") then
+    if restore ~= edition and not (restore == "fixed-v1.0.1" and edition == "v1.0.0") then
         return nil, "Mixed AniMender shader sets"
     end
     return paths, edition
@@ -82,9 +85,16 @@ local supported = {
     },
 }
 
-local widths = {[360]=640, [540]=960, [720]=1280, [1080]=1920}
+-- Older bundles must retain the input restrictions baked into their GLSL.
 local function supported_size(w, h)
-    return w ~= nil and widths[h] == w and (edition == "v1.0.1" or h == 1080)
+    if type(w) ~= "number" or type(h) ~= "number" or w <= 0 or h < 360 then
+        return false
+    end
+    if edition == "v1.0.1" then return true end
+    if edition == "fixed-v1.0.1" then
+        return w*9 == h*16 and (h == 360 or h == 540 or h == 720 or h == 1080)
+    end
+    return w == 1920 and h == 1080
 end
 
 local function classify()
@@ -93,15 +103,15 @@ local function classify()
     local stream=mp.command_native({
         name="subprocess", playback_only=false, capture_stdout=true,
         args={"ffprobe","-v","error","-select_streams","v:0","-show_entries",
-              "stream=width,height,pix_fmt,color_space,color_primaries,color_transfer,sample_aspect_ratio:stream_side_data=side_data_type,rotation",
+              "stream=pix_fmt,color_space,color_primaries,color_transfer:stream_side_data=side_data_type,rotation",
               "-of","json","-i",path}
     })
     if not stream or stream.status~=0 then return "unsupported" end
     local doc=utils.parse_json(stream.stdout)
     local s=doc and doc.streams and doc.streams[1]
-    if not s or not supported_size(s.width, s.height) or
-       (s.pix_fmt~="yuv420p" and s.pix_fmt~="yuv420p10le") or
-       (valid(s.sample_aspect_ratio) and s.sample_aspect_ratio~="1:1") then
+    -- ffprobe describes the first picture. Check live dimensions in update()
+    -- so an adaptive stream can cross the minimum height in either direction.
+    if not s or (s.pix_fmt~="yuv420p" and s.pix_fmt~="yuv420p10le") then
         return "unsupported"
     end
     for _,d in ipairs(s.side_data_list or {}) do

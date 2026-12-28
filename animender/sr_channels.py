@@ -15,11 +15,11 @@ MODELS = {
     "Fast-x1": RESTORE_SHA256,
 }
 
-# Restrict the input to four 16:9 grids. Both output axes must reach 1.3x.
+# Use the same integer comparisons as mpv Auto, including the exact 1.3x boundary.
+RESTORE_WHEN = "HOOKED.h 360 < !"
 SR_WHEN = (
-    "HOOKED.w 9 * HOOKED.h 16 * = "
-    "HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * "
-    "OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *"
+    RESTORE_WHEN + " OUTPUT.w 10 * HOOKED.w 13 * < ! *"
+    " OUTPUT.h 10 * HOOKED.h 13 * < ! *"
 )
 _REFERENCE_WHEN = (
     b"HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *"
@@ -132,8 +132,8 @@ def optimize(source, model, *, compact=False):
 # removed. Geometry, padding, scale guards and output math remain locked.
 _TEMPLATES = {
     "Fast-x1": "66351eb56747864b27b4879b3ad4598cdfdad56d6a7b4fbb9611a8d7a810a001",
-    "Fast-x2": "c7aba308aa70853d6aaacdcab73c59782218966ea0ecab898be0594757f6a7a3",
-    "Quality-x2": "04c1f5ce19f88302d365ac29952b01ffac49c00677dc49901657ca5654611a92",
+    "Fast-x2": "0a498a91b90580ee533007172f8debe12a77f48890d5736499226363c30d1104",
+    "Quality-x2": "8a132ca7f4f69484ba2143e678ce94aab1a93293fed601216a8f627a84a1e4b3",
 }
 _PAYLOAD = re.compile(rb"(?m)^[0-9a-f]{1000,}$")
 
@@ -162,6 +162,8 @@ def from_ema(source, model, *, compact=True):
 
 def _emit(source, model, compact):
     header, *stages = source.decode("ascii").split("//!HOOK MAIN")
+    if model == "Fast-x1":
+        stages = ["\n//!WHEN " + RESTORE_WHEN + stage for stage in stages]
     for i in range(7):
         rows = 109 if i == 0 else 289
         pattern = rf"//!TEXTURE AMW{i}\n//!SIZE {rows} 8\n//!FORMAT rgba16hf\n//!FILTER NEAREST\n([0-9a-f]+)\n\n"

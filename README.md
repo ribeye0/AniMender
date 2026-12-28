@@ -1,8 +1,8 @@
 # AniMender
 
-**Real-time anime restoration and upscaling for mpv.** AniMender supports 360p, 540p, 720p and 1080p SDR video. Each model ships as a single GLSL shader with embedded weights. Playback requires no Python runtime.
+**Real-time anime restoration and upscaling for mpv.** AniMender works with SDR video at least 360 pixels tall, at any aspect ratio. Each model ships as a single GLSL shader with embedded weights. Playback requires no Python runtime.
 
-**[Download Fast ×2 · 500 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-v1.0.1-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
+**[Download Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-v1.0.1-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
 ![Close-up of the bangs in Jellyfish Can’t Swim in the Night. Top row, Bilinear and Anime4K UL. Bottom row, ArtCNN C4F32 and AniMender Quality ×2.](assets/bangs.png)
 
@@ -24,14 +24,19 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Quality-x2.glsl) | 2× | Prioritize fine detail when you have GPU headroom |
 | [Fast ×1](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x1.glsl) | 1× | Restore at native size and leave scaling to mpv |
 
-**Both ×2 models activate at 1.3× or more on each axis.** The threshold excludes black bars added by mpv. Below it, a manually loaded ×2 shader stays inactive and Auto uses Fast ×1.
+**Both ×2 models activate at 1.3× or more on each axis.** Multiply each input dimension by 1.3 and round up to a whole pixel. The threshold excludes black bars added by mpv. Below it, a manually loaded ×2 shader stays inactive and Auto uses Fast ×1.
 
-| SDR input | Minimum active picture | ×2 output |
+| Example SDR input | Minimum active picture | ×2 output |
 |---|---|---|
 | 640×360 | 832×468 | 1280×720 |
+| 854×480 | 1111×624 | 1708×960 |
 | 960×540 | 1248×702 | 1920×1080 |
 | 1280×720 | 1664×936 | 2560×1440 |
+| 1920×800 | 2496×1040 | 3840×1600 |
 | 1920×1080 | 2496×1404 | 3840×2160 |
+| 2560×1440 | 3328×1872 | 5120×2880 |
+
+Input sizes are detected during playback. At high resolutions, available GPU memory and texture size limits determine whether the shader can run.
 
 On a 1080p screen, 540p scales directly to 1080p. A 720p source scales to 1440p first, then mpv downsamples it with `dscale`. For displays larger than the model output, mpv enlarges it with `scale`. Manual loading replaces the shader list for the session.
 
@@ -44,7 +49,7 @@ On a 1080p screen, 540p scales directly to 1080p. A 720p source scales to 1440p 
 2. Append the `[animender-auto]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/mpv.conf) to your config and save [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/animender.lua) beside `mpv.conf`.
 3. Run `mpv --profile=animender-auto "video.mkv"`. Auto requires Lua-enabled mpv, `ffprobe` and `sha256sum`.
 
-Auto switches between Fast ×1 and Fast ×2 based on display size. It supports local SDR files at the four sizes above (8- or 10-bit 4:2:0) with complete color tags, including BT.601, BT.709, BT.2020 SDR and sRGB. Auto skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
+Auto switches between Fast ×1 and Fast ×2 based on display size. It supports local SDR files at least 360 pixels tall (8- or 10-bit 4:2:0) with complete color tags, including BT.601, BT.709, BT.2020 SDR and sRGB. Auto skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
 
 | [Key bindings](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/input.conf) | Action |
 |---|---|
@@ -62,7 +67,7 @@ The profiles preserve your scaling settings. A typical setup uses `scale=ewa_lan
 
 Close mpv and back up your files. For manual loading, replace only the shader you use. Auto checks all three shaders and disables itself if files are missing, modified or from different builds.
 
-- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/animender.lua) and the complete shader bundle, then restart mpv. With a complete v1.0.0 bundle, the new script supports 1080p only.
+- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/animender.lua) and the complete shader bundle, then restart mpv. Older shader bundles keep their original size limits.
 - **Roll back** — Restore all three shaders from your backup, then restore the matching `animender.lua`.
 - **Fullscreen stutter** — Add the `[animender-fullscreen]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/mpv.conf) and try `--profile=animender-auto,animender-fullscreen`. The window may stay large after exiting fullscreen.
 - **Vulkan cache** — On Linux, download [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/scripts/prime_shaders.py) and run `python3 prime_shaders.py ~/.config/mpv/shaders`. Two brief fullscreen black clips warm the cache and verify reuse. The ×2 size threshold still applies.
