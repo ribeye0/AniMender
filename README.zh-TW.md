@@ -8,7 +8,7 @@
 
 *《夜晚的水母不會游泳》第 4 集。* 同一幀從 1080p 升頻至 4K，將眉間的瀏海放大 2 倍，對照髮梢的尖角與斜線。
 
-**與 Quality ×2 拖曳比較** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=artcnn)
+**與 v1.0.1 Quality ×2 拖曳比較** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=artcnn)
 
 ## 快速開始
 
@@ -71,9 +71,48 @@ Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度�
 
 ## 效能與畫質
 
-v1.0.1 沿用 v1.0.0 的模型權重。下列數據保留各自的測試版本與解析度。新增的輸入尺寸已驗證可正常運作，尚未逐一重測效能。
+### 九種升頻方法比較 · v1.0.1
 
-### v1.0.0 播放效能
+![九種方法的 RGB PSNR 與 GPU 渲染耗時，越靠左上越好](assets/psnr.zh-TW.png)
+
+在三部動畫的 540p → 1080p 配對測試中，**Quality ×2** 的 RGB PSNR 比 ArtCNN C4F32 高 **0.991 dB**，比 Anime4K UL 高 **0.637 dB**。在 RX 9070 XT 播放 1080p → 4K 時，Quality ×2 的每幀 GPU 渲染耗時中位數為 **6.12 ms**，Fast ×2 為 **4.38 ms**。
+
+[對照 4K 畫面與數據](https://ribeye0.github.io/AniMender/?lang=zh-TW#benchmark)
+
+<details>
+<summary>完整數據、LPIPS 與測試設定</summary>
+
+| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **34.637** | **0.94868** | **0.08682** | 6.12 | 7.99 |
+| AniMender Fast ×2 | 34.558 | 0.94799 | 0.08725 | 4.38 | 5.75 |
+| AniSD i4 | 34.011 | 0.94218 | 0.09844 | 18.56 | 21.44 |
+| Anime4K UL | 34.000 | 0.94014 | 0.09709 | 7.39 | 9.32 |
+| ArtCNN C4F32 | 33.646 | 0.93489 | 0.09952 | 11.17 | 13.99 |
+| Ani4K v2 | 33.350 | 0.93660 | 0.11473 | 18.36 | 21.27 |
+| EWA LanczosSharp | 33.185 | 0.93156 | 0.12954 | 1.38 | 1.63 |
+| Bilinear | 32.611 | 0.92890 | 0.14245 | **0.42** | **0.55** |
+| NNEDI3 | 31.841 | 0.92596 | 0.11117 | 6.86 | 8.73 |
+
+![九種方法的 LPIPS 與 GPU 渲染耗時，越靠左上越好](assets/lpips.zh-TW.png)
+
+- **畫質**取自《魔女之旅》《契約之吻》《夜晚的水母不會游泳》各三集，共 569 組對齊的連續雙幀樣本。從 540p 串流擷取 96×96 區塊，拼成 1920×1080 影像後以 libplacebo 放大兩倍，再取每個區塊中央的 120×120 像素與 1080p 參考畫面比對。三部作品等權平均，LPIPS 使用 AlexNet。NNEDI3 在此設定下約有半像素偏移，保留原始輸出計分。
+- **耗時**取自九段 1080p 影片，輪替測試順序，每段暖機後取 36 幀，合併每種方法的 324 幀計算 P50、P95。計時涵蓋 mpv 全部 GPU 渲染階段，排除解碼、啟動與顯示。沒有原生 4K 參考畫面，圖中的畫質分數只代表 540p → 1080p。
+- **設定**採用 mpv 0.42.0、gpu-next、Vulkan（RADV）、`cscale=ewa_lanczos`。雙線性插值使用 `scale=bilinear`，其他方法使用 `scale=ewa_lanczossharp`。AniMender 使用 [v1.0.1 正式版](https://github.com/ribeye0/AniMender/releases/tag/v1.0.1) 的 GLSL 檔。
+
+</details>
+
+<details>
+<summary>《魔女之旅》· 雙線性插值與 Quality ×2</summary>
+
+![《魔女之旅》第 5 集，兩種方法升頻到 4K 後的相同區域](assets/ashen.png)
+
+*第 5 集，灰白髮絲與眼睫。兩邊都取自相同的 768×480 區域。* [比較九種方法](https://ribeye0.github.io/AniMender/?lang=zh-TW)
+
+</details>
+
+<details>
+<summary>v1.0.0 播放效能 · RX 9070 XT 與 RTX 5090</summary>
 
 每幀 GPU 渲染耗時，單位為毫秒（P50 / P95）。Fast ×1 維持 1080p，兩款 ×2 輸出 4K。
 
@@ -83,30 +122,6 @@ v1.0.1 沿用 v1.0.0 的模型權重。下列數據保留各自的測試版本�
 | RTX 5090 | 3.34 / 6.59 | 3.62 / 7.17 | 5.55 / 6.00 |
 
 測試環境為 Linux、mpv 0.42.0、gpu-next 與 Vulkan。每組測試四輪，暖機後各取 120 幀，共 480 幀。RX 9070 XT 使用動畫片段，RTX 5090 使用雲端虛擬桌面與合成影片，兩列不宜直接比較。首次編譯 Shader 的時間另計，空快取時可能比早期版本久。
-
-### 九種升頻方法比較
-
-![九種升頻方法的 PSNR 與 GPU 耗時，越靠左上越好](assets/psnr.zh-TW.png)
-
-在這組獨立的 RX 9070 XT 測試中，Fast ×2 每幀 **4.48 ms**，Quality ×2 每幀 **6.13 ms**，後者的 PSNR 高 **0.079 dB**。圖表使用 RADV 開發版。Fast ×2 與 v1.0.0 相同，Quality ×2 在 v1.0.0 保留權重並調整了迴圈寫法。
-
-<details>
-<summary>LPIPS、測試資料與渲染設定</summary>
-
-![九種升頻方法的 LPIPS 與 GPU 耗時，越靠左下越好](assets/lpips.zh-TW.png)
-
-- **畫質**　《魔女之旅》、《Engage Kiss》和《夜晚的水母不會游泳》各取三集，共 569 組配對影格。測試 540p → 1080p，三部作品等權平均。這些場景沒有原生 4K 參考影像。
-- **耗時**　測試 1080p → 4K，每種方法取九段影片，暖機後共 324 幀。Ani4K v2 和 NNEDI3 以相同設定另測。NNEDI3 約有半像素偏移，會影響 PSNR，評估時保留原始輸出。
-- **畫面對照**　Bilinear 使用 `scale=bilinear`，其餘方法使用 `scale=ewa_lanczossharp`，色度統一使用 `cscale=ewa_lanczos`。
-
-</details>
-
-<details>
-<summary>《魔女之旅》｜雙線性插值與 Quality ×2</summary>
-
-![《魔女之旅》第 5 集，雙線性插值與 AniMender Quality ×2 的 4K 局部對照](assets/ashen.png)
-
-*《魔女之旅》第 5 集，1080p → 4K，兩側各裁切相同位置的 768×480 區域。* [互動比較九種升頻方法](https://ribeye0.github.io/AniMender/?lang=zh-TW)
 
 </details>
 

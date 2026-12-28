@@ -26,8 +26,8 @@ DEMO_SHA256 = {
     "assets/fringe-4k-quality.png": "1cc9a9419a195a91bb05a485063c51b589611f1370a879bb4fac1e87692759cd",
     "assets/witch-4k-bilinear.png": "1fc02baef5377b4ebdebc99d6eec60c2b2d6ce58a020d972a799440df5afb160",
     "assets/witch-4k-quality.png": "ec14a40598fdaac10b11350479329950c79bbd937c79f4cf4fcf2a160f8e3f5d",
-    "assets/bangs.png": "ec64a2ff52278c9d17fea44f4237c45229cdcc2b75dbefcba9dcf63ddaabf261",
-    "assets/ashen.png": "156ef38e9ad0ff6256f770cc1b3e5d7638431766a588d0e56be79a786296ccc8",
+    "assets/bangs.png": "2dcedc2e5d66f772209c9da276fba1ea12b4ae8e8ee7a3d2b19fbc1cd1a909d3",
+    "assets/ashen.png": "be62c25a7ffc274947aee210e1b405115e21c69b3bdfe3b85156c25dd197842b",
     "assets/compare/0-ani4k.webp": "3e0ed5cf7c48d4eab8413ed8e38c2da2d4225ae381ac37f0258e062430436324",
     "assets/compare/0-anime4k_ul.webp": "2f61b4381caeafb24ea90d14fbc9e5a23a909d2787068d022d75ca905b247077",
     "assets/compare/0-anisd.webp": "3b6629fd9d8eeea1f286ed315a63ee033dbeb07f1d7e259fb04495a8cbb854cb",
@@ -118,10 +118,10 @@ DEMO_SHA256 = {
     "assets/compare/8-locator.webp": "287385fecd8a15f2f3d64c9e05d4cedaaa475085a326c9bf96010f89b916005e",
     "assets/compare/8-nnedi3.webp": "3e4535678c8660fd1592e53c35eff7fed0342ad8a60f3cea1da632b01eef3896",
     "assets/compare/8-quality.webp": "8de8c5a72f043d0783f99c84c81747664e7eb7d80fd1b79daef50825576ff93a",
-    "assets/lpips.png": "a4b5a3b5532f2974892666bf211fdcacbc364a4b22dc6bb642a6f2c87d88aaa7",
-    "assets/lpips.zh-TW.png": "df0dae4d66415a14607b2aec4db901dd0cd95df8822bc4f3e8cb23968145c64d",
-    "assets/psnr.png": "825da30c5ffa48a5d4affc8e6a00130e9bfd489080574f77c8bb21571394a226",
-    "assets/psnr.zh-TW.png": "a2b271d32d7bb42ba91f749135ebf247ef7fbdba9c3b021e0b8f8b3239a46287",
+    "assets/lpips.png": "e11355606f3248ac3e1222504f2d63a1bf4734cfcb605c68f58723c0955a35a7",
+    "assets/lpips.zh-TW.png": "2ea0b2f481df29912466646b59ded6c5471672a1e0d9c7bfb57bf33a9b1de9c6",
+    "assets/psnr.png": "a4c8d3a4e25a93dd8310201e09a92868e5a19a45935c059db8e27b94e0092a48",
+    "assets/psnr.zh-TW.png": "27d010105dd01f2badcc8bc7add7e30525560d41e52abb3784570b84d5165f9b",
 }
 
 

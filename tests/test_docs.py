@@ -54,7 +54,7 @@ class ReadmeTests(unittest.TestCase):
                 with Image.open(ROOT / path) as image:
                     self.assertEqual(image.size, size)
                     image.verify()
-            for label in ("569", "324", "4.48 ms", "6.13 ms", "0.079 dB", "RADV", "NNEDI3"):
+            for label in ("569", "324", "v1.0.1", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
                 self.assertIn(label, text)
 
     def test_bangs_comparison(self):
@@ -130,6 +130,31 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(playback(READMES[0]), playback(READMES[1]))
         self.assertEqual(len(data(READMES[0])), 7)
         self.assertEqual(data(READMES[0]), data(READMES[1]))
+
+    def test_cross_model_results(self):
+        page = (ROOT / "index.html").read_text()
+        self.assertIn("v1.0.1", page)
+        self.assertNotIn("earlier loop", page)
+        table = page.split("<tbody>")[1].split("</tbody>")[0]
+        rows = [re.findall(r"<t[hd][^>]*>([^<]*)</t[hd]>", row)
+                for row in table.replace("<strong>", "").replace("</strong>", "").splitlines()
+                if "<tr" in row]
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(len({r[0] for r in rows}), 9)
+        for _, psnr, ssim, lpips, p50, p95 in rows:
+            self.assertTrue(float(psnr) > 0 and 0 < float(ssim) <= 1)
+            self.assertTrue(float(lpips) >= 0 and 0 < float(p50) <= float(p95))
+        for text, suffix in zip(READMES, ("", ".zh-TW")):
+            for figure in ("lpips", "psnr"):
+                self.assertIn(f"](assets/{figure}{suffix}.png)", text)
+            self.assertIn("](assets/ashen.png)", text)
+            self.assertIn("v1.0.1", text)
+            self.assertIn("569", text)
+            self.assertIn("324", text)
+            comparison = [line.replace("**", "").strip("| ").split(" | ") for line in text.splitlines()
+                          if line.startswith("| ") and line.count("|") == 7
+                          and "dB" not in line and " / " not in line and "→" not in line]
+            self.assertEqual(comparison, rows)
 
     def test_ashen_panels_match_viewer(self):
         with Image.open(ROOT / "assets/ashen.png") as hero:
