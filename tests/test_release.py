@@ -53,7 +53,7 @@ class ReleaseTest(unittest.TestCase):
         for doc in ("README.md", "README.zh-TW.md"):
             text = (ROOT / doc).read_text()
             self.assertEqual(re.findall(r"\[animender\.lua\]\(([^)]+)\)", text), [url, url])
-            for label in ("1920×1080", "640×360", "960×540", "1280×720", "BT.601", "BT.2020 SDR", "PQ", "HLG", "Dolby Vision"):
+            for label in ("360p", "BT.601", "BT.2020 SDR", "PQ", "HLG", "Dolby Vision"):
                 self.assertIn(label, text)
 
     def test_deployed_profiles(self):

@@ -1,6 +1,6 @@
 # AniMender
 
-**Real-time anime restoration and upscaling for mpv.** AniMender works with SDR video at least 360 pixels tall, at any aspect ratio. Each model ships as a single GLSL shader with embedded weights. Playback requires no Python runtime.
+**Real-time anime restoration and upscaling for mpv.** AniMender supports any SDR resolution from 360p up, regardless of aspect ratio. Each model ships as a single GLSL shader with embedded weights. Playback requires no Python runtime.
 
 **[Download Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-v1.0.1-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
@@ -24,23 +24,9 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Quality-x2.glsl) | 2× | Prioritize fine detail when you have GPU headroom |
 | [Fast ×1](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x1.glsl) | 1× | Restore at native size and leave scaling to mpv |
 
-**Both ×2 models activate at 1.3× or more on each axis.** Multiply each input dimension by 1.3 and round up to a whole pixel. The threshold excludes black bars added by mpv. Below it, a manually loaded ×2 shader stays inactive and Auto uses Fast ×1.
+Fast ×2 and Quality ×2 activate when **both width and height reach at least 1.3×** the source dimensions, excluding black bars added by mpv. Below that threshold, Auto uses Fast ×1.
 
-| Example SDR input | Minimum active picture | ×2 output |
-|---|---|---|
-| 640×360 | 832×468 | 1280×720 |
-| 854×480 | 1111×624 | 1708×960 |
-| 960×540 | 1248×702 | 1920×1080 |
-| 1280×720 | 1664×936 | 2560×1440 |
-| 1920×800 | 2496×1040 | 3840×1600 |
-| 1920×1080 | 2496×1404 | 3840×2160 |
-| 2560×1440 | 3328×1872 | 5120×2880 |
-
-Input sizes are detected during playback. At high resolutions, available GPU memory and texture size limits determine whether the shader can run.
-
-On a 1080p screen, 540p scales directly to 1080p. A 720p source scales to 1440p first, then mpv downsamples it with `dscale`. For displays larger than the model output, mpv enlarges it with `scale`. Manual loading replaces the shader list for the session.
-
-**Color support** — AniMender was trained and evaluated primarily on BT.709 SDR anime. Other SDR sources can also work. Their image quality has not been fully evaluated. The models are not optimized for HDR. Skip HDR videos when loading shaders manually.
+**Color support** — AniMender was trained and evaluated primarily on BT.709 SDR anime. Other SDR sources can also work. Their image quality has not been fully evaluated. The models are not optimized for HDR. Manual loading replaces the current shader list. Skip HDR videos in this mode.
 
 <details>
 <summary>Linux installation and automatic switching</summary>

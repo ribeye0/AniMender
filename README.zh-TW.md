@@ -1,6 +1,6 @@
 # AniMender
 
-**AniMender 是一套用於 mpv 的即時動畫修復與升頻模型。** 支援高度至少 360 像素的 SDR 動畫，不限寬高比。每支 GLSL Shader 都內含模型權重，播放時無需安裝 Python。
+**AniMender 是一套用於 mpv 的即時動畫修復與升頻模型。** 支援 360p 以上的任意 SDR 解析度，不限寬高比。每支 GLSL Shader 都內含模型權重，播放時無需安裝 Python。
 
 **[下載 Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-v1.0.1-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
 
@@ -24,23 +24,9 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 | [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Quality-x2.glsl) | 2× | GPU 有餘裕時，優先保留細節 |
 | [Fast ×1](https://github.com/ribeye0/AniMender/releases/download/v1.0.1/AniMender-Fast-x1.glsl) | 1× | 原尺寸修復，後續縮放交給 mpv |
 
-**×2 啟用條件**　扣除 mpv 加上的黑邊後，寬、高都須放大至少 **1.3×**。將輸入寬、高各乘以 1.3，再分別無條件進位到整數像素。手動載入的 ×2 在門檻以下會跳過運算，Auto 則切換至 Fast ×1。
+扣除 mpv 加上的黑邊後，畫面**寬、高都放大至少 1.3×** 時，Fast ×2 和 Quality ×2 才會啟用。未達門檻時，Auto 會使用 Fast ×1。
 
-| SDR 片源範例 | 最小啟用尺寸 | ×2 輸出 |
-|---|---|---|
-| 640×360 | 832×468 | 1280×720 |
-| 854×480 | 1111×624 | 1708×960 |
-| 960×540 | 1248×702 | 1920×1080 |
-| 1280×720 | 1664×936 | 2560×1440 |
-| 1920×800 | 2496×1040 | 3840×1600 |
-| 1920×1080 | 2496×1404 | 3840×2160 |
-| 2560×1440 | 3328×1872 | 5120×2880 |
-
-播放時會動態判斷輸入尺寸。高解析度能否正常運作，取決於顯存容量與 GPU 的紋理尺寸上限。
-
-例如 540p 在 1080p 螢幕全螢幕播放時，模型直接輸出 1080p。720p 在同一螢幕播放時，模型先輸出 1440p，mpv 再用 `dscale` 縮小。顯示尺寸大於模型輸出時，mpv 用 `scale` 放大。手動載入會覆蓋本次播放的 Shader 清單。
-
-**色彩相容性**　AniMender 主要以 BT.709 SDR 動畫訓練及驗證。其他 SDR 片源也能使用，畫質尚未完整評估。模型未針對 HDR 最佳化，手動載入時請避開 HDR 影片。
+**色彩相容性**　AniMender 主要以 BT.709 SDR 動畫訓練及驗證。其他 SDR 片源也能使用，畫質尚未完整評估。手動載入會覆蓋本次播放的 Shader 清單，請避開 HDR 影片。
 
 <details>
 <summary>Linux 安裝與自動切換</summary>

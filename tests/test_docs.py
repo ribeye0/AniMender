@@ -27,7 +27,7 @@ class ReadmeTests(unittest.TestCase):
 
     def test_upscaling_requirements(self):
         for text in READMES:
-            for item in ("1920×1080", "1.3×", "2496×1404", "1440p", "`dscale`", "`scale`"):
+            for item in ("360p", "1.3×", "Fast ×2", "Quality ×2", "Fast ×1"):
                 self.assertIn(item, text)
 
     def test_comparison_settings(self):
@@ -138,8 +138,10 @@ class ReadmeTests(unittest.TestCase):
                     self.assertEqual(hero.crop((x, 73, x + 768, 553)).convert("RGB").tobytes(),
                                      region.crop((368, 144, 1136, 624)).tobytes())
 
-    def test_supported_resolutions(self):
-        for text in READMES:
-            for h in (360, 540, 720, 1080):
-                w = h * 16 // 9
-                self.assertIn(f"| {w}×{h} | {w*13//10}×{h*13//10} | {w*2}×{h*2} |", text)
+    def test_dynamic_resolution_summary(self):
+        for text, aspect, axes in zip(
+            READMES, ("aspect ratio", "不限寬高比"), ("width and height", "寬、高")
+        ):
+            self.assertIn(aspect, text)
+            self.assertIn(axes, next(line for line in text.splitlines() if "1.3×" in line))
+            self.assertNotRegex(text, r"(?m)^\| \d+×\d+ \| \d+×\d+ \| \d+×\d+ \|")
