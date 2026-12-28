@@ -152,9 +152,9 @@ mp={
 }
 dofile("examples/mpv/animender.lua")
 local function load() events["start-file"]();events["file-loaded"]() end
-load();assert(not live)
-keys.F6();assert(not live)
-keys.F7();assert(live=="sr")
+load();assert(live=="fast2")
+assert(keys.F7==nil)
+keys.F6();assert(live=="sr")
 keys.F6();assert(live=="fast2")
 keys.F8();assert(live=="fast")
 keys.F8();assert(live=="fast2")
@@ -181,8 +181,8 @@ keys.F8();resize(2560,1440);assert(live=="fast")
 keys.F8();assert(live=="fast2")
 keys.F9();resize(2496,1404);assert(not live)
 keys.F9();assert(live=="fast2")
-load();assert(not live)
-meta.color_transfer="smpte2084";load();keys.F7();keys.F6();assert(not live)
+load();assert(live=="fast2")
+meta.color_transfer="smpte2084";load();keys.F6();assert(not live)
 meta.color_transfer="bt709";meta.color_space="bt709";meta.color_primaries="bt709"
 load();assert(live=="fast2")
 live="external";keys.F6();assert(live=="external")
@@ -196,7 +196,7 @@ local function tags(matrix, transfer, primaries)
 end
 local function blocked()
  assert(not live)
- for _,key in ipairs({"F7","F6","F8","F9","F9"}) do keys[key]();assert(not live) end
+ for _,key in ipairs({"F6","F8","F9","F9"}) do keys[key]();assert(not live) end
 end
 -- SDR transfers remain valid with SD matrices and wide-gamut primaries.
 tags("smpte170m","smpte170m","smpte170m");assert(live=="fast2")
@@ -227,10 +227,13 @@ v.w,v.h=854,480;props["video-out-params"]();assert(live=="fast2")
 v.h=359;props["video-out-params"]();assert(not live)
 v.w,v.h=3840,2160;props["video-out-params"]();assert(live=="fast")
 meta.width,meta.height,v.w,v.h=1920,1080,1920,1080
--- Missing tags require explicit confirmation. Invalid tags cannot be overridden.
-tags("bt2020nc",nil,"bt2020");assert(not live)
-keys.F7();assert(live=="fast2")
-load();assert(not live)
+-- Unspecified fields default to SDR without bypassing any explicit signal.
+tags(nil,nil,nil);assert(live=="fast2")
+tags("bt2020nc",nil,"bt2020");assert(live=="fast2")
+tags("unknown","unspecified","");assert(live=="fast2")
+tags("bt709",nil,nil);assert(live=="fast2")
+tags(nil,"arib-std-b67",nil);blocked()
+tags(nil,"log100",nil);blocked()
 tags("bt2020nc","smpte2084","bt2020");blocked()
 tags("bt2020nc","arib-std-b67","bt2020");blocked()
 tags(nil,"smpte2084",nil);blocked()
@@ -241,6 +244,7 @@ for _,name in ipairs({"DOVI configuration record","Dolby Vision metadata","HDR10
                       "Mastering display metadata","Content light level metadata"}) do
  meta.side_data_list={{side_data_type=name}}
  tags("bt2020nc","bt2020-10","bt2020");blocked()
+ tags(nil,nil,nil);blocked()
 end
 meta.side_data_list=nil
 -- Runtime HDR indicators must win even when ffprobe reports SDR.
@@ -256,7 +260,9 @@ for field,value in pairs({["sig-peak"]=4.9,["max-cll"]=1000,["max-fall"]=400}) d
 end
 decoded.gamma="pq"
 tags(nil,nil,nil);blocked()
-decoded.gamma="bt.1886";props["video-params"]();assert(not live)
+decoded.gamma="bt.1886";load();assert(live=="fast2")
+v.gamma="hlg";props["video-out-params"]();assert(not live)
+v.gamma="bt.1886";props["video-out-params"]();assert(live=="fast2")
 
 """,
         )

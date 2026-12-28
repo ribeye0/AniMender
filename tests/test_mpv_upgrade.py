@@ -24,7 +24,7 @@ class AutoTests(unittest.TestCase):
         driver = """
 package.preload["mp.utils"] = function() return {} end
 local function check(valid, hashes)
-    local registered, warned = 0, false
+    local registered, warned = {}, false
     mp = {
         find_config_file=function(path)
             local model = path:match("AniMender%-(.-)%.glsl")
@@ -34,11 +34,16 @@ local function check(valid, hashes)
         msg={info=function() end, warn=function() warned=true end},
         register_event=function() end,
         observe_property=function() end,
-        add_key_binding=function() registered=registered+1 end
+        add_key_binding=function(key) registered[key]=true end
     }
     dofile("examples/mpv/animender.lua")
     assert(warned == (not valid))
-    assert(registered == (valid and 4 or 0))
+    if valid then
+        assert(registered.F6 and registered.F8 and registered.F9)
+        assert(not registered.F7)
+    else
+        assert(next(registered) == nil)
+    end
 end
 """
         for choice in product(range(3), repeat=3):

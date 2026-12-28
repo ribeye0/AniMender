@@ -49,12 +49,11 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/mpv.conf) 的 `[animender-auto]` 段落附加到自己的 `mpv.conf`，把 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/animender.lua) 放在同一目錄。
 3. 執行 `mpv --profile=animender-auto "video.mkv"`。需安裝支援 Lua 的 mpv、`ffprobe` 和 `sha256sum`。
 
-Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度至少 360 像素且色彩標記完整的本機 SDR 影片（8 或 10 位元、4:2:0），包括 BT.601、BT.709、BT.2020 SDR 和 sRGB。偵測到 HDR（如 PQ、HLG 或 Dolby Vision）或已有其他 Shader 時，Auto 不會介入。
+Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度至少 360 像素的本機 SDR 影片（8 或 10 位元、4:2:0），包括 BT.601、BT.709、BT.2020 SDR 和 sRGB。色彩標記缺漏時，Auto 預設按 SDR 處理。偵測到 HDR（如 PQ、HLG 或 Dolby Vision）或已有其他 Shader 時，Auto 不會介入。
 
 | [快捷鍵](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/input.conf) | 功能 |
 |---|---|
 | F6 | 切換 Quality ×2 |
-| F7 | 色彩標記不完整時，僅在確定影片為 SDR 後按下。換檔即重設，無法略過 HDR 保護 |
 | F8 | 切換至 Fast ×1 或恢復自動選擇 |
 | F9 | 暫停或恢復處理 |
 

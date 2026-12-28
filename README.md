@@ -49,12 +49,11 @@ On a 1080p screen, 540p scales directly to 1080p. A 720p source scales to 1440p 
 2. Append the `[animender-auto]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/mpv.conf) to your config and save [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/animender.lua) beside `mpv.conf`.
 3. Run `mpv --profile=animender-auto "video.mkv"`. Auto requires Lua-enabled mpv, `ffprobe` and `sha256sum`.
 
-Auto switches between Fast ×1 and Fast ×2 based on display size. It supports local SDR files at least 360 pixels tall (8- or 10-bit 4:2:0) with complete color tags, including BT.601, BT.709, BT.2020 SDR and sRGB. Auto skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
+Auto switches between Fast ×1 and Fast ×2 based on display size. It supports local SDR files at least 360 pixels tall (8- or 10-bit 4:2:0), including BT.601, BT.709, BT.2020 SDR and sRGB. Auto assumes SDR when color tags are missing or incomplete. It skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
 
 | [Key bindings](https://raw.githubusercontent.com/ribeye0/AniMender/v1.0.1/examples/mpv/input.conf) | Action |
 |---|---|
 | F6 | Toggle Quality ×2 |
-| F7 | Confirm SDR when color tags are missing or incomplete. Use only if you know the file is SDR. Resets per file and cannot override HDR protection |
 | F8 | Toggle between Fast ×1 and automatic selection |
 | F9 | Toggle bypass |
 
