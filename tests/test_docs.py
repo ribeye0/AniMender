@@ -1,5 +1,6 @@
 """Check the user-facing commands and comparison images in both READMEs."""
 
+import json
 import re
 import shlex
 import unittest
@@ -135,7 +136,7 @@ class ReadmeTests(unittest.TestCase):
         page = (ROOT / "index.html").read_text()
         self.assertIn("v1.0.1", page)
         self.assertNotIn("earlier loop", page)
-        table = page.split("<tbody>")[1].split("</tbody>")[0]
+        table = page.split('<details id="playback">')[1].split("<tbody>")[1].split("</tbody>")[0]
         rows = [re.findall(r"<t[hd][^>]*>([^<]*)</t[hd]>", row)
                 for row in table.replace("<strong>", "").replace("</strong>", "").splitlines()
                 if "<tr" in row]
@@ -151,10 +152,45 @@ class ReadmeTests(unittest.TestCase):
             self.assertIn("v1.0.1", text)
             self.assertIn("569", text)
             self.assertIn("324", text)
+            text = text.split("#playback)")[1]
             comparison = [line.replace("**", "").strip("| ").split(" | ") for line in text.splitlines()
                           if line.startswith("| ") and line.count("|") == 7
                           and "dB" not in line and " / " not in line and "→" not in line]
             self.assertEqual(comparison, rows)
+
+    def test_resolution_benchmarks(self):
+        page = (ROOT / "index.html").read_text()
+        scores = json.loads(page.split('id="benchmarkData">')[1].split("</script>")[0])
+        models = dict(re.findall(r'^        (\w+): "([^"]+)",$', page.split("const models = {")[1]
+                                 .split("};")[0], re.M))
+        self.assertEqual(len(models), 9)
+        self.assertEqual(len(scores), 9)
+        self.assertEqual((scores["all"]["pairs"], scores["all"]["frames"]), (344, 216))
+        for title in ("witch", "kiss"):
+            episodes = [v for key, v in scores.items() if key.startswith(title + "-")]
+            self.assertEqual(len(episodes), 3)
+            for field in ("pairs", "frames"):
+                self.assertEqual(sum(e[field] for e in episodes), scores[title][field])
+        for height in ("360", "540", "720"):
+            self.assertIn(f'data-res="{height}"', page)
+            for scope in scores.values():
+                self.assertEqual(set(scope[height]), set(models))
+                for psnr, ssim, lpips, p50, p95 in scope[height].values():
+                    self.assertTrue(psnr > 0 and 0 < ssim <= 1)
+                    self.assertTrue(lpips >= 0 and 0 < p50 <= p95)
+            scores_at_size = scores["all"][height]
+            expected = []
+            for key, values in sorted(scores_at_size.items(), key=lambda item: -item[1][0]):
+                for i in range(3):
+                    mean = (scores["witch"][height][key][i] + scores["kiss"][height][key][i]) / 2
+                    self.assertAlmostEqual(values[i], mean)
+                expected.append([models[key]] + [f"{v:.{n}f}" for v, n in zip(values, (3, 5, 5, 3, 3))])
+            for lang, text in zip(("en", "zh-TW"), READMES):
+                section = text.split(f"<summary>{height}p → {2 * int(height)}p")[1].split("</details>")[0]
+                self.assertIn(f"?lang={lang}&res={height}#benchmark", section)
+                actual = [line.strip("| ").replace("**", "").split(" | ")
+                          for line in section.splitlines() if line.startswith("| ")][1:]
+                self.assertEqual(actual, expected)
 
     def test_ashen_panels_match_viewer(self):
         with Image.open(ROOT / "assets/ashen.png") as hero:

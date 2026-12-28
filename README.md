@@ -71,13 +71,80 @@ The exporter folds each EdgeRepConv block into one convolution. Inference takes 
 
 ## Benchmarks
 
-### Nine upscalers · v1.0.1
+### Nine upscalers by resolution · v1.0.1
+
+**Quality ×2** led all three tests in average PSNR, SSIM and LPIPS. **Fast ×2** trailed by just 0.06–0.08 dB in PSNR and had a lower median GPU render time on the RX 9070 XT at every resolution.
+
+[Compare by resolution, title and episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
+
+Of 379 frame pairs from three episodes each of *Wandering Witch* and *Engage Kiss*, 344 passed alignment checks at all three resolutions. Each title carries equal weight. P50 and P95 cover 216 warm frames per method at each resolution. Compare methods within a resolution because the reference processing differs.
+
+<details>
+<summary>360p → 720p</summary>
+
+We downscaled the 1080p Blu-ray reference to 720p with Lanczos3. Quality ×2 beat Anime4K UL in four of six episodes, with an overall PSNR lead of 0.356 dB. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=360#benchmark)
+
+| Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **32.555** | **0.92766** | **0.09620** | 0.854 | 1.155 |
+| AniMender Fast ×2 | 32.487 | 0.92684 | 0.09676 | 0.654 | 0.913 |
+| Anime4K UL | 32.199 | 0.91901 | 0.10270 | 0.941 | 1.258 |
+| AniSD i4 | 32.004 | 0.91939 | 0.10758 | 2.466 | 3.286 |
+| ArtCNN C4F32 | 31.854 | 0.91214 | 0.10778 | 1.591 | 2.178 |
+| Ani4K v2 | 31.451 | 0.91202 | 0.12918 | 2.484 | 3.289 |
+| EWA LanczosSharp | 31.334 | 0.90656 | 0.14504 | 0.184 | 0.196 |
+| Bilinear | 30.893 | 0.90425 | 0.16144 | **0.052** | **0.070** |
+| NNEDI3 | 30.348 | 0.90156 | 0.12410 | 0.803 | 1.065 |
+
+</details>
+
+<details>
+<summary>540p → 1080p</summary>
+
+We compared the output directly with the 1080p Blu-ray reference. Quality ×2 averaged 1.050 dB above ArtCNN C4F32. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
+
+| Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **35.273** | **0.94834** | **0.09198** | 1.745 | 2.251 |
+| AniMender Fast ×2 | 35.197 | 0.94777 | 0.09253 | 1.605 | 1.692 |
+| AniSD i4 | 34.575 | 0.94194 | 0.10405 | 5.202 | 6.802 |
+| Anime4K UL | 34.501 | 0.93955 | 0.10423 | 1.844 | 2.449 |
+| ArtCNN C4F32 | 34.223 | 0.93495 | 0.10504 | 3.716 | 4.138 |
+| Ani4K v2 | 34.094 | 0.93758 | 0.11789 | 5.266 | 6.995 |
+| EWA LanczosSharp | 33.922 | 0.93289 | 0.13150 | 0.293 | 0.390 |
+| Bilinear | 33.379 | 0.93053 | 0.14528 | **0.120** | **0.139** |
+| NNEDI3 | 32.654 | 0.92783 | 0.11595 | 1.751 | 2.600 |
+
+</details>
+
+<details>
+<summary>720p → 1440p · proxy evaluation</summary>
+
+**Proxy evaluation.** We downscaled the 1440p output to 1080p with Lanczos3 for comparison with the Blu-ray. Without a native 1440p reference, we cannot verify detail beyond 1080p. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=720#benchmark)
+
+| Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **38.925** | **0.96660** | **0.05615** | 3.409 | 3.854 |
+| AniMender Fast ×2 | 38.867 | 0.96637 | 0.05633 | 2.598 | 2.733 |
+| Anime4K UL | 38.086 | 0.96069 | 0.06271 | 3.932 | 4.272 |
+| AniSD i4 | 38.059 | 0.96176 | 0.06199 | 8.597 | 10.894 |
+| Ani4K v2 | 37.878 | 0.96052 | 0.06480 | 8.808 | 10.741 |
+| ArtCNN C4F32 | 37.803 | 0.95818 | 0.05969 | 5.236 | 6.884 |
+| EWA LanczosSharp | 37.624 | 0.95751 | 0.06795 | 0.496 | 0.703 |
+| Bilinear | 36.834 | 0.95569 | 0.08346 | **0.205** | **0.259** |
+| NNEDI3 | 35.426 | 0.95198 | 0.06416 | 3.808 | 4.280 |
+
+</details>
+
+### Three titles · 540p image quality and 4K playback time
+
+This separate test includes *Jellyfish Can’t Swim in the Night*. We left it out of the comparison above because no matching 720p stream was available.
 
 ![RGB PSNR versus GPU render time for nine methods. Higher and further left is better.](assets/psnr.png)
 
 Across three titles at 540p → 1080p, **Quality ×2** scored **0.991 dB** higher in RGB PSNR than ArtCNN C4F32 and **0.637 dB** higher than Anime4K UL. At 1080p → 4K on the RX 9070 XT, its median GPU render time was **6.12 ms** per frame. Fast ×2 took **4.38 ms**.
 
-[Compare 4K crops and results](https://ribeye0.github.io/AniMender/?lang=en#benchmark)
+[Compare 4K crops and results](https://ribeye0.github.io/AniMender/?lang=en#playback)
 
 <details>
 <summary>All nine methods and test settings</summary>

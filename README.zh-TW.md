@@ -71,13 +71,80 @@ Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度�
 
 ## 效能與畫質
 
-### 九種升頻方法比較 · v1.0.1
+### 跨解析度實測 · v1.0.1
+
+三組測試中，**Quality ×2** 的平均 PSNR、SSIM 和 LPIPS 都在九種方法中排名第一。**Fast ×2** 的 PSNR 只差 0.06–0.08 dB，在 RX 9070 XT 上的每幀 GPU 渲染耗時中位數也都較低。
+
+[依解析度、作品與集數查看結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=540#benchmark)
+
+《魔女之旅》和《契約之吻》各三集，379 組連續雙幀中有 344 組通過三個解析度的對齊檢查。兩部作品等權平均。每種方法、每個解析度各計時 216 幀。P50 和 P95 為暖機後的每幀 GPU 渲染耗時。各組參考畫面的處理方式不同，請在同一解析度內比較。
+
+<details>
+<summary>360p → 720p</summary>
+
+以 Lanczos3 將 1080p BD 縮至 720p 作為參考。Quality ×2 的平均 PSNR 比 Anime4K UL 高 0.356 dB，六集中有四集領先。 [查看逐集結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=360#benchmark)
+
+| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **32.555** | **0.92766** | **0.09620** | 0.854 | 1.155 |
+| AniMender Fast ×2 | 32.487 | 0.92684 | 0.09676 | 0.654 | 0.913 |
+| Anime4K UL | 32.199 | 0.91901 | 0.10270 | 0.941 | 1.258 |
+| AniSD i4 | 32.004 | 0.91939 | 0.10758 | 2.466 | 3.286 |
+| ArtCNN C4F32 | 31.854 | 0.91214 | 0.10778 | 1.591 | 2.178 |
+| Ani4K v2 | 31.451 | 0.91202 | 0.12918 | 2.484 | 3.289 |
+| EWA LanczosSharp | 31.334 | 0.90656 | 0.14504 | 0.184 | 0.196 |
+| Bilinear | 30.893 | 0.90425 | 0.16144 | **0.052** | **0.070** |
+| NNEDI3 | 30.348 | 0.90156 | 0.12410 | 0.803 | 1.065 |
+
+</details>
+
+<details>
+<summary>540p → 1080p</summary>
+
+直接與 1080p BD 比對。Quality ×2 的平均 PSNR 比 ArtCNN C4F32 高 1.050 dB。 [查看逐集結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=540#benchmark)
+
+| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **35.273** | **0.94834** | **0.09198** | 1.745 | 2.251 |
+| AniMender Fast ×2 | 35.197 | 0.94777 | 0.09253 | 1.605 | 1.692 |
+| AniSD i4 | 34.575 | 0.94194 | 0.10405 | 5.202 | 6.802 |
+| Anime4K UL | 34.501 | 0.93955 | 0.10423 | 1.844 | 2.449 |
+| ArtCNN C4F32 | 34.223 | 0.93495 | 0.10504 | 3.716 | 4.138 |
+| Ani4K v2 | 34.094 | 0.93758 | 0.11789 | 5.266 | 6.995 |
+| EWA LanczosSharp | 33.922 | 0.93289 | 0.13150 | 0.293 | 0.390 |
+| Bilinear | 33.379 | 0.93053 | 0.14528 | **0.120** | **0.139** |
+| NNEDI3 | 32.654 | 0.92783 | 0.11595 | 1.751 | 2.600 |
+
+</details>
+
+<details>
+<summary>720p → 1440p · 代理評估</summary>
+
+以 Lanczos3 將 1440p 輸出縮回 1080p 與 BD 比對。沒有原生 1440p 參考畫面，無法驗證超過 1080p 的細節。 [查看逐集結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=720#benchmark)
+
+| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+|---|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | **38.925** | **0.96660** | **0.05615** | 3.409 | 3.854 |
+| AniMender Fast ×2 | 38.867 | 0.96637 | 0.05633 | 2.598 | 2.733 |
+| Anime4K UL | 38.086 | 0.96069 | 0.06271 | 3.932 | 4.272 |
+| AniSD i4 | 38.059 | 0.96176 | 0.06199 | 8.597 | 10.894 |
+| Ani4K v2 | 37.878 | 0.96052 | 0.06480 | 8.808 | 10.741 |
+| ArtCNN C4F32 | 37.803 | 0.95818 | 0.05969 | 5.236 | 6.884 |
+| EWA LanczosSharp | 37.624 | 0.95751 | 0.06795 | 0.496 | 0.703 |
+| Bilinear | 36.834 | 0.95569 | 0.08346 | **0.205** | **0.259** |
+| NNEDI3 | 35.426 | 0.95198 | 0.06416 | 3.808 | 4.280 |
+
+</details>
+
+### 三部作品的 540p 畫質與 4K 播放耗時
+
+這組測試另含《夜晚的水母不會游泳》。該作缺少 720p 串流，因此未列入上方的跨解析度測試。
 
 ![九種方法的 RGB PSNR 與 GPU 渲染耗時，越靠左上越好](assets/psnr.zh-TW.png)
 
 在三部動畫的 540p → 1080p 配對測試中，**Quality ×2** 的 RGB PSNR 比 ArtCNN C4F32 高 **0.991 dB**，比 Anime4K UL 高 **0.637 dB**。在 RX 9070 XT 播放 1080p → 4K 時，Quality ×2 的每幀 GPU 渲染耗時中位數為 **6.12 ms**，Fast ×2 為 **4.38 ms**。
 
-[對照 4K 畫面與數據](https://ribeye0.github.io/AniMender/?lang=zh-TW#benchmark)
+[對照 4K 畫面與數據](https://ribeye0.github.io/AniMender/?lang=zh-TW#playback)
 
 <details>
 <summary>完整數據、LPIPS 與測試設定</summary>
