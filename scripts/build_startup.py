@@ -29,12 +29,12 @@ EXPECTED = {
         "radv": "ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"
     },
     "Fast-x2": {
-        "unrolled": "d80fca97cae958c134113ba307862159b665f18d79f176c24a2ee98793eddae3",
-        "radv": "160fab8875af38ce628405020b97f96e1eb84585f867ad2b2bccc7d645ca0ee4"
+        "unrolled": "ee088ef5dac4928be3036bc56a1ec2c11447a6ff724c840e8841fe13bed3b64d",
+        "radv": "8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"
     },
     "Quality-x2": {
-        "unrolled": "305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494",
-        "radv": "3fa6ed14d04a6d260a1eef4c45544535a682d71b1f27877dbd42adfab1f0a2e1"
+        "unrolled": "cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5",
+        "radv": "e8fed084cc5135c82c4fa13c16ece1fe63893dd2d3656901a8a660f91f15cdd5"
     }
 }
 

@@ -15,6 +15,16 @@ MODELS = {
     "Fast-x1": RESTORE_SHA256,
 }
 
+# Restrict the input to four 16:9 grids. Both output axes must reach 1.3x.
+SR_WHEN = (
+    "HOOKED.w 9 * HOOKED.h 16 * = "
+    "HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * "
+    "OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *"
+)
+_REFERENCE_WHEN = (
+    b"HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *"
+)
+
 GROUPS = 8
 TILE = (8, 8)
 
@@ -39,7 +49,7 @@ def buffer(index, rows, raw):
 def _stem_fetch(xy, restore):
     if restore:
         return f"texelFetch(HOOKED_raw, min({xy}, ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul"
-    return f"clamp(texelFetch(HOOKED_raw, clamp({xy} - 16, ivec2(0), ivec2(1919, 1079)), 0).rgb * HOOKED_mul, 0.0, 1.0)"
+    return f"clamp(texelFetch(HOOKED_raw, clamp({xy} - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0)"
 
 
 def _compact_tap(index, restore):
@@ -72,7 +82,7 @@ def convolution(index, restore, *, compact=False):
         "    ivec2 p = ivec2(gl_GlobalInvocationID.xy);",
         "    ivec2 size = (ivec2(HOOKED_size) + 1) / 2;"
         if restore
-        else "    const ivec2 size = ivec2(976, 556);",
+        else "    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);",
         "    if (any(greaterThanEqual(p, size))) return;",
     ]
     for j in range(GROUPS):
@@ -122,14 +132,17 @@ def optimize(source, model, *, compact=False):
 # removed. Geometry, padding, scale guards and output math remain locked.
 _TEMPLATES = {
     "Fast-x1": "66351eb56747864b27b4879b3ad4598cdfdad56d6a7b4fbb9611a8d7a810a001",
-    "Fast-x2": "c07bf883d6a9ac7578483f7e7ec7304df1922fbd405a23f5cbec4d8370a7a7e8",
-    "Quality-x2": "f03d645470ef869a225b8235d75a1155fc068a9c983123f00d36b34e119d80bc",
+    "Fast-x2": "c7aba308aa70853d6aaacdcab73c59782218966ea0ecab898be0594757f6a7a3",
+    "Quality-x2": "04c1f5ce19f88302d365ac29952b01ffac49c00677dc49901657ca5654611a92",
 }
 _PAYLOAD = re.compile(rb"(?m)^[0-9a-f]{1000,}$")
 
 
 def from_ema(source, model, *, compact=True):
     """Specialize a freshly emitted reference shader without stock weights."""
+    # Migrate the authenticated legacy template before checking the current layout.
+    if model != "Fast-x1" and hashlib.sha256(source).hexdigest() == MODELS.get(model):
+        source = source.replace(_REFERENCE_WHEN, SR_WHEN.encode("ascii"))
     layout = _PAYLOAD.sub(b"", source)
     if hashlib.sha256(layout).hexdigest() != _TEMPLATES.get(model):
         raise ValueError("Unexpected EMA shader template")

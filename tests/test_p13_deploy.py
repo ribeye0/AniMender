@@ -90,11 +90,11 @@ class SpeedTest(unittest.TestCase):
             for token in SR_WHEN.split():
                 if token == "!":
                     stack.append(not stack.pop())
-                elif token in ("=", "<", "*"):
+                elif token in ("=", "<", "*", "+"):
                     b, a = stack.pop(), stack.pop()
-                    stack.append({"=": a == b, "<": a < b, "*": a * b}[token])
+                    stack.append({"=": a == b, "<": a < b, "*": a * b, "+": a + b}[token])
                 else:
-                    stack.append(values[token] if token in values else int(token))
+                    stack.append(values[token] if token in values else float(token))
             self.assertEqual(len(stack), 1)
             return bool(stack[0])
 
@@ -102,7 +102,12 @@ class SpeedTest(unittest.TestCase):
             self.assertTrue(enabled(w, h))
         for w, h in [(1920, 1080), (2495, 1404), (2496, 1403), (3440, 1390), (2400, 2160)]:
             self.assertFalse(enabled(w, h))
-        for w, h in [(1280, 720), (1920, 1079), (1919, 1080), (3840, 2160)]:
+        for w, h in [(640, 360), (960, 540), (1280, 720), (1920, 1080)]:
+            x, y = w * 13 // 10, h * 13 // 10
+            self.assertTrue(enabled(x, y, w, h))
+            self.assertFalse(enabled(x - 1, y, w, h))
+            self.assertFalse(enabled(x, y - 1, w, h))
+        for w, h in [(854, 480), (1280, 540), (1920, 1079), (1919, 1080), (3840, 2160)]:
             self.assertFalse(enabled(3840, 2160, w, h))
 
     @unittest.skipUnless(shutil.which("lua"), "Lua not installed")
@@ -196,6 +201,21 @@ keys.F6();assert(live=="sr")
 resize(1920,1080);assert(live=="fast")
 resize(3840,2160);assert(live=="sr")
 tags("bt2020nc","bt709","bt2020");assert(live=="fast2")
+for _,h in ipairs({360,540,720,1080}) do
+ local w=h*16/9
+ meta.width,meta.height,v.w,v.h=w,h,w,h
+ local x,y=w*13/10,h*13/10
+ resize(x,y);load();assert(live=="fast2")
+ keys.F6();assert(live=="sr")
+ resize(x,y,1,0,0,0);assert(live=="fast")
+ resize(x,y,0,0,1,0);assert(live=="fast")
+ resize(x,y);assert(live=="sr")
+ tags("bt2020nc","smpte2084","bt2020");blocked()
+ tags("bt709","bt709","bt709");assert(live=="fast2")
+end
+meta.width,meta.height,v.w,v.h=854,480,854,480
+resize(3840,2160);load();blocked()
+meta.width,meta.height,v.w,v.h=1920,1080,1920,1080
 -- Missing tags require explicit confirmation. Invalid tags cannot be overridden.
 tags("bt2020nc",nil,"bt2020");assert(not live)
 keys.F7();assert(live=="fast2")

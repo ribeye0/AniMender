@@ -4,21 +4,23 @@ local utils = require "mp.utils"
 -- the original build so users can update Lua before replacing the GLSL.
 local approved = {
     fast = {name="Fast-x1",
-        ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="v1.0.0",
+        ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="v1.0.1",
         ["bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b22b"]="legacy-aad9a21",
     },
     fast2 = {name="Fast-x2",
+        ["8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"]="v1.0.1",
         ["160fab8875af38ce628405020b97f96e1eb84585f867ad2b2bccc7d645ca0ee4"]="v1.0.0",
         ["8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"]="legacy-aad9a21",
     },
     sr = {name="Quality-x2",
+        ["cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5"]="v1.0.1",
         ["305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494"]="v1.0.0",
         ["e99c7c043efbe0e3dfba71d7f1fd8d4b6c0331d409a3190a399191641e4da2ec"]="legacy-aad9a21",
     },
 }
 
 local function verify_set()
-    local paths, edition = {}
+    local paths, edition, restore = {}
     for key, model in pairs(approved) do
         local file = "AniMender-" .. model.name .. ".glsl"
         local path = mp.find_config_file("shaders/" .. file)
@@ -30,10 +32,20 @@ local function verify_set()
         local version = hash and model[hash]
         if not version then
             return nil, "Missing or unverified " .. file
+        end
+        -- Fast x1 is byte-identical in v1.0.0 and v1.0.1. Resolve that
+        -- shared file against the edition of the two upscalers below.
+        if key == "fast" then
+            restore = version
         elseif edition and edition ~= version then
             return nil, "Mixed AniMender shader sets"
+        else
+            edition = version
         end
-        paths[key], edition = path, version
+        paths[key] = path
+    end
+    if restore ~= edition and not (restore == "v1.0.1" and edition == "v1.0.0") then
+        return nil, "Mixed AniMender shader sets"
     end
     return paths, edition
 end
@@ -70,6 +82,11 @@ local supported = {
     },
 }
 
+local widths = {[360]=640, [540]=960, [720]=1280, [1080]=1920}
+local function supported_size(w, h)
+    return w ~= nil and widths[h] == w and (edition == "v1.0.1" or h == 1080)
+end
+
 local function classify()
     local path=mp.get_property("path")
     if not path or not utils.file_info(path) then return "unsupported" end
@@ -82,7 +99,7 @@ local function classify()
     if not stream or stream.status~=0 then return "unsupported" end
     local doc=utils.parse_json(stream.stdout)
     local s=doc and doc.streams and doc.streams[1]
-    if not s or s.width~=1920 or s.height~=1080 or
+    if not s or not supported_size(s.width, s.height) or
        (s.pix_fmt~="yuv420p" and s.pix_fmt~="yuv420p10le") or
        (valid(s.sample_aspect_ratio) and s.sample_aspect_ratio~="1:1") then
         return "unsupported"
@@ -133,13 +150,14 @@ local function update()
     local v=mp.get_property_native("video-out-params")
     hdr=is_hdr(v) or is_hdr(mp.get_property_native("video-params"))
     local allow=source=="sdr" or (source=="untagged" and confirmed)
-    if not allow or mode=="off" or not v or v.w~=1920 or v.h~=1080 or
+    if not allow or mode=="off" or not v or not supported_size(v.w, v.h) or
        mp.get_property_number("vid")~=1 or hdr then
         apply("off")
         return
     end
-    -- Match the GLSL gates for 1920x1080. Exclude the player's black bars.
-    local upscale = d and d.w - d.ml - d.mr >= 2496 and d.h - d.mt - d.mb >= 1404
+    -- Match the GLSL gates using the active output picture. Exclude the player's black bars.
+    local upscale = d and (d.w - d.ml - d.mr) * 10 >= v.w * 13 and
+                    (d.h - d.mt - d.mb) * 10 >= v.h * 13
     if upscale and mode=="quality" then
         apply("sr")
     elseif upscale and mode~="fast" then

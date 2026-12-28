@@ -48,13 +48,12 @@ class ReleaseTest(unittest.TestCase):
             self.assertIn(f"{size / 1000:.0f} KB", text)
 
     def test_sdr_controller_download(self):
-        # The expanded SDR controller ships separately from the v1.0.0 shaders.
-        revision = "4c0afa567b01633c24e501e4c1a0b1c9f5d8cbe9"
+        revision = release.VERSION
         url = f"https://raw.githubusercontent.com/ribeye0/AniMender/{revision}/examples/mpv/animender.lua"
         for doc in ("README.md", "README.zh-TW.md"):
             text = (ROOT / doc).read_text()
             self.assertEqual(re.findall(r"\[animender\.lua\]\(([^)]+)\)", text), [url, url])
-            for label in ("1920×1080 SDR", "BT.601", "BT.2020 SDR", "PQ", "HLG", "Dolby Vision"):
+            for label in ("1920×1080", "640×360", "960×540", "1280×720", "BT.601", "BT.2020 SDR", "PQ", "HLG", "Dolby Vision"):
                 self.assertIn(label, text)
 
     def test_deployed_profiles(self):

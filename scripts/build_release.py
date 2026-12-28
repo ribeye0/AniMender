@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 NAME = f"AniMender-{VERSION}-GLSL.zip"
 OUTPUT = ROOT / "dist" / "release" / VERSION
 # One public file per model. The export targets are internal build choices.

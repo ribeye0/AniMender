@@ -80,7 +80,7 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sr_channels.optimize(raw, "Quality-x2")
         for bad in (
-            raw.replace(b"2496", b"2495"),
+            raw.replace(b"1.3 *", b"1.2 *"),
             export.shader(net).encode(),
             re.sub(rb"(?m)^([0-9a-f]{1000,})..$", rb"\1", raw),
         ):
@@ -179,3 +179,25 @@ class DeploymentTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "aad9a21"):
                         build_startup.candidates(source=root)
                 path.write_bytes(raw)
+
+
+class QualityTileTests(unittest.TestCase):
+    def test_partial_tiles_cover_the_frame_once(self):
+        import numpy as np
+        from animender.sr_fast import LANES, ROWS
+
+        code = (build_release.ROOT / "GLSL/AniMender-Quality-x2.glsl").read_text()
+        self.assertIn(f"tile / 4, ivec2(HOOKED_size) / ivec2({LANES*2}, {ROWS*2})", code)
+        self.assertIn("scalarPixel(origin + ivec2(0, r))", code)
+        for h in (360, 540, 720, 1080):
+            w = h * 16 // 9
+            written = np.zeros((2*h, 2*w), dtype=np.uint8)
+            for y in range(2*h // ROWS):
+                for x in range(2*w // LANES):
+                    if x//4 >= w//(LANES*2) or y//4 >= h//(ROWS*2):
+                        written[y*ROWS:(y+1)*ROWS, x*LANES:(x+1)*LANES] += 1
+                    else:
+                        u = x//4 * 4*LANES + x%4
+                        v = y//4 * 4*ROWS + y%4
+                        written[v:v+4*ROWS:4, u:u+4*LANES:4] += 1
+            self.assertTrue(np.all(written == 1), h)

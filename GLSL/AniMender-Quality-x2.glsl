@@ -36,7 +36,7 @@
 //!DESC AniMender x2 layer 0
 //!BIND HOOKED
 //!BIND AMW0
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!SAVE AM0
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
 //!HEIGHT HOOKED.h HOOKED.h 2 % + 2 / 16 + 8 *
@@ -44,7 +44,7 @@
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff0[0];
     vec4 s1 = coeff0[1];
@@ -57,7 +57,7 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        vec3 v0 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(0, 0) - 16, ivec2(0), ivec2(1919, 1079)), 0).rgb * HOOKED_mul, 0.0, 1.0);
+        vec3 v0 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(0, 0) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
         s0 += v0[0] * coeff0[tap * 96 + 8];
         s0 += v0[1] * coeff0[tap * 96 + 40];
         s0 += v0[2] * coeff0[tap * 96 + 72];
@@ -82,7 +82,7 @@ void hook() {
         s7 += v0[0] * coeff0[tap * 96 + 15];
         s7 += v0[1] * coeff0[tap * 96 + 47];
         s7 += v0[2] * coeff0[tap * 96 + 79];
-        vec3 v1 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(1, 0) - 16, ivec2(0), ivec2(1919, 1079)), 0).rgb * HOOKED_mul, 0.0, 1.0);
+        vec3 v1 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(1, 0) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
         s0 += v1[0] * coeff0[tap * 96 + 16];
         s0 += v1[1] * coeff0[tap * 96 + 48];
         s0 += v1[2] * coeff0[tap * 96 + 80];
@@ -107,7 +107,7 @@ void hook() {
         s7 += v1[0] * coeff0[tap * 96 + 23];
         s7 += v1[1] * coeff0[tap * 96 + 55];
         s7 += v1[2] * coeff0[tap * 96 + 87];
-        vec3 v2 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(0, 1) - 16, ivec2(0), ivec2(1919, 1079)), 0).rgb * HOOKED_mul, 0.0, 1.0);
+        vec3 v2 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(0, 1) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
         s0 += v2[0] * coeff0[tap * 96 + 24];
         s0 += v2[1] * coeff0[tap * 96 + 56];
         s0 += v2[2] * coeff0[tap * 96 + 88];
@@ -132,7 +132,7 @@ void hook() {
         s7 += v2[0] * coeff0[tap * 96 + 31];
         s7 += v2[1] * coeff0[tap * 96 + 63];
         s7 += v2[2] * coeff0[tap * 96 + 95];
-        vec3 v3 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(1, 1) - 16, ivec2(0), ivec2(1919, 1079)), 0).rgb * HOOKED_mul, 0.0, 1.0);
+        vec3 v3 = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(1, 1) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
         s0 += v3[0] * coeff0[tap * 96 + 32];
         s0 += v3[1] * coeff0[tap * 96 + 64];
         s0 += v3[2] * coeff0[tap * 96 + 96];
@@ -171,7 +171,7 @@ void hook() {
 //!DESC AniMender x2 layer 1
 //!BIND HOOKED
 //!BIND AMW1
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM0
 //!SAVE AM1
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -180,7 +180,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff1[0];
     vec4 s1 = coeff1[1];
@@ -471,7 +471,7 @@ void hook() {
 //!DESC AniMender x2 layer 2
 //!BIND HOOKED
 //!BIND AMW2
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM1
 //!SAVE AM2
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -480,7 +480,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff2[0];
     vec4 s1 = coeff2[1];
@@ -771,7 +771,7 @@ void hook() {
 //!DESC AniMender x2 layer 3
 //!BIND HOOKED
 //!BIND AMW3
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM2
 //!SAVE AM3
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -780,7 +780,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff3[0];
     vec4 s1 = coeff3[1];
@@ -1071,7 +1071,7 @@ void hook() {
 //!DESC AniMender x2 layer 4
 //!BIND HOOKED
 //!BIND AMW4
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM3
 //!SAVE AM4
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -1080,7 +1080,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff4[0];
     vec4 s1 = coeff4[1];
@@ -1371,7 +1371,7 @@ void hook() {
 //!DESC AniMender x2 layer 5
 //!BIND HOOKED
 //!BIND AMW5
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM4
 //!SAVE AM5
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -1380,7 +1380,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff5[0];
     vec4 s1 = coeff5[1];
@@ -1671,7 +1671,7 @@ void hook() {
 //!DESC AniMender x2 layer 6
 //!BIND HOOKED
 //!BIND AMW6
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM5
 //!SAVE AM6
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -1680,7 +1680,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff6[0];
     vec4 s1 = coeff6[1];
@@ -1971,7 +1971,7 @@ void hook() {
 //!DESC AniMender x2 layer 7
 //!BIND HOOKED
 //!BIND AMW7
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!WIDTH HOOKED.w 2 *
 //!HEIGHT HOOKED.h 2 *
 //!BIND AM6
@@ -2005,6 +2005,50 @@ void finishPixel(ivec2 outPos, vec4 sum) {
     vec4 result = vec4(clamp(original.rgb + sum.rgb, 0.0, 1.0), original.a);
     imageStore(out_image, outPos, result);
 }
+void scalarPixel(ivec2 outPos) {
+    ivec2 src = ivec2(HOOKED_size);
+    ivec2 size = (src + 1) / 2 + ivec2(16);
+    if (any(greaterThanEqual(outPos, src * 2))) return;
+    ivec2 p = outPos / 4 + ivec2(8);
+    int group = (outPos.y % 4) * 4 + outPos.x % 4;
+    vec4 sum = texelFetch(AMW7, ivec2(0, group), 0);
+    for (int tap = 0; tap < 9; ++tap) {
+        ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
+        if (any(lessThan(q, ivec2(0))) || any(greaterThanEqual(q, size))) continue;
+        int base = 1 + tap * 32;
+        for (int block = 0; block < 8; ++block) {
+            vec4 value = texelFetch(AM6_raw, q + ivec2(0, block*size.y), 0);
+            sum += value[0] * texelFetch(AMW7, ivec2(base+block*4+0, group), 0);
+            sum += value[1] * texelFetch(AMW7, ivec2(base+block*4+1, group), 0);
+            sum += value[2] * texelFetch(AMW7, ivec2(base+block*4+2, group), 0);
+            sum += value[3] * texelFetch(AMW7, ivec2(base+block*4+3, group), 0);
+        }
+    }
+    vec2 pos = (vec2(outPos) + 0.5) * 0.5 - 0.5;
+    vec2 f = fract(pos);
+    ivec2 p0 = ivec2(floor(pos));
+    ivec2 hi = min(p0 + 1, src - 1);
+    ivec2 lo = max(p0, ivec2(0));
+    vec4 tl = clamp(texelFetch(HOOKED_raw, lo, 0) * HOOKED_mul, 0.0, 1.0);
+    vec4 tr = clamp(texelFetch(HOOKED_raw, ivec2(hi.x,lo.y), 0) * HOOKED_mul, 0.0, 1.0);
+    vec4 bl = clamp(texelFetch(HOOKED_raw, ivec2(lo.x,hi.y), 0) * HOOKED_mul, 0.0, 1.0);
+    vec4 br = clamp(texelFetch(HOOKED_raw, hi, 0) * HOOKED_mul, 0.0, 1.0);
+    vec4 original = mix(mix(tl,tr,f.x),mix(bl,br,f.x),f.y);
+    float ymin = 1.0, ymax = 0.0;
+    for (int j = 0; j < 9; ++j) {
+        ivec2 xy = clamp(outPos/2 + ivec2(j%3, j/3) - 1, ivec2(0), src-1);
+        vec3 rawRGB = texelFetch(HOOKED_raw, xy, 0).rgb * HOOKED_mul;
+        float lum = dot(clamp(rawRGB, 0.0, 1.0), vec3(0.2126,0.7152,0.0722));
+        ymin = min(ymin, lum);
+        ymax = max(ymax, lum);
+    }
+    float gain = mix(0.52, 1.0, smoothstep(4.0, 12.0, 255.0 * (ymax - ymin)));
+    sum.rgb += vec3((gain-1.0)*dot(sum.rgb,vec3(0.2126,0.7152,0.0722)));
+    ivec2 dist = min(outPos, src * 2 - 1 - outPos);
+    sum.rgb *= smoothstep(0.0, 8.0, float(min(dist.x, dist.y)));
+    vec4 result = vec4(clamp(original.rgb + sum.rgb, 0.0, 1.0), original.a);
+    imageStore(out_image, outPos, result);
+}
 void hook() {
     ivec2 tile = ivec2(gl_WorkGroupID.xy);
     ivec2 phase = tile % 4;
@@ -2012,10 +2056,15 @@ void hook() {
     ivec2 outPos = p * 4 + phase;
     int group = phase.y * 4 + phase.x;
     p += 8;
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     for (int k = int(gl_LocalInvocationIndex); k < 289; k += 64)
         weights[k] = texelFetch(AMW7, ivec2(k, group), 0);
     barrier();
+    if (any(greaterThanEqual(tile / 4, ivec2(HOOKED_size) / ivec2(128, 8)))) {
+        ivec2 origin = ivec2(gl_GlobalInvocationID.xy) * ivec2(1, 4);
+        for (int r = 0; r < 4; ++r) scalarPixel(origin + ivec2(0, r));
+        return;
+    }
     vec4 bias = weights[0];
     vec4 sum0 = bias;
     vec4 sum1 = bias;

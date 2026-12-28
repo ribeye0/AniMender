@@ -8,6 +8,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from .sr_channels import SR_WHEN
 from .model import AniMender, ChannelGate, SuperResolution, SR_VARIANTS
 
 
@@ -35,14 +36,6 @@ def weight_texture(conv, name, tail):
 {packed.tobytes().hex()}
 
 """
-
-
-# Only 1080p sources. mpv's RPN uses "< !" for an inclusive lower bound.
-# The active picture must be at least 1.3x on both axes, excluding player bars.
-SR_WHEN = (
-    "HOOKED.w 1920 = HOOKED.h 1080 = * "
-    "OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *"
-)
 
 
 def stage(layer, index, tail, packed, scale=1):

@@ -36,7 +36,7 @@
 //!DESC AniMender x2 layer 0
 //!BIND HOOKED
 //!BIND AMW0
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!SAVE AM0
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
 //!HEIGHT HOOKED.h HOOKED.h 2 % + 2 / 16 + 8 *
@@ -44,7 +44,7 @@
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff0[0];
     vec4 s1 = coeff0[1];
@@ -58,7 +58,7 @@ void hook() {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
         for (int b = 0; b < 4; ++b) {
-            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(b % 2, b / 2) - 16, ivec2(0), ivec2(1919, 1079)), 0).rgb * HOOKED_mul, 0.0, 1.0);
+            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(b % 2, b / 2) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
             s0 += v[0] * coeff0[tap * 96 + b * 8 + 8];
             s0 += v[1] * coeff0[tap * 96 + b * 8 + 40];
             s0 += v[2] * coeff0[tap * 96 + b * 8 + 72];
@@ -98,7 +98,7 @@ void hook() {
 //!DESC AniMender x2 layer 1
 //!BIND HOOKED
 //!BIND AMW1
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM0
 //!SAVE AM1
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -107,7 +107,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff1[0];
     vec4 s1 = coeff1[1];
@@ -147,7 +147,7 @@ void hook() {
 //!DESC AniMender x2 layer 2
 //!BIND HOOKED
 //!BIND AMW2
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM1
 //!SAVE AM2
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -156,7 +156,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff2[0];
     vec4 s1 = coeff2[1];
@@ -196,7 +196,7 @@ void hook() {
 //!DESC AniMender x2 layer 3
 //!BIND HOOKED
 //!BIND AMW3
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM2
 //!SAVE AM3
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -205,7 +205,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff3[0];
     vec4 s1 = coeff3[1];
@@ -245,7 +245,7 @@ void hook() {
 //!DESC AniMender x2 layer 4
 //!BIND HOOKED
 //!BIND AMW4
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM3
 //!SAVE AM4
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -254,7 +254,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff4[0];
     vec4 s1 = coeff4[1];
@@ -294,7 +294,7 @@ void hook() {
 //!DESC AniMender x2 layer 5
 //!BIND HOOKED
 //!BIND AMW5
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM4
 //!SAVE AM5
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -303,7 +303,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff5[0];
     vec4 s1 = coeff5[1];
@@ -343,7 +343,7 @@ void hook() {
 //!DESC AniMender x2 layer 6
 //!BIND HOOKED
 //!BIND AMW6
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!BIND AM5
 //!SAVE AM6
 //!WIDTH HOOKED.w HOOKED.w 2 % + 2 / 16 + 1 *
@@ -352,7 +352,7 @@ void hook() {
 //!COMPUTE 8 64 8 8
 void hook() {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
-    const ivec2 size = ivec2(976, 556);
+    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);
     if (any(greaterThanEqual(p, size))) return;
     vec4 s0 = coeff6[0];
     vec4 s1 = coeff6[1];
@@ -392,7 +392,7 @@ void hook() {
 //!DESC AniMender x2 layer 7
 //!BIND HOOKED
 //!BIND AMW7
-//!WHEN HOOKED.w 1920 = HOOKED.h 1080 = * OUTPUT.w 2496 < ! * OUTPUT.h 1404 < ! *
+//!WHEN HOOKED.w 9 * HOOKED.h 16 * = HOOKED.h 360 = HOOKED.h 540 = + HOOKED.h 720 = + HOOKED.h 1080 = + * OUTPUT.w HOOKED.w 1.3 * < ! * OUTPUT.h HOOKED.h 1.3 * < ! *
 //!WIDTH HOOKED.w 2 *
 //!HEIGHT HOOKED.h 2 *
 //!BIND AM6

@@ -22,9 +22,8 @@ def output_stage(stage, *, restore):
         f"shared vec4 weights[{WEIGHT_COUNT}];",
         finish,
     ]
-    if restore:
-        body = stage.split("ivec2 outPos = ivec2(gl_GlobalInvocationID.xy);", 1)[1]
-        lines.append("void scalarPixel(ivec2 outPos) {" + body.rstrip())
+    body = stage.split("ivec2 outPos = ivec2(gl_GlobalInvocationID.xy);", 1)[1]
+    lines.append("void scalarPixel(ivec2 outPos) {" + body.rstrip())
     # A whole workgroup produces one subpixel phase. Adjacent tiles
     # interleave their writes at stride 2 (x1) or 4 (x2).
     stride = 2 if restore else 4
@@ -39,23 +38,30 @@ def output_stage(stage, *, restore):
     if restore:
         lines.append("    ivec2 size = (ivec2(HOOKED_size) + 1) / 2;")
     else:
-        lines += ["    p += 8;", "    const ivec2 size = ivec2(976, 556);"]
+        lines += ["    p += 8;", "    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);"]
     # All lanes must help populate shared memory before any lane returns.
     lines += [
         f"    for (int k = int(gl_LocalInvocationIndex); k < {WEIGHT_COUNT}; k += {LANES})",
         f"        weights[k] = texelFetch(AMW7, ivec2(k, group), 0);",
         "    barrier();",
     ]
+    # Only complete phase groups can use interleaved writes. At 540p
+    # the x2 output ends with a 128-column strip and an 8-row strip.
+    # Map those workgroups contiguously after the shared-memory barrier.
     if restore:
-        # If a complete set of phases does not fit, keep the original
-        # mapping for the entire image. All lanes have passed the barrier.
-        lines += [
-            f"    if (any(notEqual(ivec2(HOOKED_size) % ivec2({LANES * 2}, {ROWS * 2}), ivec2(0)))) {{",
-            f"        ivec2 origin = ivec2(gl_GlobalInvocationID.xy) * ivec2(1, {ROWS});",
-            f"        for (int r = 0; r < {ROWS}; ++r) scalarPixel(origin + ivec2(0, r));",
-            "        return;",
-            "    }",
-        ]
+        fallback = f"any(notEqual(ivec2(HOOKED_size) % ivec2({LANES * 2}, {ROWS * 2}), ivec2(0)))"
+    else:
+        fallback = (
+            "any(greaterThanEqual(tile / 4, "
+            f"ivec2(HOOKED_size) / ivec2({LANES * 2}, {ROWS * 2})))"
+        )
+    lines += [
+        f"    if ({fallback}) {{",
+        f"        ivec2 origin = ivec2(gl_GlobalInvocationID.xy) * ivec2(1, {ROWS});",
+        f"        for (int r = 0; r < {ROWS}; ++r) scalarPixel(origin + ivec2(0, r));",
+        "        return;",
+        "    }",
+    ]
     lines.append("    vec4 bias = weights[0];")
     lines += [f"    vec4 sum{r} = bias;" for r in range(ROWS)]
     lines += [
