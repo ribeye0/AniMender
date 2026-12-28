@@ -55,7 +55,7 @@ class ReadmeTests(unittest.TestCase):
                 with Image.open(ROOT / path) as image:
                     self.assertEqual(image.size, size)
                     image.verify()
-            for label in ("569", "324", "v1.0.1", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
+            for label in ("569", "530", "324", "v1.0.1", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
                 self.assertIn(label, text)
 
     def test_bangs_comparison(self):
@@ -153,11 +153,15 @@ class ReadmeTests(unittest.TestCase):
             self.assertTrue(float(psnr) > 0 and 0 < float(ssim) <= 1)
             self.assertTrue(float(lpips) >= 0 and 0 < float(p50) <= float(p95))
         for text, suffix in zip(READMES, ("", ".zh-TW")):
+            section = text.split("<summary>540p → 1080p")[1].split("</details>")[0]
+            quality = [line.replace("**", "").strip("| ").split(" | ")[:4]
+                       for line in section.splitlines() if line.startswith("| ")][1:]
+            self.assertEqual([row[:4] for row in rows], quality)
             for figure in ("lpips", "psnr"):
                 self.assertIn(f"](assets/{figure}{suffix}.png)", text)
             self.assertIn("](assets/ashen.png)", text)
             self.assertIn("v1.0.1", text)
-            self.assertIn("569", text)
+            self.assertIn("530", text)
             self.assertIn("324", text)
             text = text.split("#playback)")[1]
             comparison = [line.replace("**", "").strip("| ").split(" | ") for line in text.splitlines()
@@ -171,11 +175,18 @@ class ReadmeTests(unittest.TestCase):
         models = dict(re.findall(r'^        (\w+): "([^"]+)",$', page.split("const models = {")[1]
                                  .split("};")[0], re.M))
         self.assertEqual(len(models), 9)
-        self.assertEqual(len(scores), 9)
-        self.assertEqual((scores["all"]["pairs"], scores["all"]["frames"]), (344, 216))
-        for title in ("witch", "kiss"):
+        self.assertEqual(len(scores), 13)
+        self.assertEqual((scores["all"]["pairs"], scores["all"]["frames"]), (530, 324))
+        titles = ("witch", "kiss", "jellyfish")
+        self.assertEqual({k for k in scores if k.startswith("jellyfish-")},
+                         {"jellyfish-01", "jellyfish-04", "jellyfish-09"})
+        self.assertEqual(scores["jellyfish"]["pairs"], 186)
+        for field in ("pairs", "frames"):
+            self.assertEqual(sum(scores[t][field] for t in titles), scores["all"][field])
+        for title in titles:
             episodes = [v for key, v in scores.items() if key.startswith(title + "-")]
             self.assertEqual(len(episodes), 3)
+            self.assertTrue(all(e["frames"] == 36 and 0 < e["pairs"] <= 64 for e in episodes))
             for field in ("pairs", "frames"):
                 self.assertEqual(sum(e[field] for e in episodes), scores[title][field])
         for height in ("360", "540", "720"):
@@ -189,7 +200,7 @@ class ReadmeTests(unittest.TestCase):
             expected = []
             for key, values in sorted(scores_at_size.items(), key=lambda item: -item[1][0]):
                 for i in range(3):
-                    mean = (scores["witch"][height][key][i] + scores["kiss"][height][key][i]) / 2
+                    mean = sum(scores[t][height][key][i] for t in titles) / len(titles)
                     self.assertAlmostEqual(values[i], mean)
                 expected.append([models[key]] + [f"{v:.{n}f}" for v, n in zip(values, (3, 5, 5, 3, 3))])
             for lang, text in zip(("en", "zh-TW"), READMES):

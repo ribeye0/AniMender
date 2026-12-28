@@ -73,47 +73,47 @@ The exporter folds each EdgeRepConv block into one convolution. Inference takes 
 
 ### Nine upscalers by resolution · v1.0.1
 
-**Quality ×2** led all three tests in average PSNR, SSIM and LPIPS. **Fast ×2** trailed by just 0.06–0.08 dB in PSNR and had a lower median GPU render time on the RX 9070 XT at every resolution.
+**Quality ×2** led the nine methods in average PSNR, SSIM and LPIPS at all three resolutions. **Fast ×2** trailed by 0.045–0.087 dB in PSNR and had a lower median GPU render time at every resolution.
 
 [Compare by resolution, title and episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
 
-Of 379 frame pairs from three episodes each of *Wandering Witch* and *Engage Kiss*, 344 passed alignment checks at all three resolutions. Each title carries equal weight. P50 and P95 cover 216 warm frames per method at each resolution. Compare methods within a resolution because the reference processing differs.
+We sampled three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. Of 569 frame pairs, 530 passed alignment checks at every resolution. All methods used these same pairs. Each title carries equal weight. P50 and P95 cover 324 warm frames per method and resolution on the RX 9070 XT. Compare methods within a resolution because the reference processing differs.
 
 <details>
 <summary>360p → 720p</summary>
 
-We downscaled the 1080p Blu-ray reference to 720p with Lanczos3. Quality ×2 beat Anime4K UL in four of six episodes, with an overall PSNR lead of 0.356 dB. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=360#benchmark)
+We downscaled the 1080p Blu-ray to 720p with Lanczos3. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=360#benchmark)
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **32.555** | **0.92766** | **0.09620** | 0.854 | 1.155 |
-| AniMender Fast ×2 | 32.487 | 0.92684 | 0.09676 | 0.654 | 0.913 |
-| Anime4K UL | 32.199 | 0.91901 | 0.10270 | 0.941 | 1.258 |
-| AniSD i4 | 32.004 | 0.91939 | 0.10758 | 2.466 | 3.286 |
-| ArtCNN C4F32 | 31.854 | 0.91214 | 0.10778 | 1.591 | 2.178 |
-| Ani4K v2 | 31.451 | 0.91202 | 0.12918 | 2.484 | 3.289 |
-| EWA LanczosSharp | 31.334 | 0.90656 | 0.14504 | 0.184 | 0.196 |
-| Bilinear | 30.893 | 0.90425 | 0.16144 | **0.052** | **0.070** |
-| NNEDI3 | 30.348 | 0.90156 | 0.12410 | 0.803 | 1.065 |
+| AniMender Quality ×2 | **32.383** | **0.93047** | **0.09169** | 1.023 | 1.171 |
+| Anime4K UL | 32.375 | 0.92469 | 0.09349 | 1.203 | 1.258 |
+| AniMender Fast ×2 | 32.302 | 0.92957 | 0.09239 | 0.663 | 0.922 |
+| ArtCNN C4F32 | 31.901 | 0.91669 | 0.09981 | 1.669 | 2.138 |
+| AniSD i4 | 31.880 | 0.92271 | 0.10347 | 2.726 | 3.468 |
+| Ani4K v2 | 31.196 | 0.91371 | 0.12818 | 2.514 | 3.274 |
+| EWA LanczosSharp | 31.076 | 0.90775 | 0.14376 | 0.166 | 0.197 |
+| Bilinear | 30.603 | 0.90504 | 0.15971 | **0.055** | **0.071** |
+| NNEDI3 | 30.027 | 0.90275 | 0.11902 | 0.847 | 1.070 |
 
 </details>
 
 <details>
 <summary>540p → 1080p</summary>
 
-We compared the output directly with the 1080p Blu-ray reference. Quality ×2 averaged 1.050 dB above ArtCNN C4F32. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
+We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **35.273** | **0.94834** | **0.09198** | 1.745 | 2.251 |
-| AniMender Fast ×2 | 35.197 | 0.94777 | 0.09253 | 1.605 | 1.692 |
-| AniSD i4 | 34.575 | 0.94194 | 0.10405 | 5.202 | 6.802 |
-| Anime4K UL | 34.501 | 0.93955 | 0.10423 | 1.844 | 2.449 |
-| ArtCNN C4F32 | 34.223 | 0.93495 | 0.10504 | 3.716 | 4.138 |
-| Ani4K v2 | 34.094 | 0.93758 | 0.11789 | 5.266 | 6.995 |
-| EWA LanczosSharp | 33.922 | 0.93289 | 0.13150 | 0.293 | 0.390 |
-| Bilinear | 33.379 | 0.93053 | 0.14528 | **0.120** | **0.139** |
-| NNEDI3 | 32.654 | 0.92783 | 0.11595 | 1.751 | 2.600 |
+| AniMender Quality ×2 | **35.258** | **0.95283** | **0.08101** | 1.776 | 2.336 |
+| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 1.244 | 1.709 |
+| AniSD i4 | 34.623 | 0.94686 | 0.09227 | 5.041 | 6.916 |
+| Anime4K UL | 34.613 | 0.94488 | 0.09081 | 1.862 | 2.464 |
+| ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 3.181 | 4.155 |
+| Ani4K v2 | 33.897 | 0.94130 | 0.10836 | 5.131 | 7.050 |
+| EWA LanczosSharp | 33.714 | 0.93628 | 0.12290 | 0.366 | 0.434 |
+| Bilinear | 33.075 | 0.93337 | 0.13628 | **0.120** | **0.144** |
+| NNEDI3 | 32.263 | 0.93062 | 0.10470 | 1.779 | 2.517 |
 
 </details>
 
@@ -124,25 +124,25 @@ We compared the output directly with the 1080p Blu-ray reference. Quality ×2 av
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **38.925** | **0.96660** | **0.05615** | 3.409 | 3.854 |
-| AniMender Fast ×2 | 38.867 | 0.96637 | 0.05633 | 2.598 | 2.733 |
-| Anime4K UL | 38.086 | 0.96069 | 0.06271 | 3.932 | 4.272 |
-| AniSD i4 | 38.059 | 0.96176 | 0.06199 | 8.597 | 10.894 |
-| Ani4K v2 | 37.878 | 0.96052 | 0.06480 | 8.808 | 10.741 |
-| ArtCNN C4F32 | 37.803 | 0.95818 | 0.05969 | 5.236 | 6.884 |
-| EWA LanczosSharp | 37.624 | 0.95751 | 0.06795 | 0.496 | 0.703 |
-| Bilinear | 36.834 | 0.95569 | 0.08346 | **0.205** | **0.259** |
-| NNEDI3 | 35.426 | 0.95198 | 0.06416 | 3.808 | 4.280 |
+| AniMender Quality ×2 | **38.929** | **0.97071** | **0.04728** | 3.659 | 3.853 |
+| AniMender Fast ×2 | 38.884 | 0.97054 | 0.04733 | 2.523 | 2.764 |
+| AniSD i4 | 38.267 | 0.96646 | 0.05208 | 8.856 | 11.391 |
+| Anime4K UL | 38.241 | 0.96538 | 0.05217 | 4.031 | 4.272 |
+| ArtCNN C4F32 | 37.888 | 0.96260 | 0.05028 | 5.605 | 6.880 |
+| Ani4K v2 | 37.805 | 0.96479 | 0.05542 | 8.851 | 10.901 |
+| EWA LanczosSharp | 37.575 | 0.96164 | 0.05889 | 0.642 | 0.771 |
+| Bilinear | 36.582 | 0.95954 | 0.07425 | **0.204** | **0.237** |
+| NNEDI3 | 35.000 | 0.95528 | 0.05477 | 3.728 | 4.271 |
 
 </details>
 
 ### Three titles · 540p image quality and 4K playback time
 
-The three-title test also includes *Jellyfish Can’t Swim in the Night*. [Compare its 720p → 1440p screenshots across all nine methods](https://ribeye0.github.io/AniMender/?lang=en&input=720&scene=7&left=anime4k_ul&right=quality)
+[Compare Jellyfish 720p → 1440p screenshots across all nine methods](https://ribeye0.github.io/AniMender/?lang=en&input=720&scene=7&left=anime4k_ul&right=quality)
 
 ![RGB PSNR versus GPU render time for nine methods. Higher and further left is better.](assets/psnr.png)
 
-Across three titles at 540p → 1080p, **Quality ×2** scored **0.991 dB** higher in RGB PSNR than ArtCNN C4F32 and **0.637 dB** higher than Anime4K UL. At 1080p → 4K on the RX 9070 XT, its median GPU render time was **6.12 ms** per frame. Fast ×2 took **4.38 ms**.
+At 1080p → 4K on the RX 9070 XT, median GPU time per frame was **4.35 ms** for **Fast ×2** and **6.16 ms** for **Quality ×2**. The charts use the 540p → 1080p quality scores above because these scenes have no native 4K reference.
 
 [Compare 4K crops and results](https://ribeye0.github.io/AniMender/?lang=en#playback)
 
@@ -151,20 +151,20 @@ Across three titles at 540p → 1080p, **Quality ×2** scored **0.991 dB** highe
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **34.637** | **0.94868** | **0.08682** | 6.12 | 7.99 |
-| AniMender Fast ×2 | 34.558 | 0.94799 | 0.08725 | 4.38 | 5.75 |
-| AniSD i4 | 34.011 | 0.94218 | 0.09844 | 18.56 | 21.44 |
-| Anime4K UL | 34.000 | 0.94014 | 0.09709 | 7.39 | 9.32 |
-| ArtCNN C4F32 | 33.646 | 0.93489 | 0.09952 | 11.17 | 13.99 |
-| Ani4K v2 | 33.350 | 0.93660 | 0.11473 | 18.36 | 21.27 |
-| EWA LanczosSharp | 33.185 | 0.93156 | 0.12954 | 1.38 | 1.63 |
-| Bilinear | 32.611 | 0.92890 | 0.14245 | **0.42** | **0.55** |
-| NNEDI3 | 31.841 | 0.92596 | 0.11117 | 6.86 | 8.73 |
+| AniMender Quality ×2 | **35.258** | **0.95283** | **0.08101** | 6.16 | 7.87 |
+| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 4.35 | 5.71 |
+| AniSD i4 | 34.623 | 0.94686 | 0.09227 | 18.49 | 22.14 |
+| Anime4K UL | 34.613 | 0.94488 | 0.09081 | 7.42 | 9.39 |
+| ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 11.59 | 13.72 |
+| Ani4K v2 | 33.897 | 0.94130 | 0.10836 | 18.37 | 21.34 |
+| EWA LanczosSharp | 33.714 | 0.93628 | 0.12290 | 1.39 | 1.84 |
+| Bilinear | 33.075 | 0.93337 | 0.13628 | **0.42** | **0.54** |
+| NNEDI3 | 32.263 | 0.93062 | 0.10470 | 6.71 | 8.75 |
 
 ![LPIPS versus median GPU time. Lower is better for both metrics.](assets/lpips.png)
 
-- **Image quality** uses 569 aligned two-frame samples from three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. We tiled 96×96 patches from the 540p streams into 1920×1080 images, upscaled them 2× with libplacebo and compared each central 120×120 crop with its 1080p reference. Titles carry equal weight. LPIPS uses AlexNet. We scored NNEDI3 as rendered, including a roughly half-pixel offset in this setup.
-- **Timing** uses nine 1080p clips with the method order rotated for each clip. P50 and P95 pool 36 warm frames per clip, 324 per method, across all mpv GPU render passes. This excludes decoding, startup and presentation. We have no native 4K reference, so quality scores refer only to 540p → 1080p.
+- **Image quality** uses the same 530 frame pairs. We upscaled 96×96 patches with surrounding pixels using libplacebo and compared each central 120×120 crop with the 1080p Blu-ray. LPIPS uses AlexNet. We scored NNEDI3 as rendered, including a roughly half-pixel offset in this setup.
+- **Timing** uses nine 1080p clips with the method order rotated for each clip. P50 and P95 pool 36 warm frames per clip, 324 per method, across all mpv GPU render passes. This excludes decoding, startup and presentation.
 - **Settings** use mpv 0.42.0, gpu-next, Vulkan (RADV) and `cscale=ewa_lanczos`. Bilinear uses `scale=bilinear`. All other methods use `scale=ewa_lanczossharp`. Both AniMender shaders come from the [v1.0.1 release](https://github.com/ribeye0/AniMender/releases/tag/v1.0.1).
 
 </details>
