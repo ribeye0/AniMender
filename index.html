@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>AniMender v1.0.1 · 4K comparison</title>
+    <title>AniMender v1.0.1 · Upscaling comparison</title>
     <meta
       name="description"
-      content="Compare nine upscalers on 360p, 540p and 720p streams, then inspect matching 4K crops with the slider."
+      content="Compare nine anime upscalers on 360p, 540p, 720p and 1080p streams with a slider or a nine-image grid."
     />
     <style>
       * {
@@ -770,6 +770,55 @@
       @media (max-width: 360px) {
         header { flex-wrap: wrap; gap: 8px; }
       }
+      .viewer-menu {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin: 16px 0;
+        gap: 10px;
+      }
+      #series { margin: 0; }
+      #streams {
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        background: #eeeaf7;
+        border-radius: 10px;
+      }
+      #streams button {
+        border: 0;
+        flex: 1;
+        padding: 9px 11px;
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: nowrap;
+        color: #554c68;
+        background: transparent;
+        border-radius: 7px;
+      }
+      #streams button:hover:not(:disabled) { background: white; }
+      #streams button[aria-pressed="true"] { background: var(--violet); color: white; }
+      .viewer-menu button:disabled { opacity: 0.53; cursor: not-allowed; }
+      #availability {
+        margin: -5px 0 14px;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      #stage { margin: 0 auto; }
+      @media (max-width: 1160px) {
+        .viewer-menu { display: grid; }
+        #streams { grid-row: 1; }
+        #series { justify-content: center; }
+      }
+      @media (max-width: 760px) {
+        .viewer-menu { margin: 12px 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+        #streams button { padding: 6px 1px; font-size: 12px; }
+        #streams button span { display: block; }
+        #streams button span:first-child { font-size: 11px; font-weight: 500; }
+        #availability { font-size: 12px; margin-bottom: 10px; }
+      }
     </style>
   </head>
   <body>
@@ -785,7 +834,16 @@
           ><button id="lang"></button>
         </div>
       </header>
-      <nav id="series"></nav>
+      <div class="viewer-menu">
+        <nav id="series"></nav>
+        <div id="streams" role="group" aria-describedby="availability">
+          <button data-input="360"><span>360p → </span><span>720p</span></button>
+          <button data-input="540"><span>540p → </span><span>1080p</span></button>
+          <button data-input="720"><span>720p → </span><span>1440p</span></button>
+          <button data-input="1080"><span>1080p → </span><span>4K</span></button>
+        </div>
+      </div>
+      <p id="availability" role="status" hidden></p>
       <div class="layout">
         <aside class="sidebar" id="scenes"></aside>
         <section>
@@ -908,13 +966,14 @@
         <summary id="method"></summary>
         <div lang="en" id="enInfo">
           <p>
-            Each title has three scenes. The white box marks the 1536 × 864 region used in the slider.
-            Select 1:1 for one output pixel per display pixel, or 2× for nearest-neighbor magnification.
-            The grid shows the same 768 × 480 detail from all nine methods.
+            Choose a stream resolution to compare the same scene across all nine methods. The white
+            box marks the crop. Select 1:1 for one output pixel per display pixel, or 2× for
+            nearest-neighbor magnification. The grid shows a closer view of the same detail.
           </p>
           <p>
-            Each crop comes from the same 1080p frame rendered at 3840 × 2160 in mpv 0.42.0 on a Radeon
-            RX 9070 XT with gpu-next and Vulkan. All use BT.709 primaries, sRGB transfer and
+            Each set uses a single frame from the native stream, rendered at twice its width and
+            height in mpv 0.42.0 on a Radeon RX 9070 XT with gpu-next and Vulkan. We matched frames
+            by content across streams, so timestamps can differ. All use BT.709 primaries, sRGB transfer and
             cscale=ewa_lanczos. Dithering, linear and sigmoid scaling are off. WebP delivery is lossless.
           </p>
           <p>
@@ -930,13 +989,13 @@
         </div>
         <div lang="zh-Hant" id="zhInfo" hidden>
           <p>
-            每部作品各選三個場景。白框標示滑動比較的 1536 × 864 範圍。1:1
-            以一個實體螢幕像素顯示一個輸出像素，2× 採用最近鄰放大。九格圖呈現九種方法在同一位置的 768 ×
-            480 細節。
+            選擇串流解析度，即可比較九種方法在同一場景的表現。白框標示滑動比較的範圍。
+            1:1 以一個實體螢幕像素顯示一個輸出像素，2× 使用最近鄰放大。九格圖顯示同一處的局部特寫。
           </p>
           <p>
-            各方法使用同一張 1080p 影格，在 RX 9070 XT 上以 mpv 0.42.0、gpu-next 與 Vulkan 渲染至 3840 ×
-            2160。統一採用 BT.709 色域、sRGB 傳遞函數及 cscale=ewa_lanczos，關閉抖色、線性與 sigmoid
+            每組比較都取自對應解析度的原生串流，同一影格的寬高各放大兩倍。不同串流依畫面內容對齊，時間戳可能略有差異。
+            使用 RX 9070 XT、mpv 0.42.0、gpu-next 與 Vulkan 渲染，統一採用 BT.709 色域、sRGB 傳遞函數及
+            cscale=ewa_lanczos，關閉抖色、線性與 sigmoid
             縮放。網站使用無損 WebP。
           </p>
           <p>
@@ -1286,6 +1345,7 @@
         {
           ep: 5,
           pts: 372.663956,
+          lowerPts: 372.580544,
           x: 928,
           y: 376,
           title: ["灰白髮絲與眼睫", "Ashen hair and lashes"],
@@ -1298,6 +1358,7 @@
         {
           ep: 2,
           pts: 399.982922,
+          lowerPts: 399.8995,
           x: 616,
           y: 336,
           title: ["木造街屋與招牌", "Street sign and rooftops"],
@@ -1310,6 +1371,7 @@
         {
           ep: 10,
           pts: 872.371789,
+          lowerPts: 872.288089,
           x: 760,
           y: 512,
           title: ["逆光窗格與花束", "Backlit windows"],
@@ -1405,7 +1467,7 @@
       };
       const series = [
         ["魔女之旅", "Wandering Witch"],
-        ["Engage Kiss", "Engage Kiss"],
+        ["契約之吻", "Engage Kiss"],
         ["夜晚的水母不會游泳", "Jellyfish Can’t Swim in the Night"],
       ];
       const $ = (id) => document.getElementById(id),
@@ -1426,7 +1488,57 @@
       const pressed = (el, on) => el.setAttribute("aria-pressed", String(on));
       const pad = (x) => String(x).padStart(2, "0"),
         clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-      const asset = (i, k) => "assets/compare/" + i + "-" + k + ".webp?v=101-release";
+      const streamButtons = [...$("streams").querySelectorAll("button")];
+      const requested = params.get("input") || params.get("res");
+      let input = streamButtons.some((button) => button.dataset.input === requested) ? Number(requested) : 1080;
+      const asset = (i, k) => {
+        const prefix = input === 1080 ? "" : input + "p-";
+        return "assets/compare/" + prefix + i + "-" + k + ".webp?v=101-release";
+      };
+      // Crop coordinates use the 4K layout as a reference and cover 40% of each output dimension.
+      const pixels = (n) => Math.round((n * input) / 1080);
+      const supports = (height, i) => height !== 720 || i < 6;
+      function updateStreams() {
+        const titles = $("series").querySelectorAll("button");
+        for (const button of streamButtons) {
+          const h = Number(button.dataset.input);
+          button.disabled = !supports(h, scene);
+          pressed(button, input === h);
+        }
+        titles.forEach((button, i) => {
+          button.disabled = !supports(input, i * 3);
+          pressed(button, Math.floor(scene / 3) === i);
+        });
+        $("availability").hidden = scene < 6 && input !== 720;
+        $("availability").textContent = tr(
+          "《夜晚的水母不會游泳》缺少 720p 片源。可選擇 360p、540p 或 1080p。",
+          "No 720p stream is available for Jellyfish Can’t Swim in the Night. Choose 360p, 540p or 1080p.",
+        );
+      }
+      function saveViewer() {
+        const url = new URL(location.href);
+        url.searchParams.set("input", input);
+        url.searchParams.set("scene", scene + 1);
+        url.searchParams.set("left", a.value);
+        url.searchParams.set("right", b.value);
+        if (scene !== 6) url.searchParams.delete("view");
+        if (input !== 1080) url.searchParams.set("res", input);
+        url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      function selectStream(h) {
+        if (!supports(h, scene)) return;
+        input = h;
+        if (h !== 1080) {
+          resolution = String(h);
+          renderBenchmark();
+        }
+        choose(scene, false);
+        saveViewer();
+      }
+      streamButtons.forEach((button) => {
+        button.onclick = () => selectStream(Number(button.dataset.input));
+      });
       function btn(label, fn) {
         let el = document.createElement("button");
         el.textContent = label;
@@ -1443,7 +1555,8 @@
       const columns = ["psnr", "ssim", "lpips", "p50", "p95"];
       const resolutionButtons = [...$("resolutions").querySelectorAll("button")];
       const validSizes = resolutionButtons.map((button) => button.dataset.res);
-      let resolution = validSizes.includes(params.get("res")) ? params.get("res") : "540";
+      let resolution = validSizes.includes(requested) ? requested :
+        validSizes.includes(params.get("res")) ? params.get("res") : "540";
       let scope = Object.hasOwn(scores, params.get("scope")) ? params.get("scope") : "all";
       let order = columns.includes(params.get("sort")) ? params.get("sort") : "psnr";
 
@@ -1529,6 +1642,7 @@
         renderBenchmark();
         const url = new URL(location.href);
         url.searchParams.set("res", resolution);
+        url.searchParams.set("input", input);
         if (scope === "all") url.searchParams.delete("scope");
         else url.searchParams.set("scope", scope);
         if (order === "psnr") url.searchParams.delete("sort");
@@ -1539,6 +1653,10 @@
       for (const button of resolutionButtons) {
         button.onclick = () => {
           resolution = button.dataset.res;
+          if (supports(Number(resolution), scene)) {
+            input = Number(resolution);
+            choose(scene, false);
+          }
           updateBenchmark();
         };
       }
@@ -1547,7 +1665,7 @@
       function localize() {
         document.documentElement.lang = en ? "en" : "zh-Hant";
         const names = {
-          heading: ["4K 畫面比較 · v1.0.1", "4K comparison · v1.0.1"],
+          heading: ["升頻畫面比較 · v1.0.1", "Upscaling comparison · v1.0.1"],
           download: ["下載正式版", "Stable release"],
           lang: ["English", "繁體中文"],
           ab: ["滑動比較", "Slider"],
@@ -1562,8 +1680,8 @@
           barKey: ["GPU 耗時 · 深色為 P50，淺色延伸至 P95", "GPU time · dark to P50, light to P95"],
           scrollHint: ["向左滑動表格查看 GPU 耗時 →", "Swipe left on the table for GPU times →"],
           benchNote: [
-            "《魔女之旅》和《契約之吻》各三集，整體畫質由兩部作品等權平均。每段暖機後計時 36 幀。請在同一解析度內比較，粗體為各欄最佳值。NNEDI3 保留約半像素的偏移。切換解析度只會更新數據，上方畫面均為 4K。",
-            "Three episodes each of Wandering Witch and Engage Kiss. Overall quality weights both titles equally. Timing covers 36 warm frames per clip. Compare methods within each resolution. Bold marks the best value in each column. NNEDI3 retains a roughly half-pixel offset. These controls change the results table only. The viewer above always shows 4K crops.",
+            "《魔女之旅》和《契約之吻》各三集，整體畫質由兩部作品等權平均。每段暖機後計時 36 幀。請在同一解析度內比較，粗體為各欄最佳值。NNEDI3 保留約半像素的偏移。1080p → 4K 的播放耗時另列於下方。",
+            "Three episodes each of Wandering Witch and Engage Kiss. Overall quality weights both titles equally. Timing covers 36 warm frames per clip. Compare methods within each resolution. Bold marks the best value in each column. NNEDI3 retains a roughly half-pixel offset. See the separate 1080p to 4K playback timings below.",
           ],
           results: ["三部作品的 540p 畫質與 4K 播放耗時", "Three titles · 540p image quality and 4K playback time"],
           method: ["怎麼挑選模型與畫面？", "Methods and rendering settings"],
@@ -1577,6 +1695,7 @@
         for (const [key, label] of Object.entries(names)) $(key).textContent = label[en];
         document.title = "AniMender · " + $("heading").textContent;
         for (const [key, text] of Object.entries({
+          streams: ["畫面比較的輸入與輸出解析度", "Input and output resolution for screenshots"],
           series: ["選擇作品", "Titles"],
           scenes: ["選擇場景", "Scenes"],
           a: ["左側方法", "Left method"],
@@ -1591,10 +1710,7 @@
         $("zhBench").hidden = !!en;
         $("enInfo").hidden = !en;
         $("zhInfo").hidden = !!en;
-        $("series").replaceChildren(...series.map((s, i) => btn(s[en], () => choose(i * 3))));
-        const info = document.createElement("small");
-        info.textContent = "1080p → 2160p　/　" + tr("9 個場景", "9 scenes");
-        $("series").append(info);
+        $("series").replaceChildren(...series.map((s, i) => btn(s[en], () => selectScene(i * 3))));
         updateHint();
       }
       $("lang").onclick = () => {
@@ -1605,6 +1721,10 @@
         localize();
         choose(scene, false);
       };
+      function selectScene(i) {
+        choose(i);
+        saveViewer();
+      }
       function choose(i, reset = true) {
         scene = i;
         if (reset) {
@@ -1613,20 +1733,20 @@
         }
         const r = rows[i],
           group = Math.floor(i / 3);
-        Array.from($("series").querySelectorAll("button")).forEach((el, n) => pressed(el, n === group));
+        updateStreams();
         $("scenes").replaceChildren();
         for (let n = group * 3; n < group * 3 + 3; n++) {
           let s = rows[n],
-            e = btn("", () => choose(n));
+            e = btn("", () => selectScene(n));
           e.className = "shot";
           pressed(e, n === i);
           e.innerHTML =
             '<div class="thumb"><img alt="" width="640" height="360" style="height:auto" src="' +
             asset(n, "locator") +
             '"><i style="left:' +
-            s.x / 38.4 +
+            (100 * pixels(s.x)) / pixels(3840) +
             "%;top:" +
-            s.y / 21.6 +
+            (100 * pixels(s.y)) / pixels(2160) +
             '%"></i></div><b><em>' +
             pad(n + 1) +
             "</em>" +
@@ -1634,14 +1754,15 @@
             "</b>";
           $("scenes").append(e);
         }
+        const pts = input === 1080 ? r.pts : (r.lowerPts ?? r.pts);
         $("name").textContent = r.title[en];
         $("meta").textContent =
           "v1.0.1　/　EP. " +
           pad(r.ep) +
           "　" +
-          pad(Math.floor(r.pts / 60)) +
+          pad(Math.floor(pts / 60)) +
           ":" +
-          (r.pts % 60).toFixed(3).padStart(6, "0");
+          (pts % 60).toFixed(3).padStart(6, "0");
         $("note").textContent = r.note[en];
         slide(split);
         load();
@@ -1650,13 +1771,22 @@
         const img = new Image();
         img.src = asset(i, k);
         img.alt = models[k];
+        const width = pixels(1536), height = pixels(864);
         await img.decode();
+        if (img.naturalWidth !== width || img.naturalHeight !== height)
+          throw new Error("Unexpected crop dimensions");
         return img;
       }
       const canvas = $("poster").querySelector("canvas");
       function drawGrid(images) {
-        const ctx = canvas.getContext("2d"),
-          r = rows[scene];
+        // Enlarge grid tiles by an integer factor only, preserving output pixels.
+        const factor = { 360: 3, 540: 2, 720: 2, 1080: 1 }[input];
+        const ratio = pixels(768) * factor / 768;
+        canvas.width = Math.round(2400 * ratio);
+        canvas.height = Math.round(1784 * ratio);
+        const ctx = canvas.getContext("2d"), r = rows[scene];
+        ctx.scale(ratio, ratio);
+        ctx.imageSmoothingEnabled = false;
         ctx.fillStyle = "#faf9fe";
         ctx.fillRect(0, 0, 2400, 1784);
         ctx.fillStyle = "#6530ca";
@@ -1664,7 +1794,7 @@
         ctx.fillText("AniMender v1.0.1", 32, 61);
         ctx.fillStyle = "#211e30";
         ctx.font = "600 34px system-ui";
-        ctx.fillText(series[Math.floor(scene / 3)][en] + "  /  " + r.title[en], 555, 60);
+        ctx.fillText(series[Math.floor(scene / 3)][en] + "  /  " + r.title[en], 490, 60, 1220);
         ctx.textAlign = "right";
         ctx.fillText($("meta").textContent, 2368, 60);
         ctx.textAlign = "left";
@@ -1674,15 +1804,23 @@
           ctx.fillStyle = j >= 7 ? "#6331bc" : "#241e35";
           ctx.font = "600 32px system-ui";
           ctx.fillText(img.alt, x, y - 16);
-          ctx.drawImage(img, 384 + r.offset[0], 192 + r.offset[1], 768, 480, x, y, 768, 480);
+          ctx.save();
+          ctx.resetTransform();
+          ctx.drawImage(
+            img, pixels(384 + r.offset[0]), pixels(192 + r.offset[1]), pixels(768), pixels(480),
+            Math.round(x * ratio), Math.round(y * ratio), pixels(768) * factor, pixels(480) * factor,
+          );
+          ctx.restore();
         });
         ctx.fillStyle = "#615875";
         ctx.font = "27px system-ui";
-        ctx.fillText("1920 × 1080 → 3840 × 2160    /    768 × 480 px    /    sRGB", 32, 1759);
+        const dimensions = pixels(1920) + " × " + input + " → " + pixels(3840) + " × " + input * 2;
+        const crop = pixels(768) + " × " + pixels(480) + " px";
+        ctx.fillText(dimensions + "    /    " + crop + "    /    " + factor + "×    /    sRGB", 32, 1759);
         canvas.setAttribute("aria-label", [r.title[en], ...Object.values(models)].join(", "));
       }
       $("save").onclick = () => {
-        const name = "AniMender-v1.0.1-" + pad(scene + 1) + ".png";
+        const name = "AniMender-v1.0.1-" + input + "p-" + pad(scene + 1) + ".png";
         canvas.toBlob((blob) => {
           if (!blob) return;
           const link = document.createElement("a");
@@ -1695,9 +1833,9 @@
       async function load() {
         const rev = ++token,
           grid = $("compare").hidden;
-        $("srcA").hidden = $("srcB").hidden = grid;
+        $("srcA").hidden = $("srcB").hidden = true;
         $("save").disabled = true;
-        canvas.hidden = true;
+        canvas.style.visibility = "hidden";
         $("message").textContent = tr("載入中…", "Loading…");
         stage.style.visibility = "hidden";
         try {
@@ -1707,10 +1845,11 @@
           if (rev !== token) return;
           if (grid) {
             drawGrid(images);
-            canvas.hidden = false;
+            canvas.style.visibility = "visible";
             $("save").disabled = false;
           } else {
             const [l, r] = images;
+            $("srcA").hidden = $("srcB").hidden = false;
             $("srcA").href = l.src;
             $("srcB").href = r.src;
             $("left").replaceChildren(l);
@@ -1739,11 +1878,12 @@
       function dims() {
         let w = stage.clientWidth,
           h = stage.clientHeight,
-          iw = zoom ? (1536 * zoom) / devicePixelRatio : w,
-          ih = zoom ? (864 * zoom) / devicePixelRatio : h;
+          iw = zoom ? (pixels(1536) * zoom) / devicePixelRatio : w,
+          ih = zoom ? (pixels(864) * zoom) / devicePixelRatio : h;
         return { w, h, iw, ih };
       }
       function place() {
+        stage.style.maxWidth = zoom ? (pixels(1536) * zoom) / devicePixelRatio + "px" : "";
         let { w, h, iw, ih } = dims();
         if (!w) return;
         let x = iw <= w ? (w - iw) / 2 : clamp(w / 2 - panX * iw, w - iw, 0),
@@ -1805,9 +1945,13 @@
       };
       $("swap").onclick = () => {
         [a.value, b.value] = [b.value, a.value];
+        saveViewer();
         load();
       };
-      a.onchange = b.onchange = load;
+      a.onchange = b.onchange = () => {
+        saveViewer();
+        load();
+      };
 
       function view(grid) {
         $("poster").hidden = !grid;
@@ -1826,11 +1970,16 @@
       localize();
       if (location.hash === "#playback") $("playback").open = true;
       const preset = params.get("view");
+      const selected = Number(params.get("scene")) - 1;
+      const initial = Number.isInteger(selected) && rows[selected] ? selected : 0;
+      for (const [field, name] of [[a, "left"], [b, "right"]]) {
+        if (Object.hasOwn(models, params.get(name))) field.value = params.get(name);
+      }
       if (preset === "bangs" || preset === "hair-tips") {
         const bangs = preset === "bangs";
-        const left = params.get("left");
-        a.value = bangs && ["bilinear", "anime4k_ul", "artcnn"].includes(left) ? left : "anime4k_ul";
-        b.value = bangs ? "quality" : "fast";
+        if (!Object.hasOwn(models, params.get("left"))) a.value = "anime4k_ul";
+        if (!Object.hasOwn(models, params.get("right"))) b.value = bangs ? "quality" : "fast";
+        if (!supports(input, 6)) input = 1080;
         choose(6);
         scale(2);
         // Keep the original hair-tips link centered on its previous crop.
@@ -1838,7 +1987,8 @@
         panY = (bangs ? 410 : 415) / 864;
         place();
       } else {
-        choose(0);
+        if (!supports(input, initial)) input = 1080;
+        choose(initial);
         scale(0);
       }
     </script>

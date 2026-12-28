@@ -82,14 +82,21 @@ class ReadmeTests(unittest.TestCase):
         methods = ("bilinear", "ewa_lanczossharp", "nnedi3", "artcnn",
                    "anime4k_ul", "ani4k", "anisd", "fast", "quality")
         folder = ROOT / "assets" / "compare"
-        expected = {f"{n}-{method}.webp" for n in range(9)
-                    for method in (*methods, "locator")}
-        self.assertEqual({p.name for p in folder.iterdir()}, expected)
+        expected = {}
+        for height, count in ((360, 9), (540, 9), (720, 6), (1080, 9)):
+            prefix = "" if height == 1080 else f"{height}p-"
+            size = (1536 * height // 1080, 864 * height // 1080)
+            self.assertIn(f'data-input="{height}"', page)
+            for n in range(count):
+                for method in methods:
+                    expected[f"{prefix}{n}-{method}.webp"] = size
+                expected[f"{prefix}{n}-locator.webp"] = (640, 360)
+        self.assertEqual({p.name for p in folder.iterdir()}, set(expected))
         for method in methods:
             self.assertIn(method, page)
-        for name in expected:
+        for name, size in expected.items():
             with self.subTest(image=name), Image.open(folder / name) as image:
-                self.assertEqual(image.size, (640, 360) if "locator" in name else (1536, 864))
+                self.assertEqual(image.size, size)
                 self.assertEqual(image.mode, "RGB")
                 self.assertEqual(image.format, "WEBP")
                 self.assertFalse({"xmp", "exif", "icc_profile"} & image.info.keys())
