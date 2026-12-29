@@ -388,10 +388,10 @@ DEMO_SHA256 = {
     "assets/compare/8-locator.webp": "287385fecd8a15f2f3d64c9e05d4cedaaa475085a326c9bf96010f89b916005e",
     "assets/compare/8-nnedi3.webp": "3e4535678c8660fd1592e53c35eff7fed0342ad8a60f3cea1da632b01eef3896",
     "assets/compare/8-quality.webp": "e2cdf8261266efdf0d9f90fb969248f3b1f87042eb0343e00a11f3fca09b2a73",
-    "assets/lpips.png": "be8cab01014c8e603c92fefff621921d4faaafee4c26ce9f90b46532002be45f",
-    "assets/lpips.zh-TW.png": "e08d427d49ce728c3803590aceab85be54b848309a8b7d14f9fcdae9230ca7fd",
-    "assets/psnr.png": "101737bd61835b49394983fd22514421ce5b6dc1fd1dea38fc08b331e0fbda44",
-    "assets/psnr.zh-TW.png": "12f43d8f6c578468008de3c086115fdcdc9f631a4b855f8adbd8b39f16b7ef5b",
+    "assets/lpips.png": "e19424fbd5d7a8b08468a361f8a4a23d1558d90034664e49b33a4374f4bb8639",
+    "assets/lpips.zh-TW.png": "94e1743c9005040f5873878526b437fd814a29f44938700b5ec658cd1f20d8f5",
+    "assets/psnr.png": "d934f852c5cc44cd0a508ee05b55821299521d55f1b1c8c708fe14943a4c8c7e",
+    "assets/psnr.zh-TW.png": "f0c43df559270067ea7c117879a47d9f8dd340cdac329c170246f7046528c007",
 }
 
 

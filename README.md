@@ -52,7 +52,7 @@ The profiles preserve your scaling settings. A typical setup uses `scale=ewa_lan
 
 Close mpv and back up your files. For manual loading, replace only the shader you use. Auto checks all three shaders and disables itself if files are missing, modified or from different builds.
 
-- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) and the complete shader bundle, then restart mpv. The new script accepts the complete v1.0.1 bundle. The old script cannot load the new bundle.
+- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) and the complete shader bundle, then restart mpv. The new script also accepts the complete v1.0.1 bundle. The old script cannot load the new bundle.
 - **Fast ×1 is now Restore ×1.** Update the profiles in `mpv.conf` to keep using `animender-fast-x1`, or use `animender-restore-x1`. For custom shader paths, change `AniMender-Fast-x1.glsl` to `AniMender-Restore-x1.glsl`.
 - **Roll back** — Restore all three shaders from your backup, then restore the matching `animender.lua`.
 - **Fullscreen stutter** — Add the `[animender-fullscreen]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) and try `--profile=animender-auto,animender-fullscreen`. The window may stay large after exiting fullscreen.
@@ -72,13 +72,15 @@ Close mpv and back up your files. For manual loading, replace only the shader yo
 
 ## Benchmarks
 
+**Restore ×1** raised 1080p PSNR from 40.63 to 41.23 dB in a separate 24-episode restoration test. Median GPU render time at native 1080p was 3.72 ms on the RX 9070 XT.
+
 ### Nine upscalers by resolution · v1.1.0
 
 **Quality ×2** ranked first in mean PSNR and SSIM at all three input sizes. It gained **0.336, 0.200 and 0.161 dB** over v1.0.1 at 360p, 540p and 720p respectively. **Fast ×2** had slightly lower LPIPS in the 720p proxy test.
 
 [Compare by resolution, title and episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
 
-We sampled three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. Of 569 frame pairs, 530 passed alignment checks at every resolution. All methods used these same pairs. Each title carries equal weight. P50 and P95 cover 324 warm frames per method and resolution on the RX 9070 XT. After optimizing Quality ×2, we retimed it on the same clips and GPU and kept the earlier timings for the eight unchanged methods. Compare methods within a resolution because the reference processing differs.
+We sampled three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. Of 569 frame pairs, 530 passed alignment checks at every resolution. All methods used these same pairs. Each title carries equal weight. P50 and P95 cover 324 warm frames per method and resolution on the RX 9070 XT. We retimed Fast ×2 after the final optimization. For the other eight methods we kept the previous measurements on the same GPU, clips and timestamps. Compare methods within a resolution because the reference processing differs.
 
 <details>
 <summary>360p → 720p</summary>
@@ -89,7 +91,7 @@ We downscaled the 1080p Blu-ray to 720p with Lanczos3. [View by episode](https:/
 |---|---:|---:|---:|---:|---:|
 | AniMender Quality ×2 | **32.719** | **0.93351** | **0.08826** | 1.717 | 2.269 |
 | Anime4K UL | 32.375 | 0.92469 | 0.09349 | 1.021 | 1.259 |
-| AniMender Fast ×2 | 32.302 | 0.92957 | 0.09239 | 0.673 | 0.904 |
+| AniMender Fast ×2 | 32.302 | 0.92957 | 0.09239 | 0.848 | 0.905 |
 | ArtCNN C4F32 | 31.901 | 0.91669 | 0.09981 | 1.876 | 2.466 |
 | AniSD i4 | 31.880 | 0.92271 | 0.10347 | 2.516 | 3.281 |
 | Ani4K v2 | 31.196 | 0.91371 | 0.12818 | 3.223 | 3.273 |
@@ -107,7 +109,7 @@ We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
 | AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 3.620 | 4.758 |
-| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 1.245 | 1.690 |
+| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 1.593 | 1.643 |
 | AniSD i4 | 34.623 | 0.94686 | 0.09227 | 5.076 | 6.633 |
 | Anime4K UL | 34.613 | 0.94488 | 0.09081 | 1.891 | 2.458 |
 | ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 3.514 | 4.655 |
@@ -126,7 +128,7 @@ We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
 | AniMender Quality ×2 | **39.090** | **0.97107** | 0.04755 | 6.370 | 8.104 |
-| AniMender Fast ×2 | 38.884 | 0.97054 | **0.04733** | 2.293 | 2.747 |
+| AniMender Fast ×2 | 38.884 | 0.97054 | **0.04733** | 2.092 | 2.717 |
 | AniSD i4 | 38.267 | 0.96646 | 0.05208 | 8.786 | 10.766 |
 | Anime4K UL | 38.241 | 0.96538 | 0.05217 | 3.338 | 4.244 |
 | ArtCNN C4F32 | 37.888 | 0.96260 | 0.05028 | 5.730 | 7.874 |
@@ -143,7 +145,7 @@ We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](
 
 ![RGB PSNR versus GPU render time for nine methods. Higher and further left is better.](assets/psnr.png)
 
-At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.37 ms for Fast ×2** and **12.99 ms for Quality ×2**. The charts use 540p → 1080p quality scores because these clips have no native 4K reference.
+At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.29 ms for Fast ×2** and **12.99 ms for Quality ×2**. The charts use 540p → 1080p quality scores because these clips have no native 4K reference.
 
 [Compare 4K crops and results](https://ribeye0.github.io/AniMender/?lang=en#playback)
 
@@ -153,7 +155,7 @@ At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.37 ms for Fast
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
 | AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 12.99 | 15.26 |
-| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 4.37 | 5.71 |
+| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 4.29 | 5.67 |
 | AniSD i4 | 34.623 | 0.94686 | 0.09227 | 18.99 | 21.93 |
 | Anime4K UL | 34.613 | 0.94488 | 0.09081 | 7.47 | 9.38 |
 | ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 12.01 | 14.56 |
