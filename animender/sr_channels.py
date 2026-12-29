@@ -4,7 +4,7 @@ import hashlib
 import re
 import struct
 
-from . import sr_fast
+from . import sr_fast, sr_phases
 
 BASE_SHA256 = "8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"
 QUALITY_SHA256 = "e99c7c043efbe0e3dfba71d7f1fd8d4b6c0331d409a3190a399191641e4da2ec"
@@ -46,10 +46,11 @@ def buffer(index, rows, raw):
     return f"//!BUFFER AMW{index}\n//!VAR vec4 coeff{index}[{len(vectors)}]\n{payload.hex()}\n\n"
 
 
-def _stem_fetch(xy, restore):
+def _stem_fetch(xy, restore, native=False):
     if restore:
         return f"texelFetch(HOOKED_raw, min({xy}, ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul"
-    return f"clamp(texelFetch(HOOKED_raw, clamp({xy} - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0)"
+    halo = sr_phases.RADIUS if native else 16
+    return f"clamp(texelFetch(HOOKED_raw, clamp({xy} - {halo}, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0)"
 
 
 def _compact_tap(index, restore):
@@ -80,7 +81,7 @@ def convolution(index, restore, *, compact=False, native=False):
     channels = 3 * phases if stem else 32
     size = "(ivec2(HOOKED_size) + 1) / 2"
     if native:
-        size = "ivec2(HOOKED_size) + ivec2(32)"
+        size = f"ivec2(HOOKED_size) + ivec2({2 * sr_phases.RADIUS})"
     elif not restore:
         size += " + ivec2(16)"
     lines = [
@@ -105,7 +106,7 @@ def convolution(index, restore, *, compact=False, native=False):
         for block in range(phases if stem else GROUPS):
             if stem:
                 xy = "q" if native else f"2 * q + ivec2({block % 2}, {block // 2})"
-                lines.append(f"        vec3 v{block} = {_stem_fetch(xy, restore)};")
+                lines.append(f"        vec3 v{block} = {_stem_fetch(xy, restore, native)};")
             else:
                 lines.append(
                     f"        vec4 v{block} = texelFetch(AM{index - 1}_raw, q + ivec2(0, {block} * size.y), 0);"
@@ -136,7 +137,7 @@ def optimize(source, model, *, compact=False):
 # SHA-256 of each reference exporter output with only FP16 payload lines
 # removed. Geometry, padding, scale guards and output math remain locked.
 _TEMPLATES = {
-    "n32": "94b0d7eed23f828ec6f216080e33bb8532fb42c0f3ed6da8ec56c8d13ca0045d",
+    "n32": "95986912697077ceb4cc1254382d197d9fa26079c48e9a694db2366aed165a3b",
     "Fast-x1": "66351eb56747864b27b4879b3ad4598cdfdad56d6a7b4fbb9611a8d7a810a001",
     "Fast-x2": "0a498a91b90580ee533007172f8debe12a77f48890d5736499226363c30d1104",
     "Quality-x2": "8a132ca7f4f69484ba2143e678ce94aab1a93293fed601216a8f627a84a1e4b3",
@@ -182,6 +183,8 @@ def _emit(source, model, compact):
         stages[i] = stages[i].split("//!COMPUTE", 1)[0] + convolution(
             i, model == "Fast-x1", compact=compact, native=native
         )
-    if model != "Fast-x2":
-        stages[7] = sr_fast.output_stage(stages[7], restore=model == "Fast-x1", native=native)
+    if native:
+        header, stages[7] = sr_phases.specialize(header, stages[7])
+    elif model != "Fast-x2":
+        stages[7] = sr_fast.output_stage(stages[7], restore=model == "Fast-x1")
     return "//!HOOK MAIN".join([header, *stages]).encode("ascii")

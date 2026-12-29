@@ -63,7 +63,7 @@ Close mpv and back up your files. For manual loading, replace only the shader yo
 
 ![Single-frame inference, EdgeRepConv kernel fusion and the three output heads](assets/pipeline.svg)
 
-**Quality ×2** uses N32-303 as of v1.1.0. Six blocks process 32 channels at the input resolution. A 3×3 convolution predicts four RGB corrections per input pixel.
+**Quality ×2** uses N32-303 as of v1.1.0. Six blocks process 32 channels at the input resolution. A 3×3 convolution predicts four RGB corrections per input pixel. Each GPU thread reads the features once and writes a 2×2 output block.
 
 **Fast ×1 and Fast ×2** keep their existing weights and pack 2×2 pixel groups into channels to halve both spatial dimensions. Both ×2 models add corrections to a bilinear upscale. The exporter folds each EdgeRepConv block into one convolution. All three models use eight GPU passes per frame.
 
@@ -77,7 +77,7 @@ Close mpv and back up your files. For manual loading, replace only the shader yo
 
 [Compare by resolution, title and episode](https://ribeye0.github.io/AniMender/?lang=en&res=540#benchmark)
 
-We sampled three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. Of 569 frame pairs, 530 passed alignment checks at every resolution. All methods used these same pairs. Each title carries equal weight. P50 and P95 cover 324 warm frames per method and resolution on the RX 9070 XT. Compare methods within a resolution because the reference processing differs.
+We sampled three episodes each of *Wandering Witch*, *Engage Kiss* and *Jellyfish Can’t Swim in the Night*. Of 569 frame pairs, 530 passed alignment checks at every resolution. All methods used these same pairs. Each title carries equal weight. P50 and P95 cover 324 warm frames per method and resolution on the RX 9070 XT. After optimizing Quality ×2, we retimed it on the same clips and GPU and kept the earlier timings for the eight unchanged methods. Compare methods within a resolution because the reference processing differs.
 
 <details>
 <summary>360p → 720p</summary>
@@ -86,7 +86,7 @@ We downscaled the 1080p Blu-ray to 720p with Lanczos3. [View by episode](https:/
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **32.719** | **0.93351** | **0.08826** | 2.246 | 2.648 |
+| AniMender Quality ×2 | **32.719** | **0.93351** | **0.08826** | 1.717 | 2.269 |
 | Anime4K UL | 32.375 | 0.92469 | 0.09349 | 1.021 | 1.259 |
 | AniMender Fast ×2 | 32.302 | 0.92957 | 0.09239 | 0.673 | 0.904 |
 | ArtCNN C4F32 | 31.901 | 0.91669 | 0.09981 | 1.876 | 2.466 |
@@ -105,7 +105,7 @@ We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 4.069 | 5.357 |
+| AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 3.620 | 4.758 |
 | AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 1.245 | 1.690 |
 | AniSD i4 | 34.623 | 0.94686 | 0.09227 | 5.076 | 6.633 |
 | Anime4K UL | 34.613 | 0.94488 | 0.09081 | 1.891 | 2.458 |
@@ -124,7 +124,7 @@ We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **39.090** | **0.97107** | 0.04755 | 6.966 | 8.675 |
+| AniMender Quality ×2 | **39.090** | **0.97107** | 0.04755 | 6.370 | 8.104 |
 | AniMender Fast ×2 | 38.884 | 0.97054 | **0.04733** | 2.293 | 2.747 |
 | AniSD i4 | 38.267 | 0.96646 | 0.05208 | 8.786 | 10.766 |
 | Anime4K UL | 38.241 | 0.96538 | 0.05217 | 3.338 | 4.244 |
@@ -142,7 +142,7 @@ We compared the 1080p output directly with the 1080p Blu-ray. [View by episode](
 
 ![RGB PSNR versus GPU render time for nine methods. Higher and further left is better.](assets/psnr.png)
 
-At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.37 ms for Fast ×2** and **14.67 ms for Quality ×2**. The charts use 540p → 1080p quality scores because these clips have no native 4K reference.
+At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.37 ms for Fast ×2** and **12.99 ms for Quality ×2**. The charts use 540p → 1080p quality scores because these clips have no native 4K reference.
 
 [Compare 4K crops and results](https://ribeye0.github.io/AniMender/?lang=en#playback)
 
@@ -151,7 +151,7 @@ At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.37 ms for Fast
 
 | Method | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 14.67 | 16.90 |
+| AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 12.99 | 15.26 |
 | AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 4.37 | 5.71 |
 | AniSD i4 | 34.623 | 0.94686 | 0.09227 | 18.99 | 21.93 |
 | Anime4K UL | 34.613 | 0.94488 | 0.09081 | 7.47 | 9.38 |

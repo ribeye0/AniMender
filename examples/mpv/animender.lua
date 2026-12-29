@@ -15,7 +15,7 @@ local approved = {
         ["8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"]="legacy-aad9a21",
     },
     sr = {name="Quality-x2",
-        ["7d32fdfa1982e69064f0a55b4f0553fefe0e9490676d8693444758810293b4a3"]="v1.1.0",
+        ["17399a36f53ba23be813309b3810fa4402731a58f79c5b8cbc8860a4221dec06"]="v1.1.0",
         ["69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34"]="v1.0.1",
         ["cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5"]="fixed-v1.0.1",
         ["305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494"]="v1.0.0",

@@ -33,8 +33,8 @@ EXPECTED = {
         "radv": "5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
     },
     "Quality-x2": {
-        "unrolled": "7d32fdfa1982e69064f0a55b4f0553fefe0e9490676d8693444758810293b4a3",
-        "radv": "8bca8c8dd9a5ab29862e5af8ae68ecd1626db29a51c8794895d84e19313df2a8"
+        "unrolled": "17399a36f53ba23be813309b3810fa4402731a58f79c5b8cbc8860a4221dec06",
+        "radv": "9d7f16bb80c7e86fcd5beba426615fb326213f9740db8763bb04ffd0e9eb378d"
     }
 }
 
