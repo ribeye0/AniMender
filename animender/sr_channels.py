@@ -72,17 +72,22 @@ def _compact_tap(index, restore):
     yield "        }"
 
 
-def convolution(index, restore, *, compact=False):
+def convolution(index, restore, *, compact=False, native=False):
     """The spatial grid covers one plane. Each lane writes eight packed planes."""
     w, h = TILE
     stem = index == 0
+    phases = 1 if native else 4
+    channels = 3 * phases if stem else 32
+    size = "(ivec2(HOOKED_size) + 1) / 2"
+    if native:
+        size = "ivec2(HOOKED_size) + ivec2(32)"
+    elif not restore:
+        size += " + ivec2(16)"
     lines = [
         f"//!COMPUTE {w} {h * GROUPS} {w} {h}",
         "void hook() {",
         "    ivec2 p = ivec2(gl_GlobalInvocationID.xy);",
-        "    ivec2 size = (ivec2(HOOKED_size) + 1) / 2;"
-        if restore
-        else "    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);",
+        f"    ivec2 size = {size};",
         "    if (any(greaterThanEqual(p, size))) return;",
     ]
     for j in range(GROUPS):
@@ -92,14 +97,14 @@ def convolution(index, restore, *, compact=False):
         "        ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;",
         "        if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;",
     ]
-    if compact:
+    if compact and not (stem and native):
         lines.extend(_compact_tap(index, restore))
     else:
         # Preserve v1's tap, phase/block and channel order for each accumulator.
         # Expanding the small inner loop is critical on the tested NVIDIA driver.
-        for block in range(4 if stem else GROUPS):
+        for block in range(phases if stem else GROUPS):
             if stem:
-                xy = f"2 * q + ivec2({block % 2}, {block // 2})"
+                xy = "q" if native else f"2 * q + ivec2({block % 2}, {block // 2})"
                 lines.append(f"        vec3 v{block} = {_stem_fetch(xy, restore)};")
             else:
                 lines.append(
@@ -107,9 +112,9 @@ def convolution(index, restore, *, compact=False):
                 )
             for j in range(GROUPS):
                 for c in range(3 if stem else 4):
-                    feature = block + 4 * c if stem else block * 4 + c
+                    feature = block + phases * c if stem else block * 4 + c
                     offset = (1 + feature) * GROUPS + j
-                    pitch = (12 if stem else 32) * GROUPS
+                    pitch = channels * GROUPS
                     lines.append(
                         f"        s{j} += v{block}[{c}] * coeff{index}[tap * {pitch} + {offset}];"
                     )
@@ -131,6 +136,7 @@ def optimize(source, model, *, compact=False):
 # SHA-256 of each reference exporter output with only FP16 payload lines
 # removed. Geometry, padding, scale guards and output math remain locked.
 _TEMPLATES = {
+    "n32": "94b0d7eed23f828ec6f216080e33bb8532fb42c0f3ed6da8ec56c8d13ca0045d",
     "Fast-x1": "66351eb56747864b27b4879b3ad4598cdfdad56d6a7b4fbb9611a8d7a810a001",
     "Fast-x2": "0a498a91b90580ee533007172f8debe12a77f48890d5736499226363c30d1104",
     "Quality-x2": "8a132ca7f4f69484ba2143e678ce94aab1a93293fed601216a8f627a84a1e4b3",
@@ -161,11 +167,12 @@ def from_ema(source, model, *, compact=True):
 
 
 def _emit(source, model, compact):
+    native = model == "n32"
     header, *stages = source.decode("ascii").split("//!HOOK MAIN")
     if model == "Fast-x1":
         stages = ["\n//!WHEN " + RESTORE_WHEN + stage for stage in stages]
     for i in range(7):
-        rows = 109 if i == 0 else 289
+        rows = (28 if native else 109) if i == 0 else 289
         pattern = rf"//!TEXTURE AMW{i}\n//!SIZE {rows} 8\n//!FORMAT rgba16hf\n//!FILTER NEAREST\n([0-9a-f]+)\n\n"
         header, n = re.subn(
             pattern, lambda m, i=i, rows=rows: buffer(i, rows, m[1]), header
@@ -173,8 +180,8 @@ def _emit(source, model, compact):
         if n != 1:
             raise ValueError("unexpected texture declaration")
         stages[i] = stages[i].split("//!COMPUTE", 1)[0] + convolution(
-            i, model == "Fast-x1", compact=compact
+            i, model == "Fast-x1", compact=compact, native=native
         )
     if model != "Fast-x2":
-        stages[7] = sr_fast.output_stage(stages[7], restore=model == "Fast-x1")
+        stages[7] = sr_fast.output_stage(stages[7], restore=model == "Fast-x1", native=native)
     return "//!HOOK MAIN".join([header, *stages]).encode("ascii")

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="1160" height="570" viewBox="0 0 1160 570" role="img" aria-labelledby="title desc">
   <title id="title">AniMender architecture</title>
-  <desc id="desc">A single RGB frame enters a residual convolutional network. Pixel unshuffle packs 1080p into 12 channels. Six reparameterized blocks operate at 960 by 540. The output head reconstructs either 1080p or 4K. At export the learned, identity and projected edge kernels combine into one convolution per block.</desc>
+  <desc id="desc">A single RGB frame enters a residual convolutional network. Fast uses pixel unshuffle to process a 960 by 540 grid. Quality uses N32 on the original 1920 by 1080 grid. Each model uses six reparameterized blocks. The output head reconstructs either 1080p or 4K. At export the learned, identity and projected edge kernels combine into one convolution per block.</desc>
   <style>
     text {font-family:"Times New Roman","Liberation Serif","Nimbus Roman",Times,serif; font-size:23px; fill:#1b1824; text-anchor:middle}
     .heading {font-weight:bold; font-size:27px; text-anchor:start}
@@ -54,9 +54,9 @@
   <circle cx="137" cy="154" r="4.5" fill="#272431"/>
 
   <rect class="op" x="163" y="111" width="134" height="86" rx="3"/>
-  <text x="230" y="147" class="bold">Pixel</text>
-  <text x="230" y="175">unshuffle ×2</text>
-  <text x="230" y="230" class="small">12 channels</text>
+  <text x="230" y="137" class="bold">Input grid</text>
+  <text x="230" y="162" class="small">Fast · pack 2×2</text>
+  <text x="230" y="184" class="small">Quality · RGB</text>
   <path class="wire" d="M297 154H326"/>
   <rect class="conv" x="328" y="111" width="126" height="86" rx="3"/>
   <text x="391" y="147" class="bold">3×3 Conv</text>
@@ -89,8 +89,8 @@
   <path d="M1055.5 129V197 M1064 129V197 M1072.5 129V197 M1081 129V197 M1089.5 129V197 M1098 129V197 M1106.5 129V197 M1047 137.5H1115 M1047 146H1115 M1047 154.5H1115 M1047 163H1115 M1047 171.5H1115 M1047 180H1115 M1047 188.5H1115" stroke="#9888b5" stroke-width="0.95"/>
   <text x="1090" y="230" class="bold">Output</text>
   <text x="1090" y="256" class="small">1080p or 4K</text>
-  <path d="M163 244V254H345 M636 254H815V244" fill="none" stroke="#675380" stroke-width="1.5"/>
-  <text x="490" y="261" class="note">960 × 540 feature maps</text>
+  <path d="M163 244V254H230 M750 254H815V244" fill="none" stroke="#675380" stroke-width="1.5"/>
+  <text x="490" y="261" class="note">Fast · 960 × 540      /      Quality (N32) · 1920 × 1080</text>
 
   <path class="rule" d="M22 287H1138 M609 306V550"/>
 
@@ -136,6 +136,6 @@
   <text x="642" y="461" class="left">Fast ×2</text>
   <text x="813" y="461">1</text><text x="882" y="461">48</text><text x="949" y="461">4</text><text x="1062" y="461">3840 × 2160</text>
   <text x="642" y="501" class="left">Quality ×2</text>
-  <text x="813" y="501">3</text><text x="882" y="501">48</text><text x="949" y="501">4</text><text x="1062" y="501">3840 × 2160</text>
-  <text x="885" y="542" class="note">Shuffle factor <tspan class="math">r</tspan> is relative to the 960 × 540 grid.</text>
+  <text x="813" y="501">3</text><text x="882" y="501">12</text><text x="949" y="501">2</text><text x="1062" y="501">3840 × 2160</text>
+  <text x="885" y="542" class="note">Shuffle factor <tspan class="math">r</tspan> is relative to each model’s grid.</text>
 </svg>

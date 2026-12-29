@@ -150,7 +150,23 @@ mp={
  msg={info=function()end},osd_message=function()end,add_timeout=function()end,
  command_native=function(c) return {status=0,stdout=hashes[c.args[3]] or "mock"} end
 }
-dofile("examples/mpv/animender.lua")
+local current=hashes.sr
+local message
+mp.msg.info=function(msg) message=msg end
+mp.msg.warn=function(msg) message=msg end
+local function check(quality, expected)
+ hashes.sr=quality
+ message=nil
+ dofile("examples/mpv/animender.lua")
+ assert(message and message:find(expected,1,true), message)
+end
+check(nil,"Missing or unverified")
+check(string.rep("0",64),"Missing or unverified")
+check("305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494","Mixed")
+assert(next(keys)==nil and next(props)==nil)
+check("69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34","shader set v1.0.1")
+events,keys,props={},{},{}
+check(current,"shader set v1.1.0")
 local function load() events["start-file"]();events["file-loaded"]() end
 load();assert(live=="fast2")
 assert(keys.F7==nil)

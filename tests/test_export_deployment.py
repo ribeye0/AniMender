@@ -11,7 +11,7 @@ from unittest.mock import patch
 import torch
 
 from animender import export, sr_channels
-from animender.model import AniMender, SuperResolution
+from animender.model import AniMender, N32, SuperResolution
 from animender.sr_guard import Guard, guarded_shader
 from scripts import build_release, build_startup
 from scripts.review_fast_x2 import verify_quality_export
@@ -171,7 +171,7 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), expected)
                 path.write_bytes(raw)
             locked = build_startup.candidates(source=root)
-            for name in sr_channels.MODELS:
+            for name in ("Fast-x1", "Fast-x2"):
                 path = root / f"AniMender-{name}.glsl"
                 raw = path.read_bytes()
                 for bad in [raw + b" ", locked["radv/" + path.name]]:
@@ -180,6 +180,35 @@ class DeploymentTests(unittest.TestCase):
                         build_startup.candidates(source=root)
                 path.write_bytes(raw)
 
+    def test_n32_checkpoint_and_guard(self):
+        model = N32().eval()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "n32.pt"
+            torch.save({"config": {"variant": "n32"}, "ema": model.state_dict()}, path)
+            restored = export.load_model(path)
+        with torch.no_grad():
+            x = torch.rand(1, 3, 17, 33)
+            expected = Guard(model)(x)
+            self.assertEqual(expected.shape, (1, 3, 34, 66))
+            torch.testing.assert_close(Guard(restored).deploy()(x), expected)
+        for target in ("radv", "unrolled"):
+            text = export.deployment_shader(restored, target=target)
+            self.assertEqual(text.count("//!WHEN " + sr_channels.SR_WHEN), 8)
+            self.assertEqual(text.count("//!HEIGHT HOOKED.h 32 + 8 *"), 7)
+            self.assertIn("p = outPos / 2 + ivec2(16)", text)
+
+    def test_pinned_n32(self):
+        model = build_startup.quality_model()
+        self.assertFalse(model.packed)
+        guard = Guard(model)
+        self.assertEqual((guard.packed, guard.shuffle, guard.grid), (False, 2, "1952x8896"))
+        self.assertEqual(sum(p.numel() for p in model.parameters()), 59852)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "corrupt.hex"
+            path.write_text("00")
+            with self.assertRaisesRegex(ValueError, "N32 weight mismatch"):
+                build_startup.quality_model(path)
+
 
 class QualityTileTests(unittest.TestCase):
     def test_partial_tiles_cover_the_frame_once(self):
@@ -187,7 +216,7 @@ class QualityTileTests(unittest.TestCase):
         from animender.sr_fast import LANES, ROWS
 
         code = (build_release.ROOT / "GLSL/AniMender-Quality-x2.glsl").read_text()
-        self.assertIn(f"tile / 4, ivec2(HOOKED_size) / ivec2({LANES*2}, {ROWS*2})", code)
+        self.assertIn(f"tile / 2, ivec2(HOOKED_size) / ivec2({LANES}, {ROWS})", code)
         self.assertIn("scalarPixel(origin + ivec2(0, r))", code)
         for w, h in [(640, 360), (641, 361), (854, 480), (960, 540), (1280, 720),
                      (720, 1280), (1920, 1080), (1920, 803), (2560, 1440)]:
@@ -195,10 +224,10 @@ class QualityTileTests(unittest.TestCase):
             written = np.zeros((2*h, 2*w), dtype=np.uint8)
             for y in range((2*h + ROWS - 1) // ROWS):
                 for x in range((2*w + LANES - 1) // LANES):
-                    if x//4 >= w//(LANES*2) or y//4 >= h//(ROWS*2):
+                    if x//2 >= w//LANES or y//2 >= h//ROWS:
                         written[y*ROWS:(y+1)*ROWS, x*LANES:(x+1)*LANES] += 1
                     else:
-                        u = x//4 * 4*LANES + x%4
-                        v = y//4 * 4*ROWS + y%4
-                        written[v:v+4*ROWS:4, u:u+4*LANES:4] += 1
+                        u = x//2 * 2*LANES + x%2
+                        v = y//2 * 2*ROWS + y%2
+                        written[v:v+2*ROWS:2, u:u+2*LANES:2] += 1
             self.assertTrue(np.all(written == 1), h)

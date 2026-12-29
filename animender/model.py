@@ -123,3 +123,11 @@ class SuperResolution(AniMender):
             x = F.pixel_unshuffle(F.pad(x, (0, w % 2, 0, h % 2), mode="replicate"), 2)
         residual = F.pixel_shuffle(self.layers(x), self.shuffle)
         return base + residual[..., : h * 2, : w * 2]
+
+
+class N32(SuperResolution):
+    """Quality x2 on the native input grid, with a 12-channel RGB phase head."""
+
+    def __init__(self):
+        super().__init__("sr-c")
+        self.variant = "n32"

@@ -43,7 +43,8 @@ class ReleaseTest(unittest.TestCase):
                          "scripts/prime_shaders.py"):
                 self.assertIn(raw + release.VERSION + "/" + path, links)
                 self.assertTrue((ROOT / path).is_file())
-            self.assertIn("https://github.com/ribeye0/AniMender/tree/aad9a21abeacb57e93408efbe384ac5c39c8fd47", links)
+            self.assertIn("https://github.com/ribeye0/AniMender/releases/tag/" + release.VERSION, links)
+            self.assertIn("](scripts/build_startup.py)", text)
             size = (ROOT / "GLSL/AniMender-Fast-x2.glsl").stat().st_size
             self.assertIn(f"{size / 1000:.0f} KB", text)
 

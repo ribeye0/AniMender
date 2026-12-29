@@ -4,17 +4,18 @@ local utils = require "mp.utils"
 -- the original build so users can update Lua before replacing the GLSL.
 local approved = {
     fast = {name="Fast-x1",
-        ["b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"]="v1.0.1",
+        ["b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"]="v1.1.0",
         ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="fixed-v1.0.1",
         ["bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b22b"]="legacy-aad9a21",
     },
     fast2 = {name="Fast-x2",
-        ["5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"]="v1.0.1",
+        ["5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"]="v1.1.0",
         ["8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"]="fixed-v1.0.1",
         ["160fab8875af38ce628405020b97f96e1eb84585f867ad2b2bccc7d645ca0ee4"]="v1.0.0",
         ["8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"]="legacy-aad9a21",
     },
     sr = {name="Quality-x2",
+        ["7d32fdfa1982e69064f0a55b4f0553fefe0e9490676d8693444758810293b4a3"]="v1.1.0",
         ["69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34"]="v1.0.1",
         ["cb8e1dfb625e7b6b1232b37bdf7c0e0036b4dea4e114eaeb70df9f4b965b21a5"]="fixed-v1.0.1",
         ["305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494"]="v1.0.0",
@@ -23,7 +24,7 @@ local approved = {
 }
 
 local function verify_set()
-    local paths, edition, restore = {}
+    local paths, versions = {}, {}
     for key, model in pairs(approved) do
         local file = "AniMender-" .. model.name .. ".glsl"
         local path = mp.find_config_file("shaders/" .. file)
@@ -36,18 +37,14 @@ local function verify_set()
         if not version then
             return nil, "Missing or unverified " .. file
         end
-        -- Fast x1 is byte-identical in v1.0.0 and the first v1.0.1 build. Resolve that
-        -- shared file against the edition of the two upscalers below.
-        if key == "fast" then
-            restore = version
-        elseif edition and edition ~= version then
-            return nil, "Mixed AniMender shader sets"
-        else
-            edition = version
-        end
-        paths[key] = path
+        paths[key], versions[key] = path, version
     end
-    if restore ~= edition and not (restore == "fixed-v1.0.1" and edition == "v1.0.0") then
+    -- Both Fast shaders are shared between v1.0.1 and v1.1.0.
+    -- v1.0.0 also shares Fast x1 with the first v1.0.1 build.
+    local edition = versions.sr
+    local fast2 = edition == "v1.0.1" and "v1.1.0" or edition
+    local fast = edition == "v1.0.0" and "fixed-v1.0.1" or fast2
+    if versions.fast2 ~= fast2 or versions.fast ~= fast then
         return nil, "Mixed AniMender shader sets"
     end
     return paths, edition
@@ -90,7 +87,7 @@ local function supported_size(w, h)
     if type(w) ~= "number" or type(h) ~= "number" or w <= 0 or h < 360 then
         return false
     end
-    if edition == "v1.0.1" then return true end
+    if edition == "v1.0.1" or edition == "v1.1.0" then return true end
     if edition == "fixed-v1.0.1" then
         return w*9 == h*16 and (h == 360 or h == 540 or h == 720 or h == 1080)
     end

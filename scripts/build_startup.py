@@ -1,7 +1,7 @@
 """Build both locked GLSL candidates without training data, a GPU or a network.
 
 Run python -m scripts.build_startup. Use --source with a directory of official
-reference shaders from commit aad9a21 for an offline build. Use --exported
+Fast shaders from commit aad9a21 for an offline build. Use --exported
 with a directory containing unrolled/ and radv/ for packaging EMA exports.
 The output is a staging area, separate from GLSL/ and the public release.
 """
@@ -33,8 +33,8 @@ EXPECTED = {
         "radv": "5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
     },
     "Quality-x2": {
-        "unrolled": "69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34",
-        "radv": "64e57eedd8ae29feca225ebc8afade27961c33ffbcb2f0b5c5dd2cc032b25da4"
+        "unrolled": "7d32fdfa1982e69064f0a55b4f0553fefe0e9490676d8693444758810293b4a3",
+        "radv": "8bca8c8dd9a5ab29862e5af8ae68ecd1626db29a51c8794895d84e19313df2a8"
     }
 }
 
@@ -56,6 +56,24 @@ def baseline(name, source):
         ) from exc
 
 
+def quality_model(path=ROOT / "animender/n32.fp16.hex"):
+    """Read N32-303 fused convolutions in layer order (OIHW, bias), little-endian FP16."""
+    import numpy as np
+    import torch
+    from animender.model import N32
+
+    raw = bytes.fromhex(path.read_text(encoding="ascii"))
+    if digest(raw) != "51197fc5624299439fe4e02ebc61858339f8446def09e54c3046841a85c0e3cd":
+        raise ValueError("N32 weight mismatch")
+    weights = torch.from_numpy(np.frombuffer(raw, dtype="<f2").astype("float32"))
+    model = N32().deploy()
+    with torch.no_grad():
+        sizes = [p.numel() for p in model.parameters()]
+        for param, src in zip(model.parameters(), weights.split(sizes), strict=True):
+            param.copy_(src.view_as(param))
+    return model
+
+
 def candidates(*, source=None, exported=None):
     if source is not None and exported is not None:
         raise ValueError("Choose a single input directory")
@@ -63,13 +81,20 @@ def candidates(*, source=None, exported=None):
     for model in sorted(sr_channels.MODELS):
         name = f"AniMender-{model}.glsl"
         if exported is None:
-            original = baseline(name, source)
+            if model == "Quality-x2":
+                from animender.export import deployment_shader
+
+                quality = quality_model()
+            else:
+                original = baseline(name, source)
         for target in TARGETS:
             path = f"{target}/{name}"
-            if exported is None:
-                data = sr_channels.optimize(original, model, compact=target == "radv")
-            else:
+            if exported is not None:
                 data = (exported / path).read_bytes()
+            elif model == "Quality-x2":
+                data = deployment_shader(quality, target=target).encode("ascii")
+            else:
+                data = sr_channels.optimize(original, model, compact=target == "radv")
             if digest(data) != EXPECTED[model][target]:
                 raise ValueError("Unexpected candidate bytes for " + path)
             files[path] = data

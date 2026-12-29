@@ -23,6 +23,7 @@
 # Do not inherit directory contents. Allow only the intended source formats.
 /animender/*
 !/animender/*.py
+!/animender/n32.fp16.hex
 !/animender/alignment/
 !/animender/experiments/
 /animender/alignment/*

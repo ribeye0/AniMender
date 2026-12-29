@@ -9,7 +9,7 @@ LANES = 64
 WEIGHT_COUNT = 1 + 9 * 32
 
 
-def output_stage(stage, *, restore):
+def output_stage(stage, *, restore, native=False):
     """Preserve the original color and residual math after the convolution."""
     directives, _ = stage.split("//!COMPUTE", 1)
     marker = "    vec4 original" if restore else "    vec2 pos"
@@ -25,8 +25,8 @@ def output_stage(stage, *, restore):
     body = stage.split("ivec2 outPos = ivec2(gl_GlobalInvocationID.xy);", 1)[1]
     lines.append("void scalarPixel(ivec2 outPos) {" + body.rstrip())
     # A whole workgroup produces one subpixel phase. Adjacent tiles
-    # interleave their writes at stride 2 (x1) or 4 (x2).
-    stride = 2 if restore else 4
+    # interleave their writes at stride 2 (Fast x1 or N32) or 4 (SR-B).
+    stride = 2 if restore or native else 4
     lines += [
         "void hook() {",
         "    ivec2 tile = ivec2(gl_WorkGroupID.xy);",
@@ -37,6 +37,8 @@ def output_stage(stage, *, restore):
     ]
     if restore:
         lines.append("    ivec2 size = (ivec2(HOOKED_size) + 1) / 2;")
+    elif native:
+        lines += ["    p += 16;", "    ivec2 size = ivec2(HOOKED_size) + ivec2(32);"]
     else:
         lines += ["    p += 8;", "    ivec2 size = (ivec2(HOOKED_size) + 1) / 2 + ivec2(16);"]
     # All lanes must help populate shared memory before any lane returns.
@@ -45,11 +47,13 @@ def output_stage(stage, *, restore):
         f"        weights[k] = texelFetch(AMW7, ivec2(k, group), 0);",
         "    barrier();",
     ]
-    # Only complete phase groups can use interleaved writes. At 540p
-    # the x2 output ends with a 128-column strip and an 8-row strip.
+    # Only complete phase groups can use interleaved writes. Partial
+    # tiles need scalar writes even when just one dimension is odd.
     # Map those workgroups contiguously after the shared-memory barrier.
     if restore:
         fallback = f"any(notEqual(ivec2(HOOKED_size) % ivec2({LANES * 2}, {ROWS * 2}), ivec2(0)))"
+    elif native:
+        fallback = f"any(greaterThanEqual(tile / 2, ivec2(HOOKED_size) / ivec2({LANES}, {ROWS})))"
     else:
         fallback = (
             "any(greaterThanEqual(tile / 4, "
@@ -68,7 +72,7 @@ def output_stage(stage, *, restore):
         "    for (int tap = 0; tap < 9; ++tap) {",
         "        ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;",
     ]
-    # Quality x2 has an eight-pixel halo. Fast x1 needs explicit bounds.
+    # Both Quality heads have a feature halo. Fast x1 needs explicit bounds.
     for r in range(ROWS):
         lines.append(f"        ivec2 xy{r} = q + ivec2(0, {r});")
         if restore:

@@ -55,7 +55,7 @@ class ReadmeTests(unittest.TestCase):
                 with Image.open(ROOT / path) as image:
                     self.assertEqual(image.size, size)
                     image.verify()
-            for label in ("569", "530", "324", "v1.0.1", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
+            for label in ("569", "530", "324", "v1.1.0", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
                 self.assertIn(label, text)
 
     def test_bangs_comparison(self):
@@ -123,25 +123,29 @@ class ReadmeTests(unittest.TestCase):
         labels = "".join(root.itertext())
         self.assertNotRegex(labels, r"[\u4e00-\u9fff]")
         for label in ("EdgeRepConv", "Sobel", "Laplacian", "Fast ×1", "Fast ×2",
-                      "Quality ×2", "3840 × 2160"):
+                      "Quality ×2", "N32", "3840 × 2160"):
             self.assertIn(label, labels)
 
     def test_benchmark_parity(self):
         def data(text):
-            return [re.findall(r"\d+\.\d+", row) for row in text.splitlines()
-                    if row.startswith("|") and re.search(r"\| (?:\*\*)?\d+\.\d+ (?:dB|ms)", row)]
+            return [line for line in text.splitlines() if line.startswith("| ")
+                    and line.count("|") == 7 and re.search(r"\d+\.\d+", line)]
 
-        def playback(text):
-            return re.findall(r"^\| (RX 9070 XT|RTX 5090) \| (.+)$", text, re.M)
-
-        self.assertEqual(len(playback(READMES[0])), 2)
-        self.assertEqual(playback(READMES[0]), playback(READMES[1]))
-        self.assertEqual(len(data(READMES[0])), 7)
-        self.assertEqual(data(READMES[0]), data(READMES[1]))
+        rows = data(READMES[0])
+        self.assertEqual(len(rows), 4 * 9)
+        self.assertEqual(rows, data(READMES[1]))
+        for text in READMES:
+            self.assertIn("N32-303", text)
+            self.assertNotIn("RTX 5090", text)
+            # The short 4K timing summary must use the same medians as the table.
+            for name in ("Fast ×2", "Quality ×2"):
+                row, = [r for r in rows[-9:] if r.startswith(f"| AniMender {name} |")]
+                median = row.replace("**", "").strip("| ").split(" | ")[4]
+                self.assertIn(f"{median} ms", text)
 
     def test_cross_model_results(self):
         page = (ROOT / "index.html").read_text()
-        self.assertIn("v1.0.1", page)
+        self.assertIn("v1.1.0", page)
         self.assertNotIn("earlier loop", page)
         table = page.split('<details id="playback">')[1].split("<tbody>")[1].split("</tbody>")[0]
         rows = [re.findall(r"<t[hd][^>]*>([^<]*)</t[hd]>", row)
@@ -160,7 +164,7 @@ class ReadmeTests(unittest.TestCase):
             for figure in ("lpips", "psnr"):
                 self.assertIn(f"](assets/{figure}{suffix}.png)", text)
             self.assertIn("](assets/ashen.png)", text)
-            self.assertIn("v1.0.1", text)
+            self.assertIn("v1.1.0", text)
             self.assertIn("530", text)
             self.assertIn("324", text)
             text = text.split("#playback)")[1]

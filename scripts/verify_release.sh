@@ -22,7 +22,7 @@ python scripts/build_release.py
 python scripts/build_release.py --verify-only
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-# Rebuild each shipping shader from the reference shaders from aad9a21.
+# Rebuild Fast from aad9a21 and Quality from the pinned N32 deployment weights.
 python -m scripts.build_startup --output "$tmp/candidates"
 python -m scripts.build_startup --output "$tmp/candidates" --verify-only
 (cd "$tmp/candidates" && sha256sum -c SHA256SUMS)

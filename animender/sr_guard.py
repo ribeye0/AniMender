@@ -1,4 +1,4 @@
-"""Opt-in SR-A and SR-B inference with replicated context and low-contrast attenuation."""
+"""Opt-in SR-A, SR-B and N32 inference with replicated context and low-contrast attenuation."""
 
 import argparse
 from pathlib import Path
@@ -10,7 +10,7 @@ from torch.nn import functional as F
 from .export import load_model, shader
 from .sr_evaluate import luma
 
-# Use the same context for both heads. SR-B needs eight packed pixels
+# Use the same input context for all heads. SR-B needs eight packed pixels
 # on either side. SR-A's final 1x1 layer needs no extra context.
 RADIUS = 8
 HALO = 2 * RADIUS
@@ -52,15 +52,15 @@ def attenuate(x, prediction, base, mode):
 
 
 class Guard(nn.Module):
-    packed = True
-    shuffle = 4
-    grid = "976x4448"
-
     def __init__(self, model, *, mode="edge"):
         super().__init__()
-        if model.variant not in ("sr-a", "sr-b"):
-            raise ValueError("requires packed SR-A or SR-B")
+        if model.variant not in ("sr-a", "sr-b", "n32"):
+            raise ValueError("requires SR-A, SR-B or N32")
         self.model = model
+        self.packed = model.packed
+        self.shuffle = model.shuffle
+        # Width and stacked plane height for the 1080p profiling fixture.
+        self.grid = "976x4448" if self.packed else "1952x8896"
         if mode not in MODES:
             raise ValueError("unknown guard mode")
         self.mode = mode
@@ -85,15 +85,22 @@ def guarded_shader(guard):
     def edit(old, new, n):
         nonlocal text
         if text.count(old) != n:
-            raise ValueError("unexpected packed SR template: " + old)
+            raise ValueError("unexpected SR template: " + old)
         text = text.replace(old, new)
 
-    for axis, planes in [("w", 1), ("h", 8)]:
-        size = f"HOOKED.{axis} HOOKED.{axis} 2 % + 2 /"
-        edit(f"{size} {planes} *", f"{size} {2 * RADIUS} + {planes} *", 7)
-    edit("size = (src + 1) / 2;", f"size = (src + 1) / 2 + ivec2({2 * RADIUS});", 8)
+    if guard.model.variant == "n32":
+        for axis, planes in [("w", 1), ("h", 8)]:
+            size = f"HOOKED.{axis}"
+            edit(f"{size} {planes} *", f"{size} {2 * HALO} + {planes} *", 7)
+        edit("size = (src + 0) / 1;", f"size = src + ivec2({2 * HALO});", 8)
+        edit("p = outPos / 2;", f"p = outPos / 2 + ivec2({HALO});", 1)
+    else:
+        for axis, planes in [("w", 1), ("h", 8)]:
+            size = f"HOOKED.{axis} HOOKED.{axis} 2 % + 2 /"
+            edit(f"{size} {planes} *", f"{size} {2 * RADIUS} + {planes} *", 7)
+        edit("size = (src + 1) / 2;", f"size = (src + 1) / 2 + ivec2({2 * RADIUS});", 8)
+        edit("p = outPos / 4;", f"p = outPos / 4 + ivec2({RADIUS});", 1)
     edit("min(pixel, src-1)", f"clamp(pixel - ivec2({HALO}), ivec2(0), src-1)", 1)
-    edit("p = outPos / 4;", f"p = outPos / 4 + ivec2({RADIUS});", 1)
     if guard.mode != "halo":
         insert = f"""    float ymin = 1.0, ymax = 0.0;
     for (int j = 0; j < 9; ++j) {{

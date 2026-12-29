@@ -9,7 +9,7 @@ import torch
 from torch import nn
 
 from .sr_channels import SR_WHEN
-from .model import AniMender, ChannelGate, SuperResolution, SR_VARIANTS
+from .model import AniMender, N32, ChannelGate, SuperResolution, SR_VARIANTS
 
 
 def weight_texture(conv, name, tail):
@@ -160,7 +160,7 @@ def shader(model):
     )
 
 
-DEPLOY_MODELS = {"fast": "Fast-x1", "sr-a": "Fast-x2", "sr-b": "Quality-x2"}
+DEPLOY_MODELS = {"n32": "n32", "fast": "Fast-x1", "sr-a": "Fast-x2", "sr-b": "Quality-x2"}
 
 
 def deployment_shader(model, *, target="radv"):
@@ -195,7 +195,10 @@ def write_radv(model, path):
 def load_model(path):
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     variant = checkpoint["config"]["variant"]
-    model = SuperResolution(variant) if variant in SR_VARIANTS else AniMender(variant)
+    if variant == "n32":
+        model = N32()
+    else:
+        model = SuperResolution(variant) if variant in SR_VARIANTS else AniMender(variant)
     model.load_state_dict(checkpoint["ema"])
     return model.eval()
 
