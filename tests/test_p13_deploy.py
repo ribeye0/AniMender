@@ -82,7 +82,7 @@ class SpeedTest(unittest.TestCase):
             code = Path(f"GLSL/AniMender-{name}-x2.glsl").read_text()
             self.assertEqual(re.findall(r"^//!WHEN (.*)$", code, re.M), [SR_WHEN] * 8)
 
-        restore = Path("GLSL/AniMender-Fast-x1.glsl").read_text()
+        restore = Path("GLSL/AniMender-Restore-x1.glsl").read_text()
         self.assertEqual(re.findall(r"^//!WHEN (.*)$", restore, re.M), [RESTORE_WHEN] * 8)
 
     def test_upscale_gate(self):
@@ -130,12 +130,14 @@ local decoded={}
 local v={w=1920,h=1080}
 local dim={w=3840,h=2160,ml=0,mr=0,mt=0,mb=0}
 local live
-local ids={["Fast-x1"]="fast",["Fast-x2"]="fast2",["Quality-x2"]="sr"}
+local ids={["Restore-x1"]="fast",["Fast-x1"]="old",["Fast-x2"]="fast2",["Quality-x2"]="sr"}
 local hashes={}
 for key,id in pairs(ids) do
+ if id~="old" then
  local f=assert(io.popen("sha256sum GLSL/AniMender-"..key..".glsl"))
  hashes[id]=f:read("*l")
  f:close()
+ end
 end
 package.preload["mp.utils"]=function() return {file_info=function()return {} end,parse_json=function() return {streams={meta}} end} end
 mp={
@@ -164,7 +166,12 @@ check(nil,"Missing or unverified")
 check(string.rep("0",64),"Missing or unverified")
 check("305edf283e46708ff0b7c677f945f6eac96330b16c1d31d8164f5df2edc85494","Mixed")
 assert(next(keys)==nil and next(props)==nil)
+local current2=hashes.fast2
+hashes.old="b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"
+hashes.fast2="5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
+check(current,"shader set v1.1.0")
 check("69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34","shader set v1.0.1")
+hashes.fast2=current2
 events,keys,props={},{},{}
 check(current,"shader set v1.1.0")
 local function load() events["start-file"]();events["file-loaded"]() end

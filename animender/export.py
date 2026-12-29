@@ -160,7 +160,7 @@ def shader(model):
     )
 
 
-DEPLOY_MODELS = {"n32": "n32", "fast": "Fast-x1", "sr-a": "Fast-x2", "sr-b": "Quality-x2"}
+DEPLOY_MODELS = {"n32": "n32", "fast": "Restore-x1", "sr-a": "Fast-x2", "sr-b": "Quality-x2"}
 
 
 def deployment_shader(model, *, target="radv"):

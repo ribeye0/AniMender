@@ -289,7 +289,7 @@ def real(out, report, device):
             native, _ = capture(out, name + "-native", path, pts=pts, small=True)
             for label, fx in [
                 ("mpv", None),
-                ("fast", Path("GLSL/AniMender-Fast-x1.glsl")),
+                ("fast", Path("GLSL/AniMender-Restore-x1.glsl")),
             ]:
                 img, s = capture(out, name + "-" + label, path, fx, pts)
                 if not passes_ok(s["passes"], fx) or img.shape != (2160, 3840, 3):

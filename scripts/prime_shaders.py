@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-MODELS = ("Fast-x2", "Quality-x2", "Fast-x1")
+MODELS = ("Fast-x2", "Quality-x2", "Restore-x1")
 VIDEO = (
     "av://lavfi:color=black:size=1920x1080:rate=24000/1001:duration=0.5,"
     "format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
@@ -29,7 +29,7 @@ mp.add_periodic_timer(0.025, function()
     local list = mp.get_property_native("glsl-shaders") or {}
     local name = (list[1] or ""):match("AniMender%-([%w%-]+)%.glsl$")
     if not name or #list ~= 1 then return end
-    local kind = name == "Fast-x1" and "V1" or "x2"
+    local kind = name == "Restore-x1" and "V1" or "x2"
     local layers = {}
     for _, pass in ipairs(passes.fresh or {}) do
         local index = pass.desc:match("AniMender "..kind.." layer (%d+)")

@@ -28,7 +28,7 @@ class ReadmeTests(unittest.TestCase):
 
     def test_upscaling_requirements(self):
         for text in READMES:
-            for item in ("360p", "1.3×", "Fast ×2", "Quality ×2", "Fast ×1"):
+            for item in ("360p", "1.3×", "Fast ×2", "Quality ×2", "Restore ×1"):
                 self.assertIn(item, text)
 
     def test_comparison_settings(self):
@@ -122,7 +122,7 @@ class ReadmeTests(unittest.TestCase):
         root = ElementTree.parse(ROOT / diagram).getroot()
         labels = "".join(root.itertext())
         self.assertNotRegex(labels, r"[\u4e00-\u9fff]")
-        for label in ("EdgeRepConv", "Sobel", "Laplacian", "Fast ×1", "Fast ×2",
+        for label in ("EdgeRepConv", "Sobel", "Laplacian", "Restore ×1", "Fast ×2",
                       "Quality ×2", "N32", "3840 × 2160"):
             self.assertIn(label, labels)
 

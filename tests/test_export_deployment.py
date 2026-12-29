@@ -53,7 +53,7 @@ class DeploymentTests(unittest.TestCase):
                 unrolled = export.deployment_shader(copy, target="unrolled")
                 data = out.read_text()
                 self.assertLess(len(data), len(unrolled))
-                self.assertEqual(data.count("//!BUFFER"), 7)
+                self.assertEqual(data.count("//!BUFFER"), 8 if variant == "fast" else 7)
                 self.assertEqual(data.count("//!COMPUTE"), 8)
                 self.assertEqual(
                     data.count("//!WHEN " + export.SR_WHEN),
@@ -99,7 +99,7 @@ class DeploymentTests(unittest.TestCase):
         for match in sr_channels._PAYLOAD.finditer(raw):
             bad = raw[:match.start()] + b"007c" + raw[match.start() + 4:]
             with self.assertRaisesRegex(ValueError, "Non-finite"):
-                sr_channels.from_ema(bad, "Fast-x1")
+                sr_channels.from_ema(bad, "Restore-x1")
 
     def test_reject_nonfinite_checkpoint(self):
         net = SuperResolution("sr-a")
@@ -166,15 +166,15 @@ class DeploymentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for name, expected in sr_channels.MODELS.items():
-                path = root / f"AniMender-{name}.glsl"
+                path = root / f"AniMender-{name}.glsl".replace("Restore-x1", "Fast-x1")
                 raw = build_startup.baseline(path.name, None)
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), expected)
                 path.write_bytes(raw)
             locked = build_startup.candidates(source=root)
-            for name in ("Fast-x1", "Fast-x2"):
-                path = root / f"AniMender-{name}.glsl"
+            for name in ("Restore-x1", "Fast-x2"):
+                path = root / f"AniMender-{name}.glsl".replace("Restore-x1", "Fast-x1")
                 raw = path.read_bytes()
-                for bad in [raw + b" ", locked["radv/" + path.name]]:
+                for bad in [raw + b" ", locked[f"radv/AniMender-{name}.glsl"]]:
                     path.write_bytes(bad)
                     with self.assertRaisesRegex(ValueError, "aad9a21"):
                         build_startup.candidates(source=root)

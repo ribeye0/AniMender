@@ -2,7 +2,7 @@
 
 **AniMender 是一套用於 mpv 的即時動畫修復與升頻模型。** 支援 360p 以上的任意 SDR 解析度，不限寬高比。每支 GLSL Shader 都內含模型權重，播放時無需安裝 Python。
 
-**[下載 Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-v1.1.0-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
+**[下載 Fast ×2 · 616 KB](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-v1.1.0-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
 
 ![《夜晚的水母不會游泳》中央瀏海特寫。左上為 Bilinear，右上為 Anime4K UL，左下為 ArtCNN C4F32，右下為 AniMender Quality ×2。](assets/bangs.png)
 
@@ -22,9 +22,9 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 |---|---|---|
 | [Fast ×2](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl) | 2× | 1440p 或 4K 播放的首選，GPU 負擔較低 |
 | [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Quality-x2.glsl) | 2× | GPU 有餘裕時，優先保留細節 |
-| [Fast ×1](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x1.glsl) | 1× | 原尺寸修復，後續縮放交給 mpv |
+| [Restore ×1](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Restore-x1.glsl) | 1× | 原尺寸修復，修復結果與原片各佔一半 |
 
-扣除 mpv 加上的黑邊後，畫面**寬、高都放大至少 1.3×** 時，Fast ×2 和 Quality ×2 才會啟用。未達門檻時，Auto 會使用 Fast ×1。
+扣除 mpv 加上的黑邊後，畫面**寬、高都放大至少 1.3×** 時，Fast ×2 和 Quality ×2 才會啟用。未達門檻時，Auto 會使用 Restore ×1。
 
 **色彩相容性**　AniMender 主要以 BT.709 SDR 動畫訓練及驗證。其他 SDR 片源也能使用，畫質尚未完整評估。手動載入會覆蓋本次播放的 Shader 清單，請避開 HDR 影片。
 
@@ -35,12 +35,12 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) 的 `[animender-auto]` 段落附加到自己的 `mpv.conf`，把 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) 放在同一目錄。
 3. 執行 `mpv --profile=animender-auto "video.mkv"`。需安裝支援 Lua 的 mpv、`ffprobe` 和 `sha256sum`。
 
-Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度至少 360 像素的本機 SDR 影片（8 或 10 位元、4:2:0），包括 BT.601、BT.709、BT.2020 SDR 和 sRGB。色彩標記缺漏時，Auto 預設按 SDR 處理。偵測到 HDR（如 PQ、HLG 或 Dolby Vision）或已有其他 Shader 時，Auto 不會介入。
+Auto 會依顯示尺寸，在 Restore ×1 和 Fast ×2 之間切換。支援高度至少 360 像素的本機 SDR 影片（8 或 10 位元、4:2:0），包括 BT.601、BT.709、BT.2020 SDR 和 sRGB。色彩標記缺漏時，Auto 預設按 SDR 處理。偵測到 HDR（如 PQ、HLG 或 Dolby Vision）或已有其他 Shader 時，Auto 不會介入。
 
 | [快捷鍵](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/input.conf) | 功能 |
 |---|---|
 | F6 | 切換 Quality ×2 |
-| F8 | 切換至 Fast ×1 或恢復自動選擇 |
+| F8 | 切換至 Restore ×1 或恢復自動選擇 |
 | F9 | 暫停或恢復處理 |
 
 範例保留使用者的縮放設定。日常播放可搭配 `scale=ewa_lanczossharp`、`cscale=ewa_lanczossharp` 和 `dscale=mitchell`。
@@ -52,7 +52,8 @@ Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度�
 
 先關閉 mpv 並備份檔案。手動載入只需換掉使用中的 Shader。Auto 會核對三支 Shader，缺檔、混用版本或校驗失敗都會停用。
 
-- **更新 Auto**　請同時更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) 和三款合集，再重開 mpv。新版腳本也能辨識完整的 v1.0.1 合集，舊腳本則會拒絕新版 Quality ×2。
+- **Fast ×1 更名為 Restore ×1**　更新 `mpv.conf` 的設定區段後，仍可沿用 `animender-fast-x1`，也可改用 `animender-restore-x1`。若直接指定檔名，請將 `AniMender-Fast-x1.glsl` 改為 `AniMender-Restore-x1.glsl`。
+- **更新 Auto**　請同時更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) 和三款合集，再重開 mpv。新版腳本也能辨識完整的 v1.0.1 合集，舊腳本無法載入新版合集。
 - **還原備份**　先還原備份中的三支 Shader，再還原配套的 `animender.lua`。
 - **切換全螢幕時卡頓**　加入 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) 的 `[animender-fullscreen]` 段落，試用 `--profile=animender-auto,animender-fullscreen`。退出全螢幕後，視窗可能維持較大尺寸。
 - **預熱 Vulkan 快取**　Linux 使用者可下載 [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/scripts/prime_shaders.py)，執行 `python3 prime_shaders.py ~/.config/mpv/shaders`。工具會短暫播放兩次全螢幕黑畫面，確認能讀回快取。預熱 ×2 仍須達到啟用門檻。
@@ -65,7 +66,7 @@ Auto 會依顯示尺寸，在 Fast ×1 和 Fast ×2 之間切換。支援高度�
 
 **Quality ×2** 從 v1.1.0 起採用 N32-303。六個卷積區塊都在輸入解析度上處理 32 個通道，最後用 3×3 卷積預測每個輸入像素對應的四組 RGB 修正值。每個 GPU 執行緒只讀一次特徵，就能寫出 2×2 個輸出像素。
 
-**Fast ×1 和 Fast ×2** 沿用原有模型，先將 2×2 像素重排到通道維度，讓寬高各減半。兩款 ×2 都在雙線性插值上加回修正值。匯出時，每個 EdgeRepConv 區塊會合併為單一卷積，三款模型每幀各執行八個 GPU 運算階段。
+**Restore ×1 和 Fast ×2** 沿用原有模型，先將 2×2 像素重排到通道維度，讓寬高各減半。Restore ×1 先將修復值限制在有效色域，再與原片混合。Fast ×2 展開通道迴圈以加快運算。兩款 ×2 都在雙線性插值上加回修正值。匯出時，每個 EdgeRepConv 區塊會合併為單一卷積，三款模型每幀各執行八個 GPU 運算階段。
 
 [模型](animender/model.py) · [GLSL 匯出](animender/export.py) · [畫質評估](animender/sr_evaluate.py) · [重建發布用 Shader](scripts/build_startup.py)
 
@@ -164,7 +165,7 @@ RX 9070 XT 播放 1080p → 4K 時，每幀 GPU 渲染耗時中位數為 **Fast 
 ![九種方法的 LPIPS 與 GPU 渲染耗時，越靠左上越好](assets/lpips.zh-TW.png)
 
 - **畫質**採用相同的 530 組雙幀樣本。以 libplacebo 將附帶周圍像素的 96×96 區塊放大兩倍，取中央 120×120 像素與 1080p BD 比對。LPIPS 使用 AlexNet。NNEDI3 在此設定下約有半像素偏移，保留原始輸出計分。
-- **耗時**取自九段 1080p 影片，輪替測試順序，每段暖機後取 36 幀，合併每種方法的 324 幀計算 P50、P95。計時涵蓋 mpv 全部 GPU 渲染階段，排除解碼、啟動與顯示。
+- **耗時**取自九段 1080p 影片，各方法對齊相同時間段，每段暖機後取 36 幀，合併每種方法的 324 幀計算 P50、P95。計時涵蓋 mpv 全部 GPU 渲染階段，排除解碼、啟動與顯示。
 - **設定**採用 mpv 0.42.0、gpu-next、Vulkan（RADV）、`cscale=ewa_lanczos`。雙線性插值使用 `scale=bilinear`，其他方法使用 `scale=ewa_lanczossharp`。AniMender 使用 [v1.1.0](https://github.com/ribeye0/AniMender/releases/tag/v1.1.0) 的 GLSL 檔。
 
 </details>

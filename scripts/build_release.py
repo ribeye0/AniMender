@@ -14,7 +14,7 @@ VERSION = "v1.1.0"
 NAME = f"AniMender-{VERSION}-GLSL.zip"
 OUTPUT = ROOT / "dist" / "release" / VERSION
 # One public file per model. The export targets are internal build choices.
-TARGETS = {"Fast-x1": "radv", "Fast-x2": "radv", "Quality-x2": "unrolled"}
+TARGETS = {"Restore-x1": "unrolled", "Fast-x2": "unrolled", "Quality-x2": "unrolled"}
 SHADERS = tuple(f"AniMender-{model}.glsl" for model in TARGETS)
 ASSETS = (*SHADERS, NAME, "SHA256SUMS")
 STAMP = (1980, 1, 1, 0, 0, 0)

@@ -65,7 +65,7 @@ def probe(name, pack, shuffle, kernel, target_height=2160):
 if __name__ == "__main__":
     torch.manual_seed(42)
     torch.set_num_threads(2)
-    probe("Fast x1", 2, 2, 3, 1080)
+    probe("Restore x1", 2, 2, 3, 1080)
     probe("A", 2, 4, 1)
     probe("B", 2, 4, 3)
     probe("C", 1, 2, 3)

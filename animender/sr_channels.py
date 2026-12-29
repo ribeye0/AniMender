@@ -12,7 +12,7 @@ RESTORE_SHA256 = "bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b2
 MODELS = {
     "Fast-x2": BASE_SHA256,
     "Quality-x2": QUALITY_SHA256,
-    "Fast-x1": RESTORE_SHA256,
+    "Restore-x1": RESTORE_SHA256,
 }
 
 # Use the same integer comparisons as mpv Auto, including the exact 1.3x boundary.
@@ -138,7 +138,7 @@ def optimize(source, model, *, compact=False):
 # removed. Geometry, padding, scale guards and output math remain locked.
 _TEMPLATES = {
     "n32": "95986912697077ceb4cc1254382d197d9fa26079c48e9a694db2366aed165a3b",
-    "Fast-x1": "66351eb56747864b27b4879b3ad4598cdfdad56d6a7b4fbb9611a8d7a810a001",
+    "Restore-x1": "66351eb56747864b27b4879b3ad4598cdfdad56d6a7b4fbb9611a8d7a810a001",
     "Fast-x2": "0a498a91b90580ee533007172f8debe12a77f48890d5736499226363c30d1104",
     "Quality-x2": "8a132ca7f4f69484ba2143e678ce94aab1a93293fed601216a8f627a84a1e4b3",
 }
@@ -148,7 +148,7 @@ _PAYLOAD = re.compile(rb"(?m)^[0-9a-f]{1000,}$")
 def from_ema(source, model, *, compact=True):
     """Specialize a freshly emitted reference shader without stock weights."""
     # Migrate the authenticated legacy template before checking the current layout.
-    if model != "Fast-x1" and hashlib.sha256(source).hexdigest() == MODELS.get(model):
+    if model != "Restore-x1" and hashlib.sha256(source).hexdigest() == MODELS.get(model):
         source = source.replace(_REFERENCE_WHEN, SR_WHEN.encode("ascii"))
     layout = _PAYLOAD.sub(b"", source)
     if hashlib.sha256(layout).hexdigest() != _TEMPLATES.get(model):
@@ -167,10 +167,27 @@ def from_ema(source, model, *, compact=True):
     return _emit(source, model, compact)
 
 
+def _expand(text, var, expected):
+    """Expand channel loops only. Keep the tap order and spatial loop intact."""
+    pattern = rf"^( +)for \(int {var} = 0; {var} < (\d+); \+\+{var}\) {{\n(.*?)^\1}}"
+
+    def emit(match):
+        indent, count, body = match.groups()
+        return "\n".join(
+            indent + "{\n" + re.sub(rf"\b{var}\b", str(i), body) + indent + "}"
+            for i in range(int(count))
+        )
+
+    result, count = re.subn(pattern, emit, text, flags=re.S | re.M)
+    if count != expected:
+        raise ValueError(f"Unexpected {var} loop count")
+    return result
+
+
 def _emit(source, model, compact):
     native = model == "n32"
     header, *stages = source.decode("ascii").split("//!HOOK MAIN")
-    if model == "Fast-x1":
+    if model == "Restore-x1":
         stages = ["\n//!WHEN " + RESTORE_WHEN + stage for stage in stages]
     for i in range(7):
         rows = (28 if native else 109) if i == 0 else 289
@@ -181,10 +198,16 @@ def _emit(source, model, compact):
         if n != 1:
             raise ValueError("unexpected texture declaration")
         stages[i] = stages[i].split("//!COMPUTE", 1)[0] + convolution(
-            i, model == "Fast-x1", compact=compact, native=native
+            i, model == "Restore-x1", compact=compact or model in ("Restore-x1", "Fast-x2"), native=native
         )
     if native:
         header, stages[7] = sr_phases.specialize(header, stages[7])
-    elif model != "Fast-x2":
-        stages[7] = sr_fast.output_stage(stages[7], restore=model == "Fast-x1")
-    return "//!HOOK MAIN".join([header, *stages]).encode("ascii")
+    elif model == "Restore-x1":
+        header = sr_phases.pack_head(header)
+        stages[7] = stages[7].split("//!COMPUTE", 1)[0] + sr_phases.RESTORE_HEAD
+    elif model == "Quality-x2":
+        stages[7] = sr_fast.output_stage(stages[7], restore=False)
+    text = "//!HOOK MAIN".join([header, *stages])
+    if not compact and model in ("Restore-x1", "Fast-x2"):
+        text = _expand(_expand(text, "c", 6), "b", 7)
+    return text.encode("ascii")

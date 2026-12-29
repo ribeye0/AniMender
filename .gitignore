@@ -60,7 +60,7 @@
 !/examples/mpv/input.conf
 !/examples/mpv/animender.lua
 /GLSL/*
-!/GLSL/AniMender-Fast-x1.glsl
+!/GLSL/AniMender-Restore-x1.glsl
 !/GLSL/AniMender-Fast-x2.glsl
 !/GLSL/AniMender-Quality-x2.glsl
 /scripts/*

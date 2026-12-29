@@ -18,7 +18,7 @@ from .p4_video import ART, OPTIONS, capture
 ROOT = Path("runs/p13")
 VERSIONS = {
     "native": None,
-    "fast": Path("GLSL/AniMender-Fast-x1.glsl"),
+    "fast": Path("GLSL/AniMender-Restore-x1.glsl"),
     "edge": Path("runs/p12.5/edge.glsl"),
     "off": None,
     "art": ART,

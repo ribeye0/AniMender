@@ -18,7 +18,7 @@ LIMIT = 33.3
 FPS = 24000 / 1001
 DIR = Path("runs/p13.1")
 SHADERS = {
-    "fast": Path("GLSL/AniMender-Fast-x1.glsl"),
+    "fast": Path("GLSL/AniMender-Restore-x1.glsl"),
     "edge": Path("GLSL/AniMender-Quality-x2.glsl"),
 }
 PROBE = Path("scripts/mpv/p13_clock.lua")

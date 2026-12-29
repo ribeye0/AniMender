@@ -24,12 +24,12 @@ TARGETS = ("unrolled", "radv")
 # Lock the tested binaries independently of the generator. Bumping one
 # requires a new pixel and playback check on both tested drivers.
 EXPECTED = {
-    "Fast-x1": {
-        "unrolled": "64a7818b660a0b7a99df19a41b2dc96a3a793cdc83f1bd13d23e203d89649592",
-        "radv": "b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"
+    "Restore-x1": {
+        "unrolled": "65f33357139cacdbb38877c90c99b04e22f0429ab4b27fd6abef63f028c86b71",
+        "radv": "d7b68ad2ef971fb18dbe39f3b9f2afd579c0d919b0ffefd32d1d01cbcc229c18"
     },
     "Fast-x2": {
-        "unrolled": "4bc55ee420f197230fd5f2f35410c53f8d0dbf1ef88a5b2cbaf3a6d8d1673e91",
+        "unrolled": "b7c4b7f2ef3869562d205bf565b32b24936cae514e46b4972a49251fd2c5e0fe",
         "radv": "5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
     },
     "Quality-x2": {
@@ -44,6 +44,8 @@ def digest(data):
 
 
 def baseline(name, source):
+    # The pinned input predates the user-facing rename.
+    name = name.replace("AniMender-Restore-x1.", "AniMender-Fast-x1.")
     if source is not None:
         return (source / name).read_bytes()
     try:

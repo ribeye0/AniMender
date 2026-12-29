@@ -57,32 +57,113 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 4; ++b) {
-            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(b % 2, b / 2) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
-            s0 += v[0] * coeff0[tap * 96 + b * 8 + 8];
-            s0 += v[1] * coeff0[tap * 96 + b * 8 + 40];
-            s0 += v[2] * coeff0[tap * 96 + b * 8 + 72];
-            s1 += v[0] * coeff0[tap * 96 + b * 8 + 9];
-            s1 += v[1] * coeff0[tap * 96 + b * 8 + 41];
-            s1 += v[2] * coeff0[tap * 96 + b * 8 + 73];
-            s2 += v[0] * coeff0[tap * 96 + b * 8 + 10];
-            s2 += v[1] * coeff0[tap * 96 + b * 8 + 42];
-            s2 += v[2] * coeff0[tap * 96 + b * 8 + 74];
-            s3 += v[0] * coeff0[tap * 96 + b * 8 + 11];
-            s3 += v[1] * coeff0[tap * 96 + b * 8 + 43];
-            s3 += v[2] * coeff0[tap * 96 + b * 8 + 75];
-            s4 += v[0] * coeff0[tap * 96 + b * 8 + 12];
-            s4 += v[1] * coeff0[tap * 96 + b * 8 + 44];
-            s4 += v[2] * coeff0[tap * 96 + b * 8 + 76];
-            s5 += v[0] * coeff0[tap * 96 + b * 8 + 13];
-            s5 += v[1] * coeff0[tap * 96 + b * 8 + 45];
-            s5 += v[2] * coeff0[tap * 96 + b * 8 + 77];
-            s6 += v[0] * coeff0[tap * 96 + b * 8 + 14];
-            s6 += v[1] * coeff0[tap * 96 + b * 8 + 46];
-            s6 += v[2] * coeff0[tap * 96 + b * 8 + 78];
-            s7 += v[0] * coeff0[tap * 96 + b * 8 + 15];
-            s7 += v[1] * coeff0[tap * 96 + b * 8 + 47];
-            s7 += v[2] * coeff0[tap * 96 + b * 8 + 79];
+        {
+            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(0 % 2, 0 / 2) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
+            s0 += v[0] * coeff0[tap * 96 + 0 * 8 + 8];
+            s0 += v[1] * coeff0[tap * 96 + 0 * 8 + 40];
+            s0 += v[2] * coeff0[tap * 96 + 0 * 8 + 72];
+            s1 += v[0] * coeff0[tap * 96 + 0 * 8 + 9];
+            s1 += v[1] * coeff0[tap * 96 + 0 * 8 + 41];
+            s1 += v[2] * coeff0[tap * 96 + 0 * 8 + 73];
+            s2 += v[0] * coeff0[tap * 96 + 0 * 8 + 10];
+            s2 += v[1] * coeff0[tap * 96 + 0 * 8 + 42];
+            s2 += v[2] * coeff0[tap * 96 + 0 * 8 + 74];
+            s3 += v[0] * coeff0[tap * 96 + 0 * 8 + 11];
+            s3 += v[1] * coeff0[tap * 96 + 0 * 8 + 43];
+            s3 += v[2] * coeff0[tap * 96 + 0 * 8 + 75];
+            s4 += v[0] * coeff0[tap * 96 + 0 * 8 + 12];
+            s4 += v[1] * coeff0[tap * 96 + 0 * 8 + 44];
+            s4 += v[2] * coeff0[tap * 96 + 0 * 8 + 76];
+            s5 += v[0] * coeff0[tap * 96 + 0 * 8 + 13];
+            s5 += v[1] * coeff0[tap * 96 + 0 * 8 + 45];
+            s5 += v[2] * coeff0[tap * 96 + 0 * 8 + 77];
+            s6 += v[0] * coeff0[tap * 96 + 0 * 8 + 14];
+            s6 += v[1] * coeff0[tap * 96 + 0 * 8 + 46];
+            s6 += v[2] * coeff0[tap * 96 + 0 * 8 + 78];
+            s7 += v[0] * coeff0[tap * 96 + 0 * 8 + 15];
+            s7 += v[1] * coeff0[tap * 96 + 0 * 8 + 47];
+            s7 += v[2] * coeff0[tap * 96 + 0 * 8 + 79];
+        }
+        {
+            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(1 % 2, 1 / 2) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
+            s0 += v[0] * coeff0[tap * 96 + 1 * 8 + 8];
+            s0 += v[1] * coeff0[tap * 96 + 1 * 8 + 40];
+            s0 += v[2] * coeff0[tap * 96 + 1 * 8 + 72];
+            s1 += v[0] * coeff0[tap * 96 + 1 * 8 + 9];
+            s1 += v[1] * coeff0[tap * 96 + 1 * 8 + 41];
+            s1 += v[2] * coeff0[tap * 96 + 1 * 8 + 73];
+            s2 += v[0] * coeff0[tap * 96 + 1 * 8 + 10];
+            s2 += v[1] * coeff0[tap * 96 + 1 * 8 + 42];
+            s2 += v[2] * coeff0[tap * 96 + 1 * 8 + 74];
+            s3 += v[0] * coeff0[tap * 96 + 1 * 8 + 11];
+            s3 += v[1] * coeff0[tap * 96 + 1 * 8 + 43];
+            s3 += v[2] * coeff0[tap * 96 + 1 * 8 + 75];
+            s4 += v[0] * coeff0[tap * 96 + 1 * 8 + 12];
+            s4 += v[1] * coeff0[tap * 96 + 1 * 8 + 44];
+            s4 += v[2] * coeff0[tap * 96 + 1 * 8 + 76];
+            s5 += v[0] * coeff0[tap * 96 + 1 * 8 + 13];
+            s5 += v[1] * coeff0[tap * 96 + 1 * 8 + 45];
+            s5 += v[2] * coeff0[tap * 96 + 1 * 8 + 77];
+            s6 += v[0] * coeff0[tap * 96 + 1 * 8 + 14];
+            s6 += v[1] * coeff0[tap * 96 + 1 * 8 + 46];
+            s6 += v[2] * coeff0[tap * 96 + 1 * 8 + 78];
+            s7 += v[0] * coeff0[tap * 96 + 1 * 8 + 15];
+            s7 += v[1] * coeff0[tap * 96 + 1 * 8 + 47];
+            s7 += v[2] * coeff0[tap * 96 + 1 * 8 + 79];
+        }
+        {
+            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(2 % 2, 2 / 2) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
+            s0 += v[0] * coeff0[tap * 96 + 2 * 8 + 8];
+            s0 += v[1] * coeff0[tap * 96 + 2 * 8 + 40];
+            s0 += v[2] * coeff0[tap * 96 + 2 * 8 + 72];
+            s1 += v[0] * coeff0[tap * 96 + 2 * 8 + 9];
+            s1 += v[1] * coeff0[tap * 96 + 2 * 8 + 41];
+            s1 += v[2] * coeff0[tap * 96 + 2 * 8 + 73];
+            s2 += v[0] * coeff0[tap * 96 + 2 * 8 + 10];
+            s2 += v[1] * coeff0[tap * 96 + 2 * 8 + 42];
+            s2 += v[2] * coeff0[tap * 96 + 2 * 8 + 74];
+            s3 += v[0] * coeff0[tap * 96 + 2 * 8 + 11];
+            s3 += v[1] * coeff0[tap * 96 + 2 * 8 + 43];
+            s3 += v[2] * coeff0[tap * 96 + 2 * 8 + 75];
+            s4 += v[0] * coeff0[tap * 96 + 2 * 8 + 12];
+            s4 += v[1] * coeff0[tap * 96 + 2 * 8 + 44];
+            s4 += v[2] * coeff0[tap * 96 + 2 * 8 + 76];
+            s5 += v[0] * coeff0[tap * 96 + 2 * 8 + 13];
+            s5 += v[1] * coeff0[tap * 96 + 2 * 8 + 45];
+            s5 += v[2] * coeff0[tap * 96 + 2 * 8 + 77];
+            s6 += v[0] * coeff0[tap * 96 + 2 * 8 + 14];
+            s6 += v[1] * coeff0[tap * 96 + 2 * 8 + 46];
+            s6 += v[2] * coeff0[tap * 96 + 2 * 8 + 78];
+            s7 += v[0] * coeff0[tap * 96 + 2 * 8 + 15];
+            s7 += v[1] * coeff0[tap * 96 + 2 * 8 + 47];
+            s7 += v[2] * coeff0[tap * 96 + 2 * 8 + 79];
+        }
+        {
+            vec3 v = clamp(texelFetch(HOOKED_raw, clamp(2 * q + ivec2(3 % 2, 3 / 2) - 16, ivec2(0), ivec2(HOOKED_size) - 1), 0).rgb * HOOKED_mul, 0.0, 1.0);
+            s0 += v[0] * coeff0[tap * 96 + 3 * 8 + 8];
+            s0 += v[1] * coeff0[tap * 96 + 3 * 8 + 40];
+            s0 += v[2] * coeff0[tap * 96 + 3 * 8 + 72];
+            s1 += v[0] * coeff0[tap * 96 + 3 * 8 + 9];
+            s1 += v[1] * coeff0[tap * 96 + 3 * 8 + 41];
+            s1 += v[2] * coeff0[tap * 96 + 3 * 8 + 73];
+            s2 += v[0] * coeff0[tap * 96 + 3 * 8 + 10];
+            s2 += v[1] * coeff0[tap * 96 + 3 * 8 + 42];
+            s2 += v[2] * coeff0[tap * 96 + 3 * 8 + 74];
+            s3 += v[0] * coeff0[tap * 96 + 3 * 8 + 11];
+            s3 += v[1] * coeff0[tap * 96 + 3 * 8 + 43];
+            s3 += v[2] * coeff0[tap * 96 + 3 * 8 + 75];
+            s4 += v[0] * coeff0[tap * 96 + 3 * 8 + 12];
+            s4 += v[1] * coeff0[tap * 96 + 3 * 8 + 44];
+            s4 += v[2] * coeff0[tap * 96 + 3 * 8 + 76];
+            s5 += v[0] * coeff0[tap * 96 + 3 * 8 + 13];
+            s5 += v[1] * coeff0[tap * 96 + 3 * 8 + 45];
+            s5 += v[2] * coeff0[tap * 96 + 3 * 8 + 77];
+            s6 += v[0] * coeff0[tap * 96 + 3 * 8 + 14];
+            s6 += v[1] * coeff0[tap * 96 + 3 * 8 + 46];
+            s6 += v[2] * coeff0[tap * 96 + 3 * 8 + 78];
+            s7 += v[0] * coeff0[tap * 96 + 3 * 8 + 15];
+            s7 += v[1] * coeff0[tap * 96 + 3 * 8 + 47];
+            s7 += v[2] * coeff0[tap * 96 + 3 * 8 + 79];
         }
     }
     imageStore(out_image, p + ivec2(0, 0 * size.y), max(s0, vec4(0)));
@@ -120,17 +201,348 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 8; ++b) {
-            vec4 v = texelFetch(AM0_raw, q + ivec2(0, b * size.y), 0);
-            for (int c = 0; c < 4; ++c) {
-                s0 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 8];
-                s1 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 9];
-                s2 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 10];
-                s3 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 11];
-                s4 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 12];
-                s5 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 13];
-                s6 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 14];
-                s7 += v[c] * coeff1[tap * 256 + b * 32 + c * 8 + 15];
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 0 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 0 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 0 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 0 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 0 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 1 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 1 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 1 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 1 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 1 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 2 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 2 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 2 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 2 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 2 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 3 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 3 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 3 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 3 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 3 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 4 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 4 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 4 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 4 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 4 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 5 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 5 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 5 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 5 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 5 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 6 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 6 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 6 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 6 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 6 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM0_raw, q + ivec2(0, 7 * size.y), 0);
+            {
+                s0 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff1[tap * 256 + 7 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff1[tap * 256 + 7 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff1[tap * 256 + 7 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff1[tap * 256 + 7 * 32 + 3 * 8 + 15];
             }
         }
     }
@@ -169,17 +581,348 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 8; ++b) {
-            vec4 v = texelFetch(AM1_raw, q + ivec2(0, b * size.y), 0);
-            for (int c = 0; c < 4; ++c) {
-                s0 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 8];
-                s1 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 9];
-                s2 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 10];
-                s3 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 11];
-                s4 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 12];
-                s5 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 13];
-                s6 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 14];
-                s7 += v[c] * coeff2[tap * 256 + b * 32 + c * 8 + 15];
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 0 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 0 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 0 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 0 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 0 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 1 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 1 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 1 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 1 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 1 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 2 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 2 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 2 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 2 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 2 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 3 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 3 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 3 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 3 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 3 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 4 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 4 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 4 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 4 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 4 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 5 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 5 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 5 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 5 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 5 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 6 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 6 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 6 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 6 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 6 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM1_raw, q + ivec2(0, 7 * size.y), 0);
+            {
+                s0 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff2[tap * 256 + 7 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff2[tap * 256 + 7 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff2[tap * 256 + 7 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff2[tap * 256 + 7 * 32 + 3 * 8 + 15];
             }
         }
     }
@@ -218,17 +961,348 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 8; ++b) {
-            vec4 v = texelFetch(AM2_raw, q + ivec2(0, b * size.y), 0);
-            for (int c = 0; c < 4; ++c) {
-                s0 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 8];
-                s1 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 9];
-                s2 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 10];
-                s3 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 11];
-                s4 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 12];
-                s5 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 13];
-                s6 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 14];
-                s7 += v[c] * coeff3[tap * 256 + b * 32 + c * 8 + 15];
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 0 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 0 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 0 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 0 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 0 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 1 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 1 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 1 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 1 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 1 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 2 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 2 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 2 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 2 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 2 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 3 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 3 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 3 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 3 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 3 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 4 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 4 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 4 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 4 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 4 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 5 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 5 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 5 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 5 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 5 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 6 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 6 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 6 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 6 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 6 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM2_raw, q + ivec2(0, 7 * size.y), 0);
+            {
+                s0 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff3[tap * 256 + 7 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff3[tap * 256 + 7 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff3[tap * 256 + 7 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff3[tap * 256 + 7 * 32 + 3 * 8 + 15];
             }
         }
     }
@@ -267,17 +1341,348 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 8; ++b) {
-            vec4 v = texelFetch(AM3_raw, q + ivec2(0, b * size.y), 0);
-            for (int c = 0; c < 4; ++c) {
-                s0 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 8];
-                s1 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 9];
-                s2 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 10];
-                s3 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 11];
-                s4 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 12];
-                s5 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 13];
-                s6 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 14];
-                s7 += v[c] * coeff4[tap * 256 + b * 32 + c * 8 + 15];
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 0 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 0 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 0 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 0 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 0 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 1 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 1 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 1 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 1 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 1 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 2 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 2 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 2 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 2 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 2 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 3 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 3 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 3 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 3 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 3 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 4 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 4 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 4 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 4 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 4 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 5 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 5 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 5 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 5 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 5 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 6 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 6 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 6 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 6 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 6 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM3_raw, q + ivec2(0, 7 * size.y), 0);
+            {
+                s0 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff4[tap * 256 + 7 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff4[tap * 256 + 7 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff4[tap * 256 + 7 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff4[tap * 256 + 7 * 32 + 3 * 8 + 15];
             }
         }
     }
@@ -316,17 +1721,348 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 8; ++b) {
-            vec4 v = texelFetch(AM4_raw, q + ivec2(0, b * size.y), 0);
-            for (int c = 0; c < 4; ++c) {
-                s0 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 8];
-                s1 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 9];
-                s2 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 10];
-                s3 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 11];
-                s4 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 12];
-                s5 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 13];
-                s6 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 14];
-                s7 += v[c] * coeff5[tap * 256 + b * 32 + c * 8 + 15];
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 0 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 0 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 0 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 0 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 0 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 1 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 1 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 1 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 1 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 1 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 2 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 2 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 2 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 2 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 2 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 3 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 3 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 3 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 3 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 3 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 4 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 4 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 4 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 4 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 4 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 5 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 5 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 5 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 5 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 5 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 6 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 6 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 6 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 6 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 6 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM4_raw, q + ivec2(0, 7 * size.y), 0);
+            {
+                s0 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff5[tap * 256 + 7 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff5[tap * 256 + 7 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff5[tap * 256 + 7 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff5[tap * 256 + 7 * 32 + 3 * 8 + 15];
             }
         }
     }
@@ -365,17 +2101,348 @@ void hook() {
     for (int tap = 0; tap < 9; ++tap) {
         ivec2 q = p + ivec2(tap % 3, tap / 3) - 1;
         if (any(greaterThanEqual(uvec2(q), uvec2(size)))) continue;
-        for (int b = 0; b < 8; ++b) {
-            vec4 v = texelFetch(AM5_raw, q + ivec2(0, b * size.y), 0);
-            for (int c = 0; c < 4; ++c) {
-                s0 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 8];
-                s1 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 9];
-                s2 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 10];
-                s3 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 11];
-                s4 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 12];
-                s5 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 13];
-                s6 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 14];
-                s7 += v[c] * coeff6[tap * 256 + b * 32 + c * 8 + 15];
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 0 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 0 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 0 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 0 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 0 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 1 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 1 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 1 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 1 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 1 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 2 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 2 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 2 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 2 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 2 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 3 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 3 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 3 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 3 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 3 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 4 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 4 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 4 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 4 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 4 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 5 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 5 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 5 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 5 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 5 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 6 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 6 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 6 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 6 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 6 * 32 + 3 * 8 + 15];
+            }
+        }
+        {
+            vec4 v = texelFetch(AM5_raw, q + ivec2(0, 7 * size.y), 0);
+            {
+                s0 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 8];
+                s1 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 9];
+                s2 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 10];
+                s3 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 11];
+                s4 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 12];
+                s5 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 13];
+                s6 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 14];
+                s7 += v[0] * coeff6[tap * 256 + 7 * 32 + 0 * 8 + 15];
+            }
+            {
+                s0 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 8];
+                s1 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 9];
+                s2 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 10];
+                s3 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 11];
+                s4 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 12];
+                s5 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 13];
+                s6 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 14];
+                s7 += v[1] * coeff6[tap * 256 + 7 * 32 + 1 * 8 + 15];
+            }
+            {
+                s0 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 8];
+                s1 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 9];
+                s2 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 10];
+                s3 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 11];
+                s4 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 12];
+                s5 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 13];
+                s6 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 14];
+                s7 += v[2] * coeff6[tap * 256 + 7 * 32 + 2 * 8 + 15];
+            }
+            {
+                s0 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 8];
+                s1 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 9];
+                s2 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 10];
+                s3 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 11];
+                s4 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 12];
+                s5 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 13];
+                s6 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 14];
+                s7 += v[3] * coeff6[tap * 256 + 7 * 32 + 3 * 8 + 15];
             }
         }
     }

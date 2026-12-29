@@ -3,13 +3,17 @@ local utils = require "mp.utils"
 -- Auto needs one complete set. Verify once when mpv starts, including
 -- the original build so users can update Lua before replacing the GLSL.
 local approved = {
+    restore = {name="Restore-x1",
+        ["65f33357139cacdbb38877c90c99b04e22f0429ab4b27fd6abef63f028c86b71"]="v1.1.0",
+    },
     fast = {name="Fast-x1",
-        ["b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"]="v1.1.0",
+        ["b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"]="classic",
         ["ee92fca44312d41a3f87370a4a75220dd504b5f315fde46c2347d1e104ce4684"]="fixed-v1.0.1",
         ["bc1c592723d116217d8350a4950b61411a0d0980acf11fb03e1581fc6044b22b"]="legacy-aad9a21",
     },
     fast2 = {name="Fast-x2",
-        ["5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"]="v1.1.0",
+        ["b7c4b7f2ef3869562d205bf565b32b24936cae514e46b4972a49251fd2c5e0fe"]="v1.1.0",
+        ["5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"]="classic",
         ["8c89763c0d8d2776e8fa17dfa517ab7f0212e1813a2b97ce98366a4b6edb7c51"]="fixed-v1.0.1",
         ["160fab8875af38ce628405020b97f96e1eb84585f867ad2b2bccc7d645ca0ee4"]="v1.0.0",
         ["8220161c4f42f4672949cf5d62be162544867c6b966110ff07eec957973c6419"]="legacy-aad9a21",
@@ -25,7 +29,11 @@ local approved = {
 
 local function verify_set()
     local paths, versions = {}, {}
-    for key, model in pairs(approved) do
+    -- Fast x2 identifies which native-size file to verify, even when an
+    -- in-place upgrade or downgrade left both filenames in the folder.
+    for _, key in ipairs({"fast2", "sr", "fast"}) do
+        local restore = key == "fast" and versions.fast2 == "v1.1.0"
+        local model = approved[restore and "restore" or key]
         local file = "AniMender-" .. model.name .. ".glsl"
         local path = mp.find_config_file("shaders/" .. file)
         local result = path and mp.command_native({
@@ -39,18 +47,19 @@ local function verify_set()
         end
         paths[key], versions[key] = path, version
     end
-    -- Both Fast shaders are shared between v1.0.1 and v1.1.0.
-    -- v1.0.0 also shares Fast x1 with the first v1.0.1 build.
     local edition = versions.sr
-    local fast2 = edition == "v1.0.1" and "v1.1.0" or edition
+    local fast2 = edition
+    if edition == "v1.0.1" or (edition == "v1.1.0" and versions.fast2 == "classic") then
+        fast2 = "classic"
+    end
     local fast = edition == "v1.0.0" and "fixed-v1.0.1" or fast2
     if versions.fast2 ~= fast2 or versions.fast ~= fast then
         return nil, "Mixed AniMender shader sets"
     end
-    return paths, edition
+    return paths, edition, fast == "v1.1.0" and "Restore ×1" or "Fast ×1"
 end
 
-local paths, edition = verify_set()
+local paths, edition, native_label = verify_set()
 if not paths then
     local message = edition .. ". Install all three matching shaders and restart mpv."
     mp.msg.warn(message)
@@ -58,7 +67,7 @@ if not paths then
     return
 end
 mp.msg.info("AniMender shader set " .. edition)
-local names = {off="mpv", fast="Fast ×1", fast2="Fast ×2", sr="Quality ×2"}
+local names = {off="mpv", fast=native_label, fast2="Fast ×2", sr="Quality ×2"}
 local source, active, mode, loaded, hdr
 local function valid(value)
     return value and value ~= "" and value ~= "unknown" and value ~= "unspecified"
@@ -177,7 +186,7 @@ local function status()
         mp.osd_message("AniMender off · HDR video",3)
     else
         local requested = mode=="quality" and "Quality requested" or
-                          mode=="fast" and "Fast ×1 requested" or mode
+                          mode=="fast" and native_label .. " requested" or mode
         mp.osd_message("AniMender · "..names[active or "off"].." · "..requested,2)
     end
 end

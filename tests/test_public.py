@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class PublicTreeTests(unittest.TestCase):
     def test_playback_assets(self):
         config = (ROOT / "examples/mpv/mpv.conf").read_text()
-        shader = "shaders/AniMender-Fast-x1.glsl"
+        shader = "shaders/AniMender-Restore-x1.glsl"
         self.assertIn("glsl-shaders=~~/" + shader, config)
         code = (ROOT / "GLSL" / Path(shader).name).read_text()
         self.assertEqual(code.count("//!COMPUTE"), 8)

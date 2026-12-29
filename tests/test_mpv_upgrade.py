@@ -47,6 +47,7 @@ local function check(valid, hashes)
 end
 """
         for choice in product(range(3), repeat=3):
+            names = ["Fast-x1" if m == "Restore-x1" and i == 0 else m for m, i in zip(models, choice)]
             hashes = [sets[i][m] for m, i in zip(models, choice)]
             valid = all(i == 0 for i in choice) or all(
                 i and build_startup.TARGETS[i - 1] == build_release.TARGETS[m]
@@ -54,7 +55,7 @@ end
             )
             for value in ([None, "", "0" * 64, hashes[1]] if valid else [None]):
                 row = hashes if value is None else [value, *hashes[1:]]
-                table = ",".join(f'["{m}"]="{h}"' for m, h in zip(models, row))
+                table = ",".join(f'["{m}"]="{h}"' for m, h in zip(names, row))
                 driver += f"check({str(valid and value is None).lower()}, {{{table}}})\n"
         subprocess.run(["lua", "-"], input=driver, text=True, check=True)
 

@@ -2,7 +2,7 @@
 
 **Real-time anime restoration and upscaling for mpv.** AniMender supports any SDR resolution from 360p up, regardless of aspect ratio. Each model ships as a single GLSL shader with embedded weights. Playback requires no Python runtime.
 
-**[Download Fast ×2 · 499 KB](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-v1.1.0-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
+**[Download Fast ×2 · 616 KB](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl)** · [All three shaders](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-v1.1.0-GLSL.zip) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [繁體中文](README.zh-TW.md)
 
 ![Close-up of the bangs in Jellyfish Can’t Swim in the Night. Top row, Bilinear and Anime4K UL. Bottom row, ArtCNN C4F32 and AniMender Quality ×2.](assets/bangs.png)
 
@@ -22,9 +22,9 @@ mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mk
 |---|---|---|
 | [Fast ×2](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl) | 2× | Recommended for 1440p and 4K playback with lower GPU cost |
 | [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Quality-x2.glsl) | 2× | Prioritize fine detail when you have GPU headroom |
-| [Fast ×1](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x1.glsl) | 1× | Restore at native size and leave scaling to mpv |
+| [Restore ×1](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Restore-x1.glsl) | 1× | Blend the restored image 50/50 with the source at native size |
 
-Fast ×2 and Quality ×2 activate when **both width and height reach at least 1.3×** the source dimensions, excluding black bars added by mpv. Below that threshold, Auto uses Fast ×1.
+Fast ×2 and Quality ×2 activate when **both width and height reach at least 1.3×** the source dimensions, excluding black bars added by mpv. Below that threshold, Auto uses Restore ×1.
 
 **Color support** — AniMender was trained and evaluated primarily on BT.709 SDR anime. Other SDR sources can also work. Their image quality has not been fully evaluated. The models are not optimized for HDR. Manual loading replaces the current shader list. Skip HDR videos in this mode.
 
@@ -35,12 +35,12 @@ Fast ×2 and Quality ×2 activate when **both width and height reach at least 1.
 2. Append the `[animender-auto]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) to your config and save [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) beside `mpv.conf`.
 3. Run `mpv --profile=animender-auto "video.mkv"`. Auto requires Lua-enabled mpv, `ffprobe` and `sha256sum`.
 
-Auto switches between Fast ×1 and Fast ×2 based on display size. It supports local SDR files at least 360 pixels tall (8- or 10-bit 4:2:0), including BT.601, BT.709, BT.2020 SDR and sRGB. Auto assumes SDR when color tags are missing or incomplete. It skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
+Auto switches between Restore ×1 and Fast ×2 based on display size. It supports local SDR files at least 360 pixels tall (8- or 10-bit 4:2:0), including BT.601, BT.709, BT.2020 SDR and sRGB. Auto assumes SDR when color tags are missing or incomplete. It skips detected HDR content (including PQ, HLG and Dolby Vision) and leaves existing shader lists alone.
 
 | [Key bindings](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/input.conf) | Action |
 |---|---|
 | F6 | Toggle Quality ×2 |
-| F8 | Toggle between Fast ×1 and automatic selection |
+| F8 | Toggle between Restore ×1 and automatic selection |
 | F9 | Toggle bypass |
 
 The profiles preserve your scaling settings. A typical setup uses `scale=ewa_lanczossharp`, `cscale=ewa_lanczossharp` and `dscale=mitchell`.
@@ -52,7 +52,8 @@ The profiles preserve your scaling settings. A typical setup uses `scale=ewa_lan
 
 Close mpv and back up your files. For manual loading, replace only the shader you use. Auto checks all three shaders and disables itself if files are missing, modified or from different builds.
 
-- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) and the complete shader bundle, then restart mpv. The new script accepts the complete v1.0.1 bundle. The old script rejects the new Quality ×2 shader.
+- **Update Auto** — Replace [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) and the complete shader bundle, then restart mpv. The new script accepts the complete v1.0.1 bundle. The old script cannot load the new bundle.
+- **Fast ×1 is now Restore ×1.** Update the profiles in `mpv.conf` to keep using `animender-fast-x1`, or use `animender-restore-x1`. For custom shader paths, change `AniMender-Fast-x1.glsl` to `AniMender-Restore-x1.glsl`.
 - **Roll back** — Restore all three shaders from your backup, then restore the matching `animender.lua`.
 - **Fullscreen stutter** — Add the `[animender-fullscreen]` section from [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) and try `--profile=animender-auto,animender-fullscreen`. The window may stay large after exiting fullscreen.
 - **Vulkan cache** — On Linux, download [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/scripts/prime_shaders.py) and run `python3 prime_shaders.py ~/.config/mpv/shaders`. Two brief fullscreen black clips warm the cache and verify reuse. The ×2 size threshold still applies.
@@ -65,7 +66,7 @@ Close mpv and back up your files. For manual loading, replace only the shader yo
 
 **Quality ×2** uses N32-303 as of v1.1.0. Six blocks process 32 channels at the input resolution. A 3×3 convolution predicts four RGB corrections per input pixel. Each GPU thread reads the features once and writes a 2×2 output block.
 
-**Fast ×1 and Fast ×2** keep their existing weights and pack 2×2 pixel groups into channels to halve both spatial dimensions. Both ×2 models add corrections to a bilinear upscale. The exporter folds each EdgeRepConv block into one convolution. All three models use eight GPU passes per frame.
+**Restore ×1 and Fast ×2** keep their existing weights and pack 2×2 pixel groups into channels to halve both spatial dimensions. Restore ×1 clips the corrected RGB values before blending. Fast ×2 unrolls channel loops without changing the weights. Both ×2 models add corrections to a bilinear upscale. The exporter folds each EdgeRepConv block into one convolution. All three models use eight GPU passes per frame.
 
 [Model](animender/model.py) · [GLSL export](animender/export.py) · [Quality evaluation](animender/sr_evaluate.py) · [Rebuild the shaders](scripts/build_startup.py)
 
@@ -164,8 +165,8 @@ At 1080p → 4K on the RX 9070 XT, median GPU render time was **4.37 ms for Fast
 ![LPIPS versus median GPU time. Lower is better for both metrics.](assets/lpips.png)
 
 - **Image quality** uses the same 530 frame pairs. We upscaled 96×96 patches with surrounding pixels using libplacebo and compared each central 120×120 crop with the 1080p Blu-ray. LPIPS uses AlexNet. We scored NNEDI3 as rendered, including a roughly half-pixel offset in this setup.
-- **Timing** uses nine 1080p clips with the method order rotated for each clip. P50 and P95 pool 36 warm frames per clip, 324 per method, across all mpv GPU render passes. This excludes decoding, startup and presentation.
-- **Settings** use mpv 0.42.0, gpu-next, Vulkan (RADV) and `cscale=ewa_lanczos`. Bilinear uses `scale=bilinear`. All other methods use `scale=ewa_lanczossharp`. Both AniMender shaders come from the [v1.1.0](https://github.com/ribeye0/AniMender/releases/tag/v1.1.0).
+- **Timing** uses nine 1080p clips with matching timestamps across methods. P50 and P95 pool 36 warm frames per clip, 324 per method, across all mpv GPU render passes. This excludes decoding, startup and presentation.
+- **Settings** use mpv 0.42.0, gpu-next, Vulkan (RADV) and `cscale=ewa_lanczos`. Bilinear uses `scale=bilinear`. All other methods use `scale=ewa_lanczossharp`. Both AniMender shaders come from [v1.1.0](https://github.com/ribeye0/AniMender/releases/tag/v1.1.0).
 
 </details>
 

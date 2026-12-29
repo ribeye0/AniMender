@@ -62,8 +62,9 @@ class ReleaseTest(unittest.TestCase):
         conf = (folder / "mpv.conf").read_text()
         script = (folder / "animender.lua").read_text()
         self.assertEqual(len(release.SHADERS), 3)
-        self.assertEqual(conf.count("glsl-shaders="), 3)
+        self.assertEqual(conf.count("glsl-shaders="), 4)
         self.assertIn("[animender-auto]", conf)
+        self.assertIn("[animender-fast-x1]\nvo=gpu-next\nglsl-shaders=~~/shaders/AniMender-Restore-x1.glsl", conf)
         for shader in release.SHADERS:
             stem = Path(shader).stem
             self.assertIn(f"[{stem.lower()}]", conf)
