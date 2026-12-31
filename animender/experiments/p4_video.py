@@ -74,6 +74,10 @@ def passes_ok(names, shader):
     if not shader:
         return not any("AniMender" in n or "ArtCNN" in n for n in names)
     labels = re.findall(r"^//!DESC (.*)$", shader.read_text(), re.M)
+    if "AniMender history and cut" in labels:
+        # The renderer executes one grid variant and only clears history when inactive.
+        labels = list(dict.fromkeys(label for label in labels if label != "AniMender clear history"))
+        return [n for n in names if n.startswith("AniMender ")] == labels
     return bool(labels) and all(any(label in n for n in names) for label in labels)
 
 

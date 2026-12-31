@@ -64,7 +64,8 @@ def measure(rows, shader):
             "wrong bilinear baseline",
         )
     else:
-        require(len(hooks) == 8 and passes_ok(names, shader), "wrong shader")
+        count = 14 if shader == SHADERS["edge"] else 8
+        require(len(hooks) == count and passes_ok(names, shader), "wrong shader")
         up = any("ewa_lanczos" in name for name in names[hooks[-1] + 1 :])
         require(up == (shader == SHADERS["fast"]), "wrong scaling path")
     drops = {k: b[k] - a[k] for k in ("dropped", "decoder_dropped")}

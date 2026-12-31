@@ -10,11 +10,11 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "v1.1.0"
+VERSION = "v1.2.0"
 NAME = f"AniMender-{VERSION}-GLSL.zip"
 OUTPUT = ROOT / "dist" / "release" / VERSION
 # One public file per model. The export targets are internal build choices.
-TARGETS = {"Restore-x1": "unrolled", "Fast-x2": "unrolled", "Quality-x2": "unrolled"}
+TARGETS = {"Restore-x1": "release", "Fast-x2": "release", "Quality-x2": "release"}
 SHADERS = tuple(f"AniMender-{model}.glsl" for model in TARGETS)
 ASSETS = (*SHADERS, NAME, "SHA256SUMS")
 STAMP = (1980, 1, 1, 0, 0, 0)
@@ -40,7 +40,9 @@ def inputs():
         if not git("ls-tree", head, "--", path).startswith(b"100644 blob "):
             raise ValueError("Missing or invalid release file " + path)
         data = git("show", head + ":" + path)
-        if name in SHADERS and f'["{digest(data)}"]="{VERSION}"'.encode() not in controller:
+        # Restore is byte-identical to v1.1.0 and has one shared Lua entry.
+        edition = "v1.1.0" if name == "AniMender-Restore-x1.glsl" else VERSION
+        if name in SHADERS and f'["{digest(data)}"]="{edition}"'.encode() not in controller:
             raise ValueError("Controller hash mismatch for " + name)
         files[name] = data
     print("Building from", head)

@@ -24,6 +24,8 @@
 /animender/*
 !/animender/*.py
 !/animender/n32.fp16.hex
+!/animender/quality.fp16.hex
+!/animender/quality.glsl.in
 !/animender/alignment/
 !/animender/experiments/
 /animender/alignment/*

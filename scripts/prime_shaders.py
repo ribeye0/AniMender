@@ -35,7 +35,16 @@ mp.add_periodic_timer(0.025, function()
         local index = pass.desc:match("AniMender "..kind.." layer (%d+)")
         if index then layers[tonumber(index)] = true end
     end
-    for i = 0, 7 do if not layers[i] then return end end
+    local quality = name == "Quality-x2"
+    for i = 0, (quality and 11 or 7) do if not layers[i] then return end end
+    if quality then
+        local history, edges = false, false
+        for _, pass in ipairs(passes.fresh or {}) do
+            history = history or pass.desc:find("AniMender history and cut", 1, true)
+            edges = edges or pass.desc:find("AniMender motion-aware edges", 1, true)
+        end
+        if not history or not edges then return end
+    end
     seen = true
     mp.msg.info("AM_READY "..name)
 end)
@@ -84,7 +93,7 @@ def validate(log, models, device=None):
     ready = re.findall(r"\[i\]\[probe\] AM_READY ([\w-]+)\s*$", log, re.MULTILINE)
     if ready != list(models):
         raise ValueError(
-            f"Expected eight active layers for each of {list(models)}, saw {ready}. "
+            f"Expected the complete active pipeline for each of {list(models)}, saw {ready}. "
             "Check shaders and display size (at least 2496x1404 for x2)."
         )
     # A cache hit may avoid a write. Only count completed operations.

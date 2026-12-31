@@ -62,13 +62,16 @@ class ReleaseTest(unittest.TestCase):
         conf = (folder / "mpv.conf").read_text()
         script = (folder / "animender.lua").read_text()
         self.assertEqual(len(release.SHADERS), 3)
-        self.assertEqual(conf.count("glsl-shaders="), 4)
+        self.assertEqual(conf.count("glsl-shaders="), 3)
         self.assertIn("[animender-auto]", conf)
         self.assertIn("[animender-fast-x1]\nvo=gpu-next\nglsl-shaders=~~/shaders/AniMender-Restore-x1.glsl", conf)
         for shader in release.SHADERS:
             stem = Path(shader).stem
             self.assertIn(f"[{stem.lower()}]", conf)
-            self.assertIn("glsl-shaders=~~/shaders/" + shader, conf)
+            if stem.endswith("Quality-x2"):
+                self.assertIn("[animender-quality-x2]\nvo=gpu-next\nscript-opts-append=animender-start-quality=yes\nscript=~~/animender.lua", conf)
+            else:
+                self.assertIn("glsl-shaders=~~/shaders/" + shader, conf)
             self.assertIn(release.digest((ROOT / "GLSL" / shader).read_bytes()), script)
 
     @staticmethod

@@ -1,186 +1,155 @@
 # AniMender
 
-**AniMender 是一套用於 mpv 的即時動畫修復與升頻模型。** 支援 360p 以上的任意 SDR 解析度，不限寬高比。每支 GLSL Shader 都內含模型權重，播放時無需安裝 Python。
+**為 mpv 設計的即時動畫修復與升頻模型**。支援高度 360p 以上的 SDR 影片，不限寬高比。模型權重內嵌於 GLSL，播放時不需要 Python。
 
-**[下載 Fast ×2 · 616 KB](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl)** · [三款合集](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-v1.1.0-GLSL.zip) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
+**[v1.2.0](https://github.com/ribeye0/AniMender/releases/tag/v1.2.0)** · [下載 Fast ×2 · 642 KB](https://github.com/ribeye0/AniMender/releases/download/v1.2.0/AniMender-Fast-x2.glsl) · [九種方法互動比較](https://ribeye0.github.io/AniMender/?lang=zh-TW) · [快速開始](#快速開始) · [模型架構](#模型架構) · [效能與畫質](#效能與畫質) · [English](README.md)
 
-![《夜晚的水母不會游泳》中央瀏海特寫。左上為 Bilinear，右上為 Anime4K UL，左下為 ArtCNN C4F32，右下為 AniMender Quality ×2。](assets/bangs.png)
+![《夜晚的水母不會游泳》瀏海特寫，依序為 Bilinear、Anime4K UL、ArtCNN C4F32 和 Quality ×2](assets/bangs.png)
 
-*《夜晚的水母不會游泳》第 4 集。* 同一幀從 1080p 升頻至 4K，將眉間的瀏海放大 2 倍，對照髮梢的尖角與斜線。
-
-**與 v1.1.0 Quality ×2 拖曳比較** · [Bilinear](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=artcnn)
+*《夜晚的水母不會游泳》第 4 集，1080p → 4K，局部放大 2 倍。* 看眉間的髮梢與斜線，拖曳比較 Quality ×2 與 [Bilinear](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=bilinear) · [Anime4K UL](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=anime4k_ul) · [ArtCNN C4F32](https://ribeye0.github.io/AniMender/?lang=zh-TW&view=bangs&left=artcnn)
 
 ## 快速開始
 
-使用支援 `gpu-next` 的 mpv 播放 **SDR** 動畫。下載 Fast ×2 後，在檔案所在目錄執行以下指令，將 `video.mkv` 換成影片路徑。
+日常播放先用 **Fast ×2**。看 360p、540p 動畫或特別在意細線閃動時，試試 **Quality ×2**。兩款都在有效畫面寬、高各放大至少 **1.3×** 時啟用。黑邊不計入放大倍率。
 
-```bash
+| 模式 | 適合的情境 |
+|---|---|
+| [Fast ×2](https://github.com/ribeye0/AniMender/releases/download/v1.2.0/AniMender-Fast-x2.glsl) | 沿用 v1.0.1 的 Quality ×2，留更多 GPU 時間給其他濾鏡 |
+| [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.2.0/AniMender-Quality-x2.glsl) | 加強細節，利用近期影格抑制線條明暗跳動 |
+| [Restore ×1](https://github.com/ribeye0/AniMender/releases/download/v1.2.0/AniMender-Restore-x1.glsl) | 原尺寸播放，修復結果與原圖各占一半 |
+
+下載 Fast ×2，在檔案所在目錄執行。手動載入會取代現有 Shader 清單，請使用 SDR 影片。
+
+```sh
 mpv --vo=gpu-next --fullscreen --glsl-shaders=./AniMender-Fast-x2.glsl "video.mkv"
 ```
-
-| 模型 | 輸出 | 適用情境 |
-|---|---|---|
-| [Fast ×2](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Fast-x2.glsl) | 2× | 1440p 或 4K 播放的首選，GPU 負擔較低 |
-| [Quality ×2](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Quality-x2.glsl) | 2× | GPU 有餘裕時，優先保留細節 |
-| [Restore ×1](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-Restore-x1.glsl) | 1× | 原尺寸修復，修復結果與原片各佔一半 |
-
-扣除 mpv 加上的黑邊後，畫面**寬、高都放大至少 1.3×** 時，Fast ×2 和 Quality ×2 才會啟用。未達門檻時，Auto 會使用 Restore ×1。
-
-**色彩相容性**　AniMender 主要以 BT.709 SDR 動畫訓練及驗證。其他 SDR 片源也能使用，畫質尚未完整評估。手動載入會覆蓋本次播放的 Shader 清單，請避開 HDR 影片。
 
 <details>
 <summary>Linux 安裝與自動切換</summary>
 
-1. 將 [AniMender-v1.1.0-GLSL.zip](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/AniMender-v1.1.0-GLSL.zip) 解壓到 `~/.config/mpv/shaders/`。可用 [SHA256SUMS](https://github.com/ribeye0/AniMender/releases/download/v1.1.0/SHA256SUMS) 核對下載檔。
-2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) 的 `[animender-auto]` 段落附加到自己的 `mpv.conf`，把 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) 放在同一目錄。
-3. 執行 `mpv --profile=animender-auto "video.mkv"`。需安裝支援 Lua 的 mpv、`ffprobe` 和 `sha256sum`。
+1. 備份原設定。將 [三支 Shader 的 ZIP 檔](https://github.com/ribeye0/AniMender/releases/download/v1.2.0/AniMender-v1.2.0-GLSL.zip) 解壓縮至 `~/.config/mpv/shaders/`，把同版 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.2.0/examples/mpv/animender.lua) 放入 `~/.config/mpv/`。
+2. 將 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.2.0/examples/mpv/mpv.conf) 中的 `[animender-auto]` 與 `[animender-quality-x2]` 加入自己的設定。需要支援 Lua 的 mpv、`ffprobe` 和 `sha256sum`。
+3. 執行 `mpv --profile=animender-auto "video.mkv"`。Auto 預設使用 Fast ×2，放大不足時使用 Restore ×1。按 **F6** 切換 Quality、**F8** 切換原尺寸修復、**F9** 暫停套用。
 
-Auto 會依顯示尺寸，在 Restore ×1 和 Fast ×2 之間切換。支援高度至少 360 像素的本機 SDR 影片（8 或 10 位元、4:2:0），包括 BT.601、BT.709、BT.2020 SDR 和 sRGB。色彩標記缺漏時，Auto 預設按 SDR 處理。偵測到 HDR（如 PQ、HLG 或 Dolby Vision）或已有其他 Shader 時，Auto 不會介入。
+**升降版** · 從 v1.1.0 升級時，請同步更新三支 Shader、[animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.2.0/examples/mpv/animender.lua) 和上述兩個 profile，再重啟 mpv。Quality 需要新版腳本在跳轉或換檔時重設歷史。新版腳本也接受完整的 v1.1.0 和 v1.0.1 套件。回退時請還原同一版本的整套設定與 Shader。
 
-| [快捷鍵](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/input.conf) | 功能 |
-|---|---|
-| F6 | 切換 Quality ×2 |
-| F8 | 切換至 Restore ×1 或恢復自動選擇 |
-| F9 | 暫停或恢復處理 |
+Auto 支援本機 8／10 位元 4:2:0 影片，包括 BT.601、BT.709、BT.2020 SDR。缺少色彩標記時預設為 SDR，偵測到 PQ、HLG 或 Dolby Vision 時會旁路。首次載入可能需要數秒編譯。
 
-範例保留使用者的縮放設定。日常播放可搭配 `scale=ewa_lanczossharp`、`cscale=ewa_lanczossharp` 和 `dscale=mitchell`。
-
-</details>
-
-<details>
-<summary>升級、退版與首次啟動</summary>
-
-先關閉 mpv 並備份檔案。手動載入只需換掉使用中的 Shader。Auto 會核對三支 Shader，缺檔、混用版本或校驗失敗都會停用。
-
-- **Fast ×1 更名為 Restore ×1**　更新 `mpv.conf` 的設定區段後，仍可沿用 `animender-fast-x1`，也可改用 `animender-restore-x1`。若直接指定檔名，請將 `AniMender-Fast-x1.glsl` 改為 `AniMender-Restore-x1.glsl`。
-- **更新 Auto**　請同時更新 [animender.lua](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/animender.lua) 和三款合集，再重開 mpv。新版腳本也能辨識完整的 v1.0.1 合集，舊腳本無法載入新版合集。
-- **還原備份**　先還原備份中的三支 Shader，再還原配套的 `animender.lua`。
-- **切換全螢幕時卡頓**　加入 [mpv.conf](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/examples/mpv/mpv.conf) 的 `[animender-fullscreen]` 段落，試用 `--profile=animender-auto,animender-fullscreen`。退出全螢幕後，視窗可能維持較大尺寸。
-- **預熱 Vulkan 快取**　Linux 使用者可下載 [prime_shaders.py](https://raw.githubusercontent.com/ribeye0/AniMender/v1.1.0/scripts/prime_shaders.py)，執行 `python3 prime_shaders.py ~/.config/mpv/shaders`。工具會短暫播放兩次全螢幕黑畫面，確認能讀回快取。預熱 ×2 仍須達到啟用門檻。
+[下載校驗碼](https://github.com/ribeye0/AniMender/releases/download/v1.2.0/SHA256SUMS) · [自訂按鍵](https://raw.githubusercontent.com/ribeye0/AniMender/v1.2.0/examples/mpv/input.conf) · [Vulkan 快取預熱工具](https://raw.githubusercontent.com/ribeye0/AniMender/v1.2.0/scripts/prime_shaders.py)
 
 </details>
 
 ## 模型架構
 
-![單幀推論、EdgeRepConv 卷積核融合與三款模型的輸出層](assets/pipeline.svg)
+![兩種運算網格、卷積合併、重建頭與時序修正](assets/pipeline.svg)
 
-**Quality ×2** 從 v1.1.0 起採用 N32-303。六個卷積區塊都在輸入解析度上處理 32 個通道，最後用 3×3 卷積預測每個輸入像素對應的四組 RGB 修正值。每個 GPU 執行緒只讀一次特徵，就能寫出 2×2 個輸出像素。
+**Quality ×2** 在輸入解析度上處理十個卷積區塊，再依動作與局部對比調整銳化強度。遇到切鏡會重設歷史。輸入超過 2,073,600 像素時，停用跨幀處理。
 
-**Restore ×1 和 Fast ×2** 沿用原有模型，先將 2×2 像素重排到通道維度，讓寬高各減半。Restore ×1 先將修復值限制在有效色域，再與原片混合。Fast ×2 展開通道迴圈以加快運算。兩款 ×2 都在雙線性插值上加回修正值。匯出時，每個 EdgeRepConv 區塊會合併為單一卷積，三款模型每幀各執行八個 GPU 運算階段。
+**Fast ×2 與 Restore ×1** 把每組 2×2 像素打包到通道，在長寬各減半的網格上運算六個區塊。兩款升頻模型都以雙線性插值為底，預測所需的細節修正。
 
-[模型](animender/model.py) · [GLSL 匯出](animender/export.py) · [畫質評估](animender/sr_evaluate.py) · [重建發布用 Shader](scripts/build_startup.py)
+[重建 GLSL](scripts/build_startup.py) · `python -m scripts.build_startup`
 
 ## 效能與畫質
 
-**Restore ×1** 在另一組 24 集的原尺寸測試中，1080p 的 PSNR 從原片的 40.63 提升到 41.23 dB。相同尺寸播放時，RX 9070 XT 的 GPU 渲染耗時中位數為 3.72 ms。
+**Quality ×2** 在 360p、540p 的 PSNR、SSIM 與 LPIPS 均為九種方法最佳。720p 回縮測試中，兩者 PSNR 只差 0.01 dB，Fast 的 LPIPS 略低。
 
-### 跨解析度實測 · v1.1.0
+表中耗時為每幀完整 GPU 渲染的 **P50 / P95**，單位為毫秒。
 
-**Quality ×2** 在三檔解析度的平均 PSNR 與 SSIM 都排名第一。相較 v1.0.1，360p、540p、720p 輸入的 PSNR 依序提升 **0.336、0.200、0.161 dB**。720p 的代理評估中，**Fast ×2** 的 LPIPS 略低。
+| 升頻 | 模式 | PSNR ↑ | LPIPS ↓ | 靜邊 ΔY ↓ | RX 9070 XT | RTX 4070 Ti |
+|---|---|---:|---:|---:|---:|---:|
+| 360p → 720p | Quality | 32.966 | 0.08088 | 0.1082 | 3.04 / 3.95 | 2.53 / 2.57 |
+| 360p → 720p | Fast | 32.383 | 0.09169 | 0.1605 | 0.87 / 1.17 | 0.95 / 0.96 |
+| 540p → 1080p | Quality | 35.601 | 0.07631 | 0.1037 | 6.12 / 7.70 | 5.42 / 5.49 |
+| 540p → 1080p | Fast | 35.258 | 0.08101 | 0.1396 | 1.78 / 2.26 | 1.87 / 1.90 |
+| 720p → 1440p | Quality | 38.939 | 0.04767 | 0.1157 | 10.28 / 11.83 | 9.36 / 9.47 |
+| 720p → 1440p | Fast | 38.929 | 0.04728 | 0.1492 | 2.81 / 3.76 | 2.99 / 3.07 |
+| 1080p → 4K | Quality | — | — | 0.1231 | 21.44 / 24.24 | 19.29 / 19.44 |
+| 1080p → 4K | Fast | — | — | 0.1531 | 6.00 / 7.87 | 6.35 / 6.60 |
 
-[依解析度、作品與集數查看結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=540#benchmark)
+720p 輸出回縮後與 BD 比較。1080p → 4K 缺少原生 4K 參考，請看實際畫面。
 
-《魔女之旅》《契約之吻》《夜晚的水母不會游泳》各三集。569 組連續雙幀中有 530 組通過三檔解析度的對齊檢查，所有方法都用這批樣本計分，三部作品等權平均。P50、P95 為 RX 9070 XT 暖機後的每幀 GPU 渲染耗時，每種方法每檔計時 324 幀。最後一輪重測了 Fast ×2，其餘八種方法沿用同一張卡、相同片段與時間點的前次計時。各檔參考畫面的處理方式不同，請在同一解析度內比較。
+![540p 直接對照 BD 的畫質與渲染耗時](assets/psnr.zh-TW.png)
+
+[切換作品、解析度、GPU 及 Shader 計時](https://ribeye0.github.io/AniMender/?lang=zh-TW#benchmark)
 
 <details>
-<summary>360p → 720p</summary>
+<summary>360p → 720p · 九種方法</summary>
 
-以 Lanczos3 將 1080p BD 縮至 720p 作為參考。 [查看逐集結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=360#benchmark)
+| 方法 | PSNR ↑ | SSIM ↑ | LPIPS ↓ | 靜邊 ΔY ↓ | 殘差 ΔY | RX 9070 XT | RTX 4070 Ti |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | 32.966 | 0.93599 | 0.08088 | 0.1082 | 0.6654 | 3.04 / 3.95 | 2.53 / 2.57 |
+| AniMender Fast ×2 | 32.383 | 0.93047 | 0.09169 | 0.1605 | 0.6260 | 0.87 / 1.17 | 0.95 / 0.96 |
+| AniSD i4 | 31.880 | 0.92271 | 0.10347 | 0.1153 | 0.6235 | 2.46 / 3.27 | 1.59 / 1.61 |
+| Anime4K UL | 32.375 | 0.92469 | 0.09349 | 0.1276 | 0.2756 | 0.94 / 1.25 | 0.52 / 0.53 |
+| ArtCNN C4F32 | 31.901 | 0.91669 | 0.09981 | 0.1660 | 0.0850 | 1.47 / 2.08 | 2.51 / 2.54 |
+| Ani4K v2 | 31.196 | 0.91371 | 0.12818 | 0.1175 | 0.6090 | 2.45 / 3.27 | 1.59 / 1.63 |
+| EWA LanczosSharp | 31.076 | 0.90775 | 0.14376 | 0.0849 | 0.3034 | 0.14 / 0.24 | 0.12 / 0.12 |
+| Bilinear | 30.603 | 0.90504 | 0.15971 | 0.0673 | 0.6506 | 0.05 / 0.07 | 0.04 / 0.04 |
+| NNEDI3 | 30.027 | 0.90275 | 0.11902 | 0.0900 | 1.0358 | 0.80 / 1.06 | 0.52 / 0.52 |
 
-| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
+</details>
+
+<details>
+<summary>540p → 1080p · 九種方法</summary>
+
+| 方法 | PSNR ↑ | SSIM ↑ | LPIPS ↓ | 靜邊 ΔY ↓ | 殘差 ΔY | RX 9070 XT | RTX 4070 Ti |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | 35.601 | 0.95542 | 0.07631 | 0.1037 | 0.5459 | 6.12 / 7.70 | 5.42 / 5.49 |
+| AniMender Fast ×2 | 35.258 | 0.95283 | 0.08101 | 0.1396 | 0.5062 | 1.78 / 2.26 | 1.87 / 1.90 |
+| AniSD i4 | 34.623 | 0.94686 | 0.09227 | 0.1114 | 0.5098 | 5.26 / 7.06 | 3.34 / 3.40 |
+| Anime4K UL | 34.613 | 0.94488 | 0.09081 | 0.1179 | 0.2334 | 1.84 / 2.44 | 1.29 / 1.31 |
+| ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 0.1522 | 0.0798 | 3.21 / 4.10 | 5.65 / 5.67 |
+| Ani4K v2 | 33.897 | 0.94130 | 0.10836 | 0.1140 | 0.4534 | 4.95 / 7.03 | 3.34 / 3.37 |
+| EWA LanczosSharp | 33.714 | 0.93628 | 0.12290 | 0.0851 | 0.2164 | 0.28 / 0.44 | 0.24 / 0.24 |
+| Bilinear | 33.075 | 0.93337 | 0.13628 | 0.0696 | 0.4870 | 0.09 / 0.12 | 0.07 / 0.08 |
+| NNEDI3 | 32.263 | 0.93062 | 0.10470 | 0.0885 | 0.8154 | 2.04 / 2.47 | 1.10 / 1.10 |
+
+![LPIPS · 540p → 1080p](assets/lpips.zh-TW.png)
+
+</details>
+
+<details>
+<summary>720p → 1440p · 九種方法</summary>
+
+| 方法 | PSNR ↑ | SSIM ↑ | LPIPS ↓ | 靜邊 ΔY ↓ | 殘差 ΔY | RX 9070 XT | RTX 4070 Ti |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| AniMender Quality ×2 | 38.939 | 0.97115 | 0.04767 | 0.1157 | 0.4799 | 10.28 / 11.83 | 9.36 / 9.47 |
+| AniMender Fast ×2 | 38.929 | 0.97071 | 0.04728 | 0.1492 | 0.4548 | 2.81 / 3.76 | 2.99 / 3.07 |
+| AniSD i4 | 38.267 | 0.96646 | 0.05208 | 0.1285 | 0.4896 | 8.79 / 10.68 | 6.57 / 6.81 |
+| Anime4K UL | 38.241 | 0.96538 | 0.05217 | 0.1333 | 0.2209 | 3.28 / 4.25 | 2.29 / 2.35 |
+| ArtCNN C4F32 | 37.888 | 0.96260 | 0.05028 | 0.1702 | 0.0854 | 5.12 / 6.86 | 10.18 / 12.76 |
+| Ani4K v2 | 37.805 | 0.96479 | 0.05542 | 0.1258 | 0.3951 | 8.56 / 10.34 | 6.35 / 6.61 |
+| EWA LanczosSharp | 37.575 | 0.96164 | 0.05889 | 0.0984 | 0.1840 | 0.52 / 0.67 | 0.45 / 0.48 |
+| Bilinear | 36.582 | 0.95954 | 0.07425 | 0.0801 | 0.3970 | 0.15 / 0.21 | 0.12 / 0.13 |
+| NNEDI3 | 35.000 | 0.95528 | 0.05477 | 0.1042 | 0.6996 | 2.90 / 3.95 | 1.91 / 1.92 |
+
+</details>
+
+<details>
+<summary>1080p → 4K · 九種方法</summary>
+
+| 方法 | 回縮 MAE | 靜邊 ΔY ↓ | 殘差 ΔY | RX 9070 XT | RTX 4070 Ti |
 |---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **32.719** | **0.93351** | **0.08826** | 1.717 | 2.269 |
-| Anime4K UL | 32.375 | 0.92469 | 0.09349 | 1.021 | 1.259 |
-| AniMender Fast ×2 | 32.302 | 0.92957 | 0.09239 | 0.848 | 0.905 |
-| ArtCNN C4F32 | 31.901 | 0.91669 | 0.09981 | 1.876 | 2.466 |
-| AniSD i4 | 31.880 | 0.92271 | 0.10347 | 2.516 | 3.281 |
-| Ani4K v2 | 31.196 | 0.91371 | 0.12818 | 3.223 | 3.273 |
-| EWA LanczosSharp | 31.076 | 0.90775 | 0.14376 | 0.186 | 0.252 |
-| Bilinear | 30.603 | 0.90504 | 0.15971 | **0.067** | **0.070** |
-| NNEDI3 | 30.027 | 0.90275 | 0.11902 | 0.904 | 1.064 |
+| AniMender Quality ×2 | 0.709 | 0.1231 | 0.4194 | 21.44 / 24.24 | 19.29 / 19.44 |
+| AniMender Fast ×2 | 0.682 | 0.1531 | 0.3967 | 6.00 / 7.87 | 6.35 / 6.60 |
+| AniSD i4 | 0.768 | 0.1436 | 0.4365 | 18.54 / 21.62 | 16.31 / 16.70 |
+| Anime4K UL | 0.368 | 0.1514 | 0.2055 | 7.26 / 9.24 | 5.37 / 6.14 |
+| ArtCNN C4F32 | 0.199 | 0.1995 | 0.0883 | 11.39 / 13.50 | 21.25 / 21.31 |
+| Ani4K v2 | 0.668 | 0.1455 | 0.3448 | 18.57 / 21.93 | 16.06 / 16.46 |
+| EWA LanczosSharp | 0.326 | 0.1221 | 0.1476 | 1.05 / 1.75 | 0.93 / 0.93 |
+| Bilinear | 0.634 | 0.1019 | 0.2975 | 0.31 / 0.50 | 0.26 / 0.26 |
+| NNEDI3 | 1.124 | 0.1260 | 0.5502 | 6.78 / 8.66 | 4.27 / 4.29 |
 
 </details>
 
-<details>
-<summary>540p → 1080p</summary>
+**量測方式** · 《魔女之旅》《契約之吻》《夜晚的水母不會游泳》各三集。
 
-直接將 1080p 輸出與 1080p BD 比對。 [查看逐集結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=540#benchmark)
+- 單幀畫質從 569 組中選取 530 組對齊的串流與 BD 局部樣本，關閉歷史，三部作品等權。360p 將 BD 縮至 720p，540p 直接對照，720p 將輸出縮至 1080p。縮放使用 Lanczos3。
+- 連續畫面採九段原生串流，每段 16 幀。靜邊 ΔY 是近靜止邊緣的亮度變化，八段有足夠樣本。回縮 MAE 比較 2×2 輸出均值與輸入亮度，殘差 ΔY 衡量這項修正的幀間變化。兩者均可能受平滑程度影響。
+- mpv 0.42.0、gpu-next、Vulkan（AMD 使用 RADV），`cscale=ewa_lanczos`，Bilinear 使用 `scale=bilinear`，其餘使用 `scale=ewa_lanczossharp`。每段暖機後計時 36 幀。1080p 每種方法、每張卡各 324 幀，其餘各 108 幀。RTX 4070 Ti 為副卡。NNEDI3 保留約半像素偏移。
 
-| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
-|---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 3.620 | 4.758 |
-| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 1.593 | 1.643 |
-| AniSD i4 | 34.623 | 0.94686 | 0.09227 | 5.076 | 6.633 |
-| Anime4K UL | 34.613 | 0.94488 | 0.09081 | 1.891 | 2.458 |
-| ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 3.514 | 4.655 |
-| Ani4K v2 | 33.897 | 0.94130 | 0.10836 | 5.171 | 6.631 |
-| EWA LanczosSharp | 33.714 | 0.93628 | 0.12290 | 0.365 | 0.432 |
-| Bilinear | 33.075 | 0.93337 | 0.13628 | **0.119** | **0.143** |
-| NNEDI3 | 32.263 | 0.93062 | 0.10470 | 1.884 | 2.438 |
-
-</details>
-
-<details>
-<summary>720p → 1440p · 代理評估</summary>
-
-**代理評估。** 以 Lanczos3 將 1440p 輸出縮回 1080p 與 BD 比對。沒有原生 1440p 參考畫面，無法驗證超過 1080p 的細節。 [查看逐集結果](https://ribeye0.github.io/AniMender/?lang=zh-TW&res=720#benchmark)
-
-| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
-|---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **39.090** | **0.97107** | 0.04755 | 6.370 | 8.104 |
-| AniMender Fast ×2 | 38.884 | 0.97054 | **0.04733** | 2.092 | 2.717 |
-| AniSD i4 | 38.267 | 0.96646 | 0.05208 | 8.786 | 10.766 |
-| Anime4K UL | 38.241 | 0.96538 | 0.05217 | 3.338 | 4.244 |
-| ArtCNN C4F32 | 37.888 | 0.96260 | 0.05028 | 5.730 | 7.874 |
-| Ani4K v2 | 37.805 | 0.96479 | 0.05542 | 8.822 | 11.393 |
-| EWA LanczosSharp | 37.575 | 0.96164 | 0.05889 | 0.639 | 0.717 |
-| Bilinear | 36.582 | 0.95954 | 0.07425 | **0.191** | **0.235** |
-| NNEDI3 | 35.000 | 0.95528 | 0.05477 | 3.371 | 4.403 |
-
-</details>
-
-### 三部作品的 540p 畫質與 4K 播放耗時
-
-[《夜晚的水母不會游泳》九種 720p → 1440p 升頻畫面](https://ribeye0.github.io/AniMender/?lang=zh-TW&input=720&scene=7&left=anime4k_ul&right=quality)
-
-![九種方法的 RGB PSNR 與 GPU 渲染耗時，越靠左上越好](assets/psnr.zh-TW.png)
-
-RX 9070 XT 播放 1080p → 4K 時，每幀 GPU 渲染耗時中位數為 **Fast ×2 4.29 ms**、**Quality ×2 12.99 ms**。這些片段沒有原生 4K 參考，圖中的畫質分數來自 540p → 1080p 測試。
-
-[對照 4K 畫面與數據](https://ribeye0.github.io/AniMender/?lang=zh-TW#playback)
-
-<details>
-<summary>完整數據、LPIPS 與測試設定</summary>
-
-| 方法 | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | P50 ↓ (ms) | P95 ↓ (ms) |
-|---|---:|---:|---:|---:|---:|
-| AniMender Quality ×2 | **35.458** | **0.95415** | **0.08032** | 12.99 | 15.26 |
-| AniMender Fast ×2 | 35.172 | 0.95223 | 0.08155 | 4.29 | 5.67 |
-| AniSD i4 | 34.623 | 0.94686 | 0.09227 | 18.99 | 21.93 |
-| Anime4K UL | 34.613 | 0.94488 | 0.09081 | 7.47 | 9.38 |
-| ArtCNN C4F32 | 34.233 | 0.93976 | 0.09286 | 12.01 | 14.56 |
-| Ani4K v2 | 33.897 | 0.94130 | 0.10836 | 19.17 | 21.82 |
-| EWA LanczosSharp | 33.714 | 0.93628 | 0.12290 | 1.38 | 1.99 |
-| Bilinear | 33.075 | 0.93337 | 0.13628 | **0.41** | **0.55** |
-| NNEDI3 | 32.263 | 0.93062 | 0.10470 | 6.80 | 8.65 |
-
-![九種方法的 LPIPS 與 GPU 渲染耗時，越靠左上越好](assets/lpips.zh-TW.png)
-
-- **畫質**採用相同的 530 組雙幀樣本。以 libplacebo 將附帶周圍像素的 96×96 區塊放大兩倍，取中央 120×120 像素與 1080p BD 比對。LPIPS 使用 AlexNet。NNEDI3 在此設定下約有半像素偏移，保留原始輸出計分。
-- **耗時**取自九段 1080p 影片，各方法對齊相同時間段，每段暖機後取 36 幀，合併每種方法的 324 幀計算 P50、P95。計時涵蓋 mpv 全部 GPU 渲染階段，排除解碼、啟動與顯示。
-- **設定**採用 mpv 0.42.0、gpu-next、Vulkan（RADV）、`cscale=ewa_lanczos`。雙線性插值使用 `scale=bilinear`，其他方法使用 `scale=ewa_lanczossharp`。AniMender 使用 [v1.1.0](https://github.com/ribeye0/AniMender/releases/tag/v1.1.0) 的 GLSL 檔。
-
-</details>
-
-<details>
-<summary>《魔女之旅》· 雙線性插值與 Quality ×2</summary>
-
-![《魔女之旅》第 5 集，兩種方法升頻到 4K 後的相同區域](assets/ashen.png)
-
-*第 5 集，灰白髮絲與眼睫。兩邊都取自相同的 768×480 區域。* [比較九種方法](https://ribeye0.github.io/AniMender/?lang=zh-TW)
-
-</details>
+![《魔女之旅》第 5 集，灰白髮絲與眼睫](assets/ashen.png)
 
 ## 授權條款
 
-AniMender 採用 [MIT 授權條款](LICENSE)。動畫截圖的著作權歸各自的權利人所有，不適用 MIT 授權條款。
+本專案採用 [MIT 授權條款](LICENSE)。動畫截圖的著作權歸各權利人所有，不適用 MIT 授權條款。

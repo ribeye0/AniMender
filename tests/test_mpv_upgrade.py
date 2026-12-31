@@ -46,13 +46,12 @@ local function check(valid, hashes)
     end
 end
 """
-        for choice in product(range(3), repeat=3):
+        for choice in product(range(len(sets)), repeat=3):
             names = ["Fast-x1" if m == "Restore-x1" and i == 0 else m for m, i in zip(models, choice)]
             hashes = [sets[i][m] for m, i in zip(models, choice)]
-            valid = all(i == 0 for i in choice) or all(
-                i and build_startup.TARGETS[i - 1] == build_release.TARGETS[m]
-                for m, i in zip(models, choice)
-            )
+            # Restore is shared between v1.1.0 and v1.2.0.
+            valid = any(hashes == [sets[index][m] for m in models]
+                        for index in (0, 1, 3))
             for value in ([None, "", "0" * 64, hashes[1]] if valid else [None]):
                 row = hashes if value is None else [value, *hashes[1:]]
                 table = ",".join(f'["{m}"]="{h}"' for m, h in zip(names, row))

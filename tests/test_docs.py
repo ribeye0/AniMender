@@ -47,15 +47,15 @@ class ReadmeTests(unittest.TestCase):
             for name, size in [
                 ("bangs", (1934, 1282)),
                 ("ashen", (1548, 553)),
-                ("psnr" + suffix, (2160, 1208)),
-                ("lpips" + suffix, (2160, 1208)),
+                ("psnr" + suffix, (1100, 690)),
+                ("lpips" + suffix, (1100, 690)),
             ]:
                 path = f"assets/{name}.png"
                 self.assertIn(f"]({path})", text)
                 with Image.open(ROOT / path) as image:
                     self.assertEqual(image.size, size)
                     image.verify()
-            for label in ("569", "530", "324", "v1.1.0", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
+            for label in ("569", "530", "324", "v1.2.0", "ArtCNN C4F32", "Anime4K UL", "RADV", "NNEDI3"):
                 self.assertIn(label, text)
 
     def test_bangs_comparison(self):
@@ -104,16 +104,17 @@ class ReadmeTests(unittest.TestCase):
                 image.verify()
 
     def test_comparison_color(self):
-        for path in (ROOT / "assets").glob("*-4k-*.png"):
-            with self.subTest(image=path.name), Image.open(path) as image:
-                self.assertEqual(image.mode, "RGB")
-                self.assertEqual(image.info["aspect"], (1, 1))
-                self.assertEqual(image.info["srgb"], 1)
-                self.assertEqual(image.info["gamma"], 0.45455)
-                self.assertEqual(image.info["chromaticity"],
-                                 (0.3127, 0.329, 0.64, 0.33, 0.3, 0.6, 0.15, 0.06))
-                self.assertNotIn("icc_profile", image.info)
-                image.verify()
+        # All six crops use the same untagged RGB values as the lossless WebP viewer.
+        for title, index in (("witch", 0), ("flare", 5), ("fringe", 6)):
+            for method in ("bilinear", "quality"):
+                path = ROOT / f"assets/{title}-4k-{method}.png"
+                web = ROOT / f"assets/compare/{index}-{method}.webp"
+                with self.subTest(image=path.name), Image.open(path) as image, Image.open(web) as crop:
+                    self.assertEqual(image.mode, "RGB")
+                    self.assertEqual(image.size, crop.size)
+                    self.assertEqual(image.tobytes(), crop.tobytes())
+                    for k in ("gamma", "srgb", "icc_profile", "aspect", "chromaticity"):
+                        self.assertEqual(image.info.get(k), crop.info.get(k))
 
     def test_architecture(self):
         diagram = "assets/pipeline.svg"
@@ -123,96 +124,66 @@ class ReadmeTests(unittest.TestCase):
         labels = "".join(root.itertext())
         self.assertNotRegex(labels, r"[\u4e00-\u9fff]")
         for label in ("EdgeRepConv", "Sobel", "Laplacian", "Restore ×1", "Fast ×2",
-                      "Quality ×2", "N32", "3840 × 2160"):
+                      "Quality ×2", "10 blocks", "Motion-aware refinement", "3840 × 2160"):
             self.assertIn(label, labels)
 
     def test_benchmark_parity(self):
-        def data(text):
-            return [line for line in text.splitlines() if line.startswith("| ")
-                    and line.count("|") == 7 and re.search(r"\d+\.\d+", line)]
-
-        rows = data(READMES[0])
-        self.assertEqual(len(rows), 4 * 9)
-        self.assertEqual(rows, data(READMES[1]))
-        for text in READMES:
-            self.assertIn("N32-303", text)
-            self.assertNotIn("RTX 5090", text)
-            # The short 4K timing summary must use the same medians as the table.
-            for name in ("Fast ×2", "Quality ×2"):
-                row, = [r for r in rows[-9:] if r.startswith(f"| AniMender {name} |")]
-                median = row.replace("**", "").strip("| ").split(" | ")[4]
-                self.assertIn(f"{median} ms", text)
+        def rows(text):
+            return [line for line in text.splitlines()
+                    if line.startswith("| ") and re.search(r"\d+\.\d+ / \d+\.\d+", line)]
+        self.assertEqual(len(rows(READMES[0])), 44)
+        self.assertEqual(rows(READMES[0]), rows(READMES[1]))
 
     def test_cross_model_results(self):
         page = (ROOT / "index.html").read_text()
-        self.assertIn("v1.1.0", page)
-        self.assertNotIn("earlier loop", page)
-        table = page.split('<details id="playback">')[1].split("<tbody>")[1].split("</tbody>")[0]
-        rows = [re.findall(r"<t[hd][^>]*>([^<]*)</t[hd]>", row)
-                for row in table.replace("<strong>", "").replace("</strong>", "").splitlines()
-                if "<tr" in row]
-        self.assertEqual(len(rows), 9)
-        self.assertEqual(len({r[0] for r in rows}), 9)
-        for _, psnr, ssim, lpips, p50, p95 in rows:
-            self.assertTrue(float(psnr) > 0 and 0 < float(ssim) <= 1)
-            self.assertTrue(float(lpips) >= 0 and 0 < float(p50) <= float(p95))
-        for text, suffix in zip(READMES, ("", ".zh-TW")):
-            section = text.split("<summary>540p → 1080p")[1].split("</details>")[0]
-            quality = [line.replace("**", "").strip("| ").split(" | ")[:4]
-                       for line in section.splitlines() if line.startswith("| ")][1:]
-            self.assertEqual([row[:4] for row in rows], quality)
-            for figure in ("lpips", "psnr"):
-                self.assertIn(f"](assets/{figure}{suffix}.png)", text)
-            self.assertIn("](assets/ashen.png)", text)
-            self.assertIn("v1.1.0", text)
-            self.assertIn("530", text)
-            self.assertIn("324", text)
-            text = text.split("#playback)")[1]
-            comparison = [line.replace("**", "").strip("| ").split(" | ") for line in text.splitlines()
-                          if line.startswith("| ") and line.count("|") == 7
-                          and "dB" not in line and " / " not in line and "→" not in line]
-            self.assertEqual(comparison, rows)
-
-    def test_resolution_benchmarks(self):
-        page = (ROOT / "index.html").read_text()
+        self.assertIn("v1.2.0", page)
         scores = json.loads(page.split('id="benchmarkData">')[1].split("</script>")[0])
         models = dict(re.findall(r'^        (\w+): "([^"]+)",$', page.split("const models = {")[1]
                                  .split("};")[0], re.M))
         self.assertEqual(len(models), 9)
+        for h, group in scores["all"].items():
+            self.assertEqual(set(group["rows"]), set(models))
+            heading = f"{h}p → " + ("4K" if h == "1080" else f"{2 * int(h)}p")
+            for k, values in group["rows"].items():
+                self.assertEqual(len(values), 14)
+                if h == "1080":
+                    self.assertEqual(values[:3], [None] * 3)
+                    front = [f"{values[4]:.3f}"]
+                else:
+                    self.assertTrue(values[0] > 0 and 0 < values[1] <= 1 and values[2] >= 0)
+                    front = [f"{values[0]:.3f}", f"{values[1]:.5f}", f"{values[2]:.5f}"]
+                for i in (5, 7, 9, 11):
+                    if i in (7, 11) and k in ("bilinear", "ewa_lanczossharp"):
+                        self.assertEqual(values[i:i+2], [None, None])
+                    else:
+                        self.assertTrue(0 < values[i] <= values[i+1])
+                cells = [models[k], *front, f"{values[3]:.4f}", f"{values[13]:.4f}",
+                         *(f"{values[j]:.2f} / {values[j+1]:.2f}" for j in (5, 9))]
+                for text in READMES:
+                    section = text.split("<summary>" + heading)[1].split("</details>")[0]
+                    self.assertIn("| " + " | ".join(cells) + " |", section)
+
+    def test_resolution_benchmarks(self):
+        page = (ROOT / "index.html").read_text()
+        scores = json.loads(page.split('id="benchmarkData">')[1].split("</script>")[0])
         self.assertEqual(len(scores), 13)
-        self.assertEqual((scores["all"]["pairs"], scores["all"]["frames"]), (530, 324))
-        titles = ("witch", "kiss", "jellyfish")
-        self.assertEqual({k for k in scores if k.startswith("jellyfish-")},
-                         {"jellyfish-01", "jellyfish-04", "jellyfish-09"})
-        self.assertEqual(scores["jellyfish"]["pairs"], 186)
-        for field in ("pairs", "frames"):
-            self.assertEqual(sum(scores[t][field] for t in titles), scores["all"][field])
-        for title in titles:
-            episodes = [v for key, v in scores.items() if key.startswith(title + "-")]
-            self.assertEqual(len(episodes), 3)
-            self.assertTrue(all(e["frames"] == 36 and 0 < e["pairs"] <= 64 for e in episodes))
-            for field in ("pairs", "frames"):
-                self.assertEqual(sum(e[field] for e in episodes), scores[title][field])
-        for height in ("360", "540", "720"):
-            self.assertIn(f'data-res="{height}"', page)
-            for scope in scores.values():
-                self.assertEqual(set(scope[height]), set(models))
-                for psnr, ssim, lpips, p50, p95 in scope[height].values():
-                    self.assertTrue(psnr > 0 and 0 < ssim <= 1)
-                    self.assertTrue(lpips >= 0 and 0 < p50 <= p95)
-            scores_at_size = scores["all"][height]
-            expected = []
-            for key, values in sorted(scores_at_size.items(), key=lambda item: -item[1][0]):
-                for i in range(3):
-                    mean = sum(scores[t][height][key][i] for t in titles) / len(titles)
-                    self.assertAlmostEqual(values[i], mean)
-                expected.append([models[key]] + [f"{v:.{n}f}" for v, n in zip(values, (3, 5, 5, 3, 3))])
-            for lang, text in zip(("en", "zh-TW"), READMES):
-                section = text.split(f"<summary>{height}p → {2 * int(height)}p")[1].split("</details>")[0]
-                self.assertIn(f"?lang={lang}&res={height}#benchmark", section)
-                actual = [line.strip("| ").replace("**", "").split(" | ")
-                          for line in section.splitlines() if line.startswith("| ")][1:]
-                self.assertEqual(actual, expected)
+        self.assertEqual(set(scores["all"]), {"360", "540", "720", "1080"})
+        for h, total in scores["all"].items():
+            self.assertIn(f'data-res="{h}"', page)
+            self.assertEqual(total["pairs"], 0 if h == "1080" else 530)
+            self.assertEqual(total["frames"], 324 if h == "1080" else 108)
+            titles = ("witch", "kiss", "jellyfish")
+            for field in ("frames", "pairs", "clips", "transitions"):
+                self.assertEqual(sum(scores[t][h][field] for t in titles), total[field])
+                for title in titles:
+                    episodes = [v[h] for key, v in scores.items() if key.startswith(title + "-")]
+                    self.assertEqual(len(episodes), 3)
+                    self.assertEqual(sum(e[field] for e in episodes), scores[title][h][field])
+                    self.assertTrue(all(e["frames"] in (0, 36) for e in episodes))
+                    for e in episodes:
+                        for row in e["rows"].values():
+                            self.assertEqual(row[5] is None, not e["frames"])
+                            self.assertEqual(row[3] is None, not e["transitions"])
 
     def test_ashen_panels_match_viewer(self):
         with Image.open(ROOT / "assets/ashen.png") as hero:

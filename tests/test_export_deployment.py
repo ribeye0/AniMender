@@ -139,7 +139,7 @@ class DeploymentTests(unittest.TestCase):
 
     def test_candidates_are_reproducible(self):
         files = build_startup.candidates()
-        self.assertEqual(len(files), 7)
+        self.assertEqual(len(files), 10)
         self.assertEqual(files, build_startup.candidates())
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / "fresh"
@@ -147,7 +147,7 @@ class DeploymentTests(unittest.TestCase):
             self.assertEqual(files, build_startup.candidates(exported=root))
             build_startup.verify(root, files)
             bundles = build_startup.bundles(root)
-            self.assertEqual(len(bundles), 2)
+            self.assertEqual(len(bundles), 3)
             self.assertEqual(bundles, build_startup.bundles(root))
             extra = root / "extra"
             extra.touch()
@@ -171,7 +171,7 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), expected)
                 path.write_bytes(raw)
             locked = build_startup.candidates(source=root)
-            for name in ("Restore-x1", "Fast-x2"):
+            for name in ("Restore-x1", "Fast-x2", "Quality-x2"):
                 path = root / f"AniMender-{name}.glsl".replace("Restore-x1", "Fast-x1")
                 raw = path.read_bytes()
                 for bad in [raw + b" ", locked[f"radv/AniMender-{name}.glsl"]]:
@@ -238,16 +238,31 @@ class QualityTileTests(unittest.TestCase):
                 old = model(F.pad(x, (16,) * 4, mode="replicate"))[..., 32:-32, 32:-32]
                 torch.testing.assert_close(Guard(model, mode="halo")(x), old, atol=2e-6, rtol=1e-5)
 
+    def test_temporal_export_integrity(self):
+        src = build_release.ROOT / "animender"
+        self.assertEqual(build_startup.temporal_quality(),
+                         (build_release.ROOT / "GLSL/AniMender-Quality-x2.glsl").read_bytes())
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            layout = "quality.glsl.in"
+            payload = "quality.fp16.hex"
+            (root / layout).write_bytes((src / layout).read_bytes())
+            rows = (src / payload).read_text().splitlines()
+            for corrupt in [rows[:-1], rows[::-1], ["007c" + rows[0][4:], *rows[1:]]]:
+                (root / payload).write_text("\n".join(corrupt))
+                with self.assertRaises(ValueError):
+                    build_startup.temporal_quality(root)
+
     def test_partial_tiles_cover_the_frame_once(self):
         import numpy as np
 
         code = (build_release.ROOT / "GLSL/AniMender-Quality-x2.glsl").read_text()
         self.assertIn("//!COMPUTE 16 16 8 8", code)
         self.assertIn("if (any(greaterThanEqual(s,src))) return;", code)
-        self.assertEqual(code.count("finishPixel(s*2+"), 4)
+        self.assertEqual(code.count("finishPixel(s*2+"), 8)
         for i in range(4):
             self.assertIn(f"finishPixel(s*2+ivec2({i%2},{i//2}),"
-                          f"vec4(red[{i}],green[{i}],blue[{i}],0.0))", code)
+                          f"vec4(red[{i}],green[{i}],blue[{i}],0.0),gain)", code)
         for w, h in [(640, 360), (641, 361), (854, 480), (960, 540), (1280, 720),
                      (720, 1280), (1920, 1080), (1920, 803), (2560, 1440)]:
             for length in (w, h):

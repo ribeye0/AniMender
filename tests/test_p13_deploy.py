@@ -16,6 +16,8 @@ class SpeedTest(unittest.TestCase):
         labels = re.findall(
             r"^//!DESC (.*)$", SHADERS["edge"].read_text(), re.MULTILINE
         )
+        labels = list(dict.fromkeys(v for v in labels if v != "AniMender clear history"))
+        self.assertEqual(len(labels), 14)
         return [
             {
                 "kind": "begin" if j == 0 else "end" if j == 30 else "poll",
@@ -38,7 +40,7 @@ class SpeedTest(unittest.TestCase):
                     {
                         "desc": n,
                         "samples": [
-                            int(ms * 1e6 / 8) + t for t in range(12 * j, 12 * j + 24)
+                            int(ms * 1e6 / len(labels)) + t for t in range(12 * j, 12 * j + 24)
                         ],
                     }
                     for n in labels
@@ -80,7 +82,14 @@ class SpeedTest(unittest.TestCase):
             self.assertIn(hashlib.sha256(path.read_bytes()).hexdigest(), script)
         for name in ("Fast", "Quality"):
             code = Path(f"GLSL/AniMender-{name}-x2.glsl").read_text()
-            self.assertEqual(re.findall(r"^//!WHEN (.*)$", code, re.M), [SR_WHEN] * 8)
+            gates = re.findall(r"^//!WHEN (.*)$", code, re.M)
+            if name == "Fast":
+                self.assertEqual(gates, [SR_WHEN] * 8)
+            else:
+                small = SR_WHEN + " HOOKED.w 1920 > ! * HOOKED.h 1080 > ! *"
+                large = SR_WHEN + " HOOKED.w 1920 > ! HOOKED.h 1080 > ! * ! *"
+                self.assertEqual(gates, [SR_WHEN] + [small]*11 + [large]*11 +
+                                 [SR_WHEN + " !", SR_WHEN, SR_WHEN])
 
         restore = Path("GLSL/AniMender-Restore-x1.glsl").read_text()
         self.assertEqual(re.findall(r"^//!WHEN (.*)$", restore, re.M), [RESTORE_WHEN] * 8)
@@ -130,6 +139,7 @@ local decoded={}
 local v={w=1920,h=1080}
 local dim={w=3840,h=2160,ml=0,mr=0,mt=0,mb=0}
 local live
+local opts={other="keep"}
 local ids={["Restore-x1"]="fast",["Fast-x1"]="old",["Fast-x2"]="fast2",["Quality-x2"]="sr"}
 local hashes={}
 for key,id in pairs(ids) do
@@ -147,9 +157,9 @@ mp={
  observe_property=function(k,_,cb) props[k]=cb end,
  get_property=function() return "local.mkv" end,
  get_property_number=function() return 1 end,
- get_property_native=function(k) if k=="osd-dimensions" then return dim elseif k=="video-out-params" then return v elseif k=="video-params" then return decoded elseif k=="glsl-shaders" then return {live} end end,
- set_property_native=function(k,val) assert(k=="glsl-shaders" and #val<=1);live=val[1];return true end,
- msg={info=function()end},osd_message=function()end,add_timeout=function()end,
+ get_property_native=function(k) if k=="glsl-shader-opts" then return opts elseif k=="osd-dimensions" then return dim elseif k=="video-out-params" then return v elseif k=="video-params" then return decoded elseif k=="glsl-shaders" then return {live} end end,
+ set_property_native=function(k,val) if k=="glsl-shader-opts" then opts=val;return true end;assert(k=="glsl-shaders" and #val<=1);live=val[1];return true end,
+ msg={verbose=function()end,info=function()end},osd_message=function()end,add_timeout=function()end,
  command_native=function(c) return {status=0,stdout=hashes[c.args[3]] or "mock"} end
 }
 local current=hashes.sr
@@ -169,16 +179,19 @@ assert(next(keys)==nil and next(props)==nil)
 local current2=hashes.fast2
 hashes.old="b5ab9de76ffe9e841efeee86b97b20278d78a181a49e9b6553cdec87cffa257c"
 hashes.fast2="5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
-check(current,"shader set v1.1.0")
+check("17399a36f53ba23be813309b3810fa4402731a58f79c5b8cbc8860a4221dec06","shader set v1.1.0")
 check("69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34","shader set v1.0.1")
 hashes.fast2=current2
 events,keys,props={},{},{}
-check(current,"shader set v1.1.0")
+check(current,"shader set v1.2.0")
 local function load() events["start-file"]();events["file-loaded"]() end
 load();assert(live=="fast2")
 assert(keys.F7==nil)
 keys.F6();assert(live=="sr")
-keys.F6();assert(live=="fast2")
+local epoch=assert(tonumber(opts.k128_epoch))
+events["seek"]();assert(opts.k128_epoch=="0")
+events["playback-restart"]();assert(tonumber(opts.k128_epoch)>epoch)
+keys.F6();assert(live=="fast2" and not opts.k128_epoch and opts.other=="keep")
 keys.F8();assert(live=="fast")
 keys.F8();assert(live=="fast2")
 keys.F9();assert(not live)

@@ -1,9 +1,8 @@
-"""Build both locked GLSL candidates without training data, a GPU or a network.
+"""Rebuild v1.2.0 and two historical candidates offline.
 
-Run python -m scripts.build_startup. Use --source with a directory of official
-Fast shaders from commit aad9a21 for an offline build. Use --exported
-with a directory containing unrolled/ and radv/ for packaging EMA exports.
-The output is a staging area, separate from GLSL/ and the public release.
+Run python -m scripts.build_startup. Only release/ is distributed. The other
+targets reproduce the earlier unrolled and compact implementations for tests.
+Use --source to supply the reference GLSL directory from aad9a21 without Git.
 """
 
 import argparse
@@ -20,19 +19,22 @@ from scripts import build_release
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "aad9a21abeacb57e93408efbe384ac5c39c8fd47"
-TARGETS = ("unrolled", "radv")
+TARGETS = ("unrolled", "radv", "release")
 # Lock the tested binaries independently of the generator. Bumping one
 # requires a new pixel and playback check on both tested drivers.
 EXPECTED = {
     "Restore-x1": {
+        "release": "65f33357139cacdbb38877c90c99b04e22f0429ab4b27fd6abef63f028c86b71",
         "unrolled": "65f33357139cacdbb38877c90c99b04e22f0429ab4b27fd6abef63f028c86b71",
         "radv": "d7b68ad2ef971fb18dbe39f3b9f2afd579c0d919b0ffefd32d1d01cbcc229c18"
     },
     "Fast-x2": {
+        "release": "69a4701ddb1f5e959566fe144fb2a6aeb47ebfb7f8d7190c1a8f1a49d41bed34",
         "unrolled": "b7c4b7f2ef3869562d205bf565b32b24936cae514e46b4972a49251fd2c5e0fe",
         "radv": "5af7cbea591da2efd4d59ba7830ed2ce19e2edb5a86ee92e3352346e65c88875"
     },
     "Quality-x2": {
+        "release": "23b667ccdc833ad949aa7d1d63f9abd3c6da3edf73811475181942aa0c820451",
         "unrolled": "17399a36f53ba23be813309b3810fa4402731a58f79c5b8cbc8860a4221dec06",
         "radv": "9d7f16bb80c7e86fcd5beba426615fb326213f9740db8763bb04ffd0e9eb378d"
     }
@@ -76,6 +78,34 @@ def quality_model(path=ROOT / "animender/n32.fp16.hex"):
     return model
 
 
+def temporal_quality(root=ROOT / "animender"):
+    """Rebuild the twelve deployed convolution buffers from packed FP16.
+
+    Rows are ordered by GLSL buffer index, with alignment padding included.
+    The template also contains the history and motion-aware refinement passes.
+    """
+    import re
+    import numpy as np
+
+    layout = (root / "quality.glsl.in").read_text(encoding="ascii")
+    weights = (root / "quality.fp16.hex").read_text(encoding="ascii").splitlines()
+    sizes = (896,) + (9248,) * 10 + (3468,)
+    if len(weights) != len(sizes):
+        raise ValueError("Expected twelve weight buffers")
+    for i, (row, size) in enumerate(zip(weights, sizes, strict=True)):
+        token = f"@WEIGHTS_{i}@"
+        values = np.frombuffer(bytes.fromhex(row), dtype="<f2")
+        if layout.count(token) != 1 or values.size != size or not np.isfinite(values).all():
+            raise ValueError(f"Invalid Quality buffer {i}")
+        layout = layout.replace(token, values.astype("<f4").tobytes().hex())
+    # Preserve whitespace in the signed-off shader, including its blank lines.
+    layout = re.sub(r"@BLANK_([0-9]{1,2})@", lambda m: " " * int(m[1]), layout)
+    data = layout.encode("ascii")
+    if digest(data) != EXPECTED["Quality-x2"]["release"]:
+        raise ValueError("Quality export mismatch")
+    return data
+
+
 def candidates(*, source=None, exported=None):
     if source is not None and exported is not None:
         raise ValueError("Choose a single input directory")
@@ -93,6 +123,11 @@ def candidates(*, source=None, exported=None):
             path = f"{target}/{name}"
             if exported is not None:
                 data = (exported / path).read_bytes()
+            elif target == "release" and model == "Quality-x2":
+                data = temporal_quality()
+            elif target == "release" and model == "Fast-x2":
+                # v1.0.1 Quality is the current Fast model.
+                data = sr_channels.optimize(baseline("AniMender-Quality-x2.glsl", source), "Quality-x2")
             elif model == "Quality-x2":
                 data = deployment_shader(quality, target=target).encode("ascii")
             else:
@@ -135,7 +170,7 @@ def build(output, files):
 
 
 def bundles(output):
-    """Read both complete sets from staging, never the current shipping shaders."""
+    """Read complete sets from staging, never the current shipping shaders."""
     files = candidates(exported=output)
     verify(output, files)
     archives = {}
@@ -157,10 +192,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--source", type=Path, help="Reference GLSL directory from aad9a21")
-    group.add_argument("--exported", type=Path, help="Two complete, pre-exported target trees")
+    group.add_argument("--exported", type=Path, help="Three complete, pre-exported target trees")
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "candidates")
     parser.add_argument(
-        "--bundles", type=Path, help="Separate directory for two rehearsal ZIPs"
+        "--bundles", type=Path, help="Separate directory for three rehearsal ZIPs"
     )
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()

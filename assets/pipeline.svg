@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="1160" height="570" viewBox="0 0 1160 570" role="img" aria-labelledby="title desc">
+     width="1160" height="718" viewBox="0 0 1160 718" role="img" aria-labelledby="title desc">
   <title id="title">AniMender architecture</title>
-  <desc id="desc">A single RGB frame enters a residual convolutional network. Fast uses pixel unshuffle to process a 960 by 540 grid. Quality uses N32 on the original 1920 by 1080 grid. Each model uses six reparameterized blocks. The output head reconstructs either 1080p or 4K. At export the learned, identity and projected edge kernels combine into one convolution per block.</desc>
+  <desc id="desc">Quality processes the original pixel grid with ten blocks. Fast and Restore pack 2×2 groups and use six blocks. Quality also reads recent frame history to stabilize edges.</desc>
   <style>
     text {font-family:"Times New Roman","Liberation Serif","Nimbus Roman",Times,serif; font-size:23px; fill:#1b1824; text-anchor:middle}
     .heading {font-weight:bold; font-size:27px; text-anchor:start}
@@ -40,10 +40,10 @@
       <path class="grid" d="M0 0H66V66H0Z M22 0V66 M44 0V66 M0 22H66 M0 44H66"/>
     </g>
   </defs>
-  <rect width="1160" height="570" fill="white"/>
+  <rect width="1160" height="718" fill="white"/>
 
   <!-- (a) Single-frame residual network. Each variant has its own weights. -->
-  <text x="23" y="36" class="heading"><tspan class="accent">(a)</tspan>  Single-frame restoration and upscaling</text>
+  <text x="23" y="36" class="heading"><tspan class="accent">(a)</tspan>  Per-frame reconstruction</text>
   <path class="wire" d="M137 154V83H997V133"/>
   <text x="567" y="71">Identity (×1) or bilinear upsampling (×2)</text>
   <use xlink:href="#planes" x="25" y="111"/>
@@ -69,7 +69,7 @@
   <rect x="485" y="111" width="167" height="86" rx="3" fill="#dfd2f3" stroke="#684795" stroke-width="1.8"/>
   <text x="568.5" y="147" class="bold">EdgeRepConv</text>
   <text x="568.5" y="175">ReLU</text>
-  <text x="568.5" y="230" class="bold accent">6 blocks</text>
+  <text x="568.5" y="230" class="bold accent">6 or 10 blocks</text>
   <path class="wire" d="M666 154H696"/>
 
   <rect class="conv" x="698" y="111" width="117" height="86" rx="3"/>
@@ -89,8 +89,7 @@
   <path d="M1055.5 129V197 M1064 129V197 M1072.5 129V197 M1081 129V197 M1089.5 129V197 M1098 129V197 M1106.5 129V197 M1047 137.5H1115 M1047 146H1115 M1047 154.5H1115 M1047 163H1115 M1047 171.5H1115 M1047 180H1115 M1047 188.5H1115" stroke="#9888b5" stroke-width="0.95"/>
   <text x="1090" y="230" class="bold">Output</text>
   <text x="1090" y="256" class="small">1080p or 4K</text>
-  <path d="M163 244V254H230 M750 254H815V244" fill="none" stroke="#675380" stroke-width="1.5"/>
-  <text x="490" y="261" class="note">Fast · 960 × 540      /      Quality (N32) · 1920 × 1080</text>
+  <text x="490" y="261" class="note">Fast and Restore · 6 blocks at 960 × 540       /       Quality · 10 blocks at 1920 × 1080</text>
 
   <path class="rule" d="M22 287H1138 M609 306V550"/>
 
@@ -134,8 +133,25 @@
   <text x="642" y="421" class="left">Restore ×1</text>
   <text x="813" y="421">3</text><text x="882" y="421">12</text><text x="949" y="421">2</text><text x="1062" y="421">1920 × 1080</text>
   <text x="642" y="461" class="left">Fast ×2</text>
-  <text x="813" y="461">1</text><text x="882" y="461">48</text><text x="949" y="461">4</text><text x="1062" y="461">3840 × 2160</text>
+  <text x="813" y="461">3</text><text x="882" y="461">48</text><text x="949" y="461">4</text><text x="1062" y="461">3840 × 2160</text>
   <text x="642" y="501" class="left">Quality ×2</text>
   <text x="813" y="501">3</text><text x="882" y="501">12</text><text x="949" y="501">2</text><text x="1062" y="501">3840 × 2160</text>
   <text x="885" y="542" class="note">Shuffle factor <tspan class="math">r</tspan> is relative to each model’s grid.</text>
+  <path class="rule" d="M22 563H1138"/>
+  <text x="23" y="604" class="heading"><tspan class="accent">(d)</tspan>  Quality ×2 · temporal refinement</text>
+  <rect x="24" y="623" width="253" height="66" rx="6" class="op"/>
+  <text x="150" y="649">Input and history</text>
+  <text x="150" y="675" class="small">Scene change detection</text>
+  <path class="wire" d="M277 656H322"/>
+  <rect x="325" y="623" width="241" height="66" rx="6" class="conv"/>
+  <text x="445" y="649">History confidence</text>
+  <text x="445" y="675" class="small">Reset and recovery</text>
+  <path class="wire" d="M566 656H617"/>
+  <rect x="620" y="623" width="296" height="66" rx="6" class="conv"/>
+  <text x="768" y="649">Motion-aware refinement</text>
+  <text x="768" y="675" class="small">Local contrast and stability</text>
+  <text x="768" y="592" class="small">Reconstruction from (a)</text>
+  <path class="wire" d="M768 599V621 M916 656H966"/>
+  <rect x="969" y="623" width="167" height="66" rx="6" class="op"/>
+  <text x="1052" y="664" class="bold">4K output</text>
 </svg>
